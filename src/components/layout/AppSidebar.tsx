@@ -359,23 +359,23 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
 
-        <SidebarGroup className="mt-auto pt-4">
+        <SidebarGroup className="mt-auto">
           <SidebarGroupContent>
             <SidebarMenu>
               <SidebarMenuItem>
                 <DropdownMenu>
                   <DropdownMenuTrigger className="w-full focus:outline-none">
-                    <SidebarMenuButton className="w-full flex items-center gap-3 py-4 hover:bg-accent">
-                      <Avatar className="h-10 w-10">
+                    <SidebarMenuButton className="w-full flex items-center gap-2 py-3 hover:bg-accent">
+                      <Avatar className="h-8 w-8 shrink-0">
                         <AvatarImage src={profile?.avatar_url} />
                         <AvatarFallback>{getInitials()}</AvatarFallback>
                       </Avatar>
                       {!isCollapsed && (
-                        <div className="flex flex-col items-start min-w-0 flex-1">
-                          <span className="text-base font-medium truncate w-full">
+                        <div className="flex flex-col items-start min-w-0 flex-1 overflow-hidden">
+                          <span className="text-sm font-medium truncate w-full">
                             {getDisplayName()}
                           </span>
-                          <span className="text-sm text-muted-foreground truncate w-full">
+                          <span className="text-xs text-muted-foreground truncate w-full">
                             {userEmail}
                           </span>
                         </div>

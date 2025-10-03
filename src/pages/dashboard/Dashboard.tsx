@@ -451,7 +451,7 @@ export default function Dashboard() {
       )}
 
       <Dialog open={expenseDialogOpen} onOpenChange={setExpenseDialogOpen}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-3xl">
           <DialogHeader>
             <DialogTitle>Ajouter une dépense</DialogTitle>
           </DialogHeader>
@@ -463,7 +463,7 @@ export default function Dashboard() {
       </Dialog>
 
       <Dialog open={incomeDialogOpen} onOpenChange={setIncomeDialogOpen}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-3xl">
           <DialogHeader>
             <DialogTitle>Ajouter un revenu</DialogTitle>
           </DialogHeader>

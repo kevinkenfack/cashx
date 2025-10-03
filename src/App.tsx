@@ -14,6 +14,15 @@ import Income from "./pages/dashboard/Income";
 import Expenses from "./pages/dashboard/Expenses";
 import Accounts from "./pages/dashboard/Accounts";
 import Profile from "./pages/dashboard/Profile";
+import Budget from "./pages/dashboard/Budget";
+import ExpenseCategories from "./pages/dashboard/ExpenseCategories";
+import IncomeCategories from "./pages/dashboard/IncomeCategories";
+import BudgetCategories from "./pages/dashboard/BudgetCategories";
+import IncomeVsExpense from "./pages/dashboard/IncomeVsExpense";
+import IncomeCalendar from "./pages/dashboard/IncomeCalendar";
+import ExpenseCalendar from "./pages/dashboard/ExpenseCalendar";
+import IncomeReports from "./pages/dashboard/IncomeReports";
+import ExpenseReports from "./pages/dashboard/ExpenseReports";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -50,15 +59,15 @@ const App = () => (
             <Route path="income" element={<Income />} />
             <Route path="expenses" element={<Expenses />} />
             <Route path="accounts" element={<Accounts />} />
-            <Route path="budget" element={<div>Budget Page</div>} />
-            <Route path="categories/expense" element={<div>Expense Categories Page</div>} />
-            <Route path="categories/income" element={<div>Income Categories Page</div>} />
-            <Route path="categories/budget" element={<div>Budget Categories Page</div>} />
-            <Route path="reports/income-vs-expense" element={<div>Income vs Expense Page</div>} />
-            <Route path="reports/income-calendar" element={<div>Income Calendar Page</div>} />
-            <Route path="reports/expense-calendar" element={<div>Expense Calendar Page</div>} />
-            <Route path="reports/income-reports" element={<div>Income Reports Page</div>} />
-            <Route path="reports/expense-reports" element={<div>Expense Reports Page</div>} />
+            <Route path="budget" element={<Budget />} />
+            <Route path="categories/expense" element={<ExpenseCategories />} />
+            <Route path="categories/income" element={<IncomeCategories />} />
+            <Route path="categories/budget" element={<BudgetCategories />} />
+            <Route path="reports/income-vs-expense" element={<IncomeVsExpense />} />
+            <Route path="reports/income-calendar" element={<IncomeCalendar />} />
+            <Route path="reports/expense-calendar" element={<ExpenseCalendar />} />
+            <Route path="reports/income-reports" element={<IncomeReports />} />
+            <Route path="reports/expense-reports" element={<ExpenseReports />} />
             <Route path="profile" element={<Profile />} />
           </Route>
           

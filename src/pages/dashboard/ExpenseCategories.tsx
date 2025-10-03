@@ -1,0 +1,241 @@
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Badge } from "@/components/ui/badge";
+import { toast } from "sonner";
+import { Plus, Pencil, Trash2 } from "lucide-react";
+
+interface Category {
+  id: string;
+  name: string;
+  type: string;
+  created_at: string;
+}
+
+export default function ExpenseCategories() {
+  const navigate = useNavigate();
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [editingCategory, setEditingCategory] = useState<Category | null>(null);
+  const [name, setName] = useState("");
+
+  useEffect(() => {
+    checkAuth();
+    fetchCategories();
+  }, []);
+
+  const checkAuth = async () => {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) {
+      navigate("/auth/login");
+    }
+  };
+
+  const fetchCategories = async () => {
+    setLoading(true);
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return;
+
+    const { data, error } = await supabase
+      .from("categories")
+      .select("*")
+      .eq("user_id", user.id)
+      .eq("type", "expense")
+      .order("name");
+
+    if (error) {
+      toast.error("Erreur lors du chargement des catégories");
+    } else {
+      setCategories(data || []);
+    }
+    setLoading(false);
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!name.trim()) {
+      toast.error("Veuillez entrer un nom de catégorie");
+      return;
+    }
+
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return;
+
+    const categoryData = {
+      user_id: user.id,
+      name: name.trim(),
+      type: "expense",
+    };
+
+    if (editingCategory) {
+      const { error } = await supabase
+        .from("categories")
+        .update({ name: name.trim() })
+        .eq("id", editingCategory.id);
+
+      if (error) {
+        toast.error("Erreur lors de la modification de la catégorie");
+      } else {
+        toast.success("Catégorie modifiée avec succès !");
+        resetForm();
+        fetchCategories();
+      }
+    } else {
+      const { error } = await supabase
+        .from("categories")
+        .insert([categoryData]);
+
+      if (error) {
+        toast.error("Erreur lors de la création de la catégorie");
+      } else {
+        toast.success("Catégorie créée avec succès !");
+        resetForm();
+        fetchCategories();
+      }
+    }
+  };
+
+  const handleEdit = (category: Category) => {
+    setEditingCategory(category);
+    setName(category.name);
+    setIsDialogOpen(true);
+  };
+
+  const handleDelete = async (id: string) => {
+    if (!confirm("Êtes-vous sûr de vouloir supprimer cette catégorie ?")) return;
+
+    const { error } = await supabase
+      .from("categories")
+      .delete()
+      .eq("id", id);
+
+    if (error) {
+      toast.error("Erreur lors de la suppression de la catégorie");
+    } else {
+      toast.success("Catégorie supprimée avec succès !");
+      fetchCategories();
+    }
+  };
+
+  const resetForm = () => {
+    setEditingCategory(null);
+    setName("");
+    setIsDialogOpen(false);
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold">Catégories de Dépenses</h1>
+          <p className="text-muted-foreground">Gérez vos catégories de dépenses</p>
+        </div>
+        <Dialog open={isDialogOpen} onOpenChange={(open) => {
+          setIsDialogOpen(open);
+          if (!open) resetForm();
+        }}>
+          <DialogTrigger asChild>
+            <Button className="rounded-xl bg-expense hover:bg-expense/90">
+              <Plus className="mr-2 h-4 w-4" />
+              Nouvelle Catégorie
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="rounded-xl">
+            <DialogHeader>
+              <DialogTitle>
+                {editingCategory ? "Modifier la catégorie" : "Créer une catégorie"}
+              </DialogTitle>
+            </DialogHeader>
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="name" className="text-expense">Nom de la catégorie *</Label>
+                <Input
+                  id="name"
+                  type="text"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Ex: Alimentation, Transport..."
+                  className="rounded-xl"
+                  required
+                />
+              </div>
+
+              <div className="flex justify-end gap-2">
+                <Button type="button" variant="outline" onClick={resetForm} className="rounded-xl">
+                  Annuler
+                </Button>
+                <Button type="submit" className="rounded-xl bg-expense hover:bg-expense/90">
+                  {editingCategory ? "Modifier" : "Créer"}
+                </Button>
+              </div>
+            </form>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      <Card className="rounded-xl">
+        <CardContent className="p-0">
+          {loading ? (
+            <div className="py-8 text-center text-muted-foreground">Chargement...</div>
+          ) : categories.length === 0 ? (
+            <div className="py-8 text-center text-muted-foreground">Aucune catégorie trouvée</div>
+          ) : (
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Nom</TableHead>
+                    <TableHead>Type</TableHead>
+                    <TableHead>Date de création</TableHead>
+                    <TableHead className="text-right">Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {categories.map((category) => (
+                    <TableRow key={category.id}>
+                      <TableCell className="font-medium">{category.name}</TableCell>
+                      <TableCell>
+                        <Badge variant="expense">Dépense</Badge>
+                      </TableCell>
+                      <TableCell>
+                        {new Date(category.created_at).toLocaleDateString('fr-FR')}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <div className="flex justify-end gap-2">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => handleEdit(category)}
+                            className="rounded-xl"
+                          >
+                            <Pencil className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => handleDelete(category.id)}
+                            className="rounded-xl text-destructive"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

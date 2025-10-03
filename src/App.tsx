@@ -9,6 +9,11 @@ import ForgotPassword from "./pages/auth/ForgotPassword";
 import ResetPassword from "./pages/auth/ResetPassword";
 import DashboardLayout from "./pages/dashboard/DashboardLayout";
 import Dashboard from "./pages/dashboard/Dashboard";
+import Transaction from "./pages/dashboard/Transaction";
+import Income from "./pages/dashboard/Income";
+import Expenses from "./pages/dashboard/Expenses";
+import Accounts from "./pages/dashboard/Accounts";
+import Profile from "./pages/dashboard/Profile";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -41,10 +46,10 @@ const App = () => (
           {/* Dashboard routes */}
           <Route path="/dashboard" element={<DashboardLayout />}>
             <Route index element={<Dashboard />} />
-            <Route path="transaction" element={<div>Transaction Page</div>} />
-            <Route path="income" element={<div>Income Page</div>} />
-            <Route path="expenses" element={<div>Expenses Page</div>} />
-            <Route path="accounts" element={<div>Accounts Page</div>} />
+            <Route path="transaction" element={<Transaction />} />
+            <Route path="income" element={<Income />} />
+            <Route path="expenses" element={<Expenses />} />
+            <Route path="accounts" element={<Accounts />} />
             <Route path="budget" element={<div>Budget Page</div>} />
             <Route path="categories/expense" element={<div>Expense Categories Page</div>} />
             <Route path="categories/income" element={<div>Income Categories Page</div>} />
@@ -54,7 +59,7 @@ const App = () => (
             <Route path="reports/expense-calendar" element={<div>Expense Calendar Page</div>} />
             <Route path="reports/income-reports" element={<div>Income Reports Page</div>} />
             <Route path="reports/expense-reports" element={<div>Expense Reports Page</div>} />
-            <Route path="profile" element={<div>Profile Page</div>} />
+            <Route path="profile" element={<Profile />} />
           </Route>
           
           {/* 404 catch-all */}

@@ -111,7 +111,8 @@ export default function ContributeToGoalForm({
       const { error: goalError } = await supabase
         .from("savings_goals")
         .update({ current_amount: newAmount })
-        .eq("id", values.goalId);
+        .eq("id", values.goalId)
+        .eq("user_id", user.id);
 
       if (goalError) throw goalError;
 

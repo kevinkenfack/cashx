@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -24,14 +24,17 @@ const expenseSchema = z.object({
 type ExpenseFormData = z.infer<typeof expenseSchema>;
 
 interface ExpenseFormProps {
+  initialData?: any;
   onSuccess?: () => void;
 }
 
-export default function ExpenseForm({ onSuccess }: ExpenseFormProps) {
+export default function ExpenseForm({ initialData, onSuccess }: ExpenseFormProps) {
   const [loading, setLoading] = useState(false);
   const [categories, setCategories] = useState<any[]>([]);
   const [accounts, setAccounts] = useState<any[]>([]);
-  const [selectedDate, setSelectedDate] = useState<Date>(new Date());
+  const [selectedDate, setSelectedDate] = useState<Date>(
+    initialData?.date ? new Date(initialData.date) : new Date()
+  );
 
   const {
     register,
@@ -41,10 +44,19 @@ export default function ExpenseForm({ onSuccess }: ExpenseFormProps) {
     setValue,
   } = useForm<ExpenseFormData>({
     resolver: zodResolver(expenseSchema),
+    defaultValues: initialData
+      ? {
+          title: initialData.title,
+          amount: initialData.amount.toString(),
+          category_id: initialData.category_id || undefined,
+          account_id: initialData.account_id,
+          description: initialData.description || undefined,
+        }
+      : undefined,
   });
 
   // Charger les catégories et comptes
-  useState(() => {
+  useEffect(() => {
     const loadData = async () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
@@ -58,7 +70,7 @@ export default function ExpenseForm({ onSuccess }: ExpenseFormProps) {
       if (accountsRes.data) setAccounts(accountsRes.data);
     };
     loadData();
-  });
+  }, []);
 
   const onSubmit = async (data: ExpenseFormData) => {
     setLoading(true);
@@ -69,42 +81,92 @@ export default function ExpenseForm({ onSuccess }: ExpenseFormProps) {
         return;
       }
 
-      const { error } = await supabase.from("expenses").insert({
-        user_id: user.id,
+      const expenseData = {
         title: data.title,
         amount: parseFloat(data.amount),
         category_id: data.category_id || null,
         account_id: data.account_id,
         date: selectedDate.toISOString().split("T")[0],
         description: data.description || null,
-      });
+      };
 
-      if (error) throw error;
+      if (initialData) {
+        // Mode édition
+        const oldAmount = initialData.amount;
+        const oldAccountId = initialData.account_id;
 
-      // Mettre à jour le solde du compte
-      const { data: account } = await supabase
-        .from("accounts")
-        .select("balance")
-        .eq("id", data.account_id)
-        .single();
+        const { error } = await supabase
+          .from("expenses")
+          .update(expenseData)
+          .eq("id", initialData.id);
 
-      if (account) {
-        await supabase
+        if (error) throw error;
+
+        // Rembourser l'ancien montant à l'ancien compte
+        if (oldAccountId) {
+          const { data: oldAccount } = await supabase
+            .from("accounts")
+            .select("balance")
+            .eq("id", oldAccountId)
+            .single();
+
+          if (oldAccount) {
+            await supabase
+              .from("accounts")
+              .update({ balance: Number(oldAccount.balance) + oldAmount })
+              .eq("id", oldAccountId);
+          }
+        }
+
+        // Déduire le nouveau montant du nouveau compte
+        const { data: newAccount } = await supabase
           .from("accounts")
-          .update({ balance: Number(account.balance) - Number(data.amount) })
-          .eq("id", data.account_id);
-      }
+          .select("balance")
+          .eq("id", data.account_id)
+          .single();
 
-      toast.success("Dépense ajoutée avec succès !", {
-        description: `${parseFloat(data.amount).toFixed(2)}€ déduit de votre compte`,
-      });
+        if (newAccount) {
+          await supabase
+            .from("accounts")
+            .update({ balance: Number(newAccount.balance) - Number(data.amount) })
+            .eq("id", data.account_id);
+        }
+
+        toast.success("Dépense modifiée avec succès !");
+      } else {
+        // Mode création
+        const { error } = await supabase.from("expenses").insert({
+          user_id: user.id,
+          ...expenseData,
+        });
+
+        if (error) throw error;
+
+        // Mettre à jour le solde du compte
+        const { data: account } = await supabase
+          .from("accounts")
+          .select("balance")
+          .eq("id", data.account_id)
+          .single();
+
+        if (account) {
+          await supabase
+            .from("accounts")
+            .update({ balance: Number(account.balance) - Number(data.amount) })
+            .eq("id", data.account_id);
+        }
+
+        toast.success("Dépense ajoutée avec succès !", {
+          description: `${parseFloat(data.amount).toFixed(2)}€ déduit de votre compte`,
+        });
+      }
 
       reset();
       setSelectedDate(new Date());
       onSuccess?.();
     } catch (error: any) {
       console.error("Erreur:", error);
-      toast.error("Impossible d'ajouter la dépense", {
+      toast.error(initialData ? "Impossible de modifier la dépense" : "Impossible d'ajouter la dépense", {
         description: error.message,
       });
     } finally {
@@ -115,8 +177,12 @@ export default function ExpenseForm({ onSuccess }: ExpenseFormProps) {
   return (
     <Card className="border-expense/20">
       <CardHeader>
-        <CardTitle className="text-expense">Ajouter une Dépense</CardTitle>
-        <CardDescription>Enregistrez une nouvelle dépense</CardDescription>
+        <CardTitle className="text-expense">
+          {initialData ? "Modifier la Dépense" : "Ajouter une Dépense"}
+        </CardTitle>
+        <CardDescription>
+          {initialData ? "Modifiez les informations de la dépense" : "Enregistrez une nouvelle dépense"}
+        </CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
@@ -146,7 +212,11 @@ export default function ExpenseForm({ onSuccess }: ExpenseFormProps) {
 
           <div className="space-y-2">
             <Label htmlFor="expense-category">Catégorie</Label>
-            <Select onValueChange={(value) => setValue("category_id", value)} disabled={loading}>
+            <Select
+              onValueChange={(value) => setValue("category_id", value)}
+              disabled={loading}
+              defaultValue={initialData?.category_id || undefined}
+            >
               <SelectTrigger id="expense-category">
                 <SelectValue placeholder="Sélectionner une catégorie" />
               </SelectTrigger>
@@ -162,7 +232,11 @@ export default function ExpenseForm({ onSuccess }: ExpenseFormProps) {
 
           <div className="space-y-2">
             <Label htmlFor="expense-account" className="text-expense">Compte</Label>
-            <Select onValueChange={(value) => setValue("account_id", value)} disabled={loading}>
+            <Select
+              onValueChange={(value) => setValue("account_id", value)}
+              disabled={loading}
+              defaultValue={initialData?.account_id || undefined}
+            >
               <SelectTrigger id="expense-account">
                 <SelectValue placeholder="Sélectionner un compte" />
               </SelectTrigger>
@@ -200,7 +274,7 @@ export default function ExpenseForm({ onSuccess }: ExpenseFormProps) {
 
           <Button type="submit" className="w-full bg-expense hover:bg-expense/90" disabled={loading}>
             {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Ajouter Dépense
+            {initialData ? "Enregistrer" : "Ajouter Dépense"}
           </Button>
         </form>
       </CardContent>

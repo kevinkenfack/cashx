@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import {
   LayoutDashboard,
   ArrowLeftRight,
@@ -11,6 +12,8 @@ import {
   Target,
 } from "lucide-react";
 import { NavLink, useLocation } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   Sidebar,
   SidebarContent,
@@ -35,9 +38,48 @@ export function AppSidebar() {
   const { state } = useSidebar();
   const location = useLocation();
   const isCollapsed = state === "collapsed";
+  const [profile, setProfile] = useState<any>(null);
+  const [userEmail, setUserEmail] = useState<string>("");
+
+  useEffect(() => {
+    loadUserProfile();
+  }, []);
+
+  const loadUserProfile = async () => {
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+
+      setUserEmail(user.email || "");
+
+      const { data: profileData } = await supabase
+        .from("profiles")
+        .select("*")
+        .eq("id", user.id)
+        .single();
+
+      if (profileData) {
+        setProfile(profileData);
+      }
+    } catch (error) {
+      console.error("Error loading profile:", error);
+    }
+  };
 
   const isActive = (path: string) => location.pathname === path;
   const isParentActive = (paths: string[]) => paths.some(path => location.pathname === path);
+
+  const getInitials = () => {
+    if (!profile) return "U";
+    const first = profile.first_name?.[0] || "";
+    const last = profile.last_name?.[0] || "";
+    return (first + last).toUpperCase() || "U";
+  };
+
+  const getDisplayName = () => {
+    if (!profile) return "Utilisateur";
+    return `${profile.first_name || ""} ${profile.last_name || ""}`.trim() || "Utilisateur";
+  };
 
   return (
     <Sidebar collapsible="icon">
@@ -237,6 +279,33 @@ export function AppSidebar() {
                   )}
                 </SidebarMenuItem>
               </Collapsible>
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        <SidebarGroup className="mt-auto">
+          <SidebarGroupContent>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild isActive={isActive("/dashboard/profile")}>
+                  <NavLink to="/dashboard/profile" className="flex items-center gap-3 py-3">
+                    <Avatar className="h-8 w-8">
+                      <AvatarImage src={profile?.avatar_url} />
+                      <AvatarFallback>{getInitials()}</AvatarFallback>
+                    </Avatar>
+                    {!isCollapsed && (
+                      <div className="flex flex-col items-start min-w-0 flex-1">
+                        <span className="text-sm font-medium truncate w-full">
+                          {getDisplayName()}
+                        </span>
+                        <span className="text-xs text-muted-foreground truncate w-full">
+                          {userEmail}
+                        </span>
+                      </div>
+                    )}
+                  </NavLink>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>

@@ -7,15 +7,19 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { Plus, Trash2, Search } from "lucide-react";
+import { Plus, Pencil, Trash2, Search } from "lucide-react";
 import { formatCurrency, formatDate } from "@/lib/format";
 import ExpenseForm from "@/components/forms/ExpenseForm";
+import { DeleteConfirmDialog } from "@/components/ui/delete-confirm-dialog";
 
 export default function Expenses() {
   const [expenses, setExpenses] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [selectedExpense, setSelectedExpense] = useState<any>(null);
 
   const loadExpenses = async () => {
     try {
@@ -47,26 +51,38 @@ export default function Expenses() {
     loadExpenses();
   }, []);
 
-  const handleDelete = async (id: string, amount: number, accountId: string) => {
+  const handleEdit = (expense: any) => {
+    setSelectedExpense(expense);
+    setEditDialogOpen(true);
+  };
+
+  const handleDelete = async () => {
+    if (!selectedExpense) return;
+
     try {
-      const { error } = await supabase.from("expenses").delete().eq("id", id);
+      const { error } = await supabase
+        .from("expenses")
+        .delete()
+        .eq("id", selectedExpense.id);
       if (error) throw error;
 
       // Mettre à jour le solde du compte
       const { data: account } = await supabase
         .from("accounts")
         .select("balance")
-        .eq("id", accountId)
+        .eq("id", selectedExpense.account_id)
         .single();
 
       if (account) {
         await supabase
           .from("accounts")
-          .update({ balance: Number(account.balance) + amount })
-          .eq("id", accountId);
+          .update({ balance: Number(account.balance) + selectedExpense.amount })
+          .eq("id", selectedExpense.account_id);
       }
 
       toast.success("Dépense supprimée avec succès");
+      setDeleteDialogOpen(false);
+      setSelectedExpense(null);
       loadExpenses();
     } catch (error: any) {
       toast.error("Erreur lors de la suppression", {
@@ -171,7 +187,17 @@ export default function Expenses() {
                         <Button
                           variant="ghost"
                           size="icon"
-                          onClick={() => handleDelete(expense.id, expense.amount, expense.account_id)}
+                          onClick={() => handleEdit(expense)}
+                        >
+                          <Pencil className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => {
+                            setSelectedExpense(expense);
+                            setDeleteDialogOpen(true);
+                          }}
                         >
                           <Trash2 className="h-4 w-4" />
                         </Button>
@@ -184,6 +210,30 @@ export default function Expenses() {
           </Table>
         </div>
       </Card>
+
+      <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Modifier la dépense</DialogTitle>
+          </DialogHeader>
+          <ExpenseForm
+            initialData={selectedExpense}
+            onSuccess={() => {
+              setEditDialogOpen(false);
+              setSelectedExpense(null);
+              loadExpenses();
+            }}
+          />
+        </DialogContent>
+      </Dialog>
+
+      <DeleteConfirmDialog
+        open={deleteDialogOpen}
+        onOpenChange={setDeleteDialogOpen}
+        onConfirm={handleDelete}
+        title="Supprimer cette dépense ?"
+        description="Cette action est irréversible. La dépense sera définitivement supprimée."
+      />
     </div>
   );
 }

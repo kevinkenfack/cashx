@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -24,14 +24,17 @@ const incomeSchema = z.object({
 type IncomeFormData = z.infer<typeof incomeSchema>;
 
 interface IncomeFormProps {
+  initialData?: any;
   onSuccess?: () => void;
 }
 
-export default function IncomeForm({ onSuccess }: IncomeFormProps) {
+export default function IncomeForm({ initialData, onSuccess }: IncomeFormProps) {
   const [loading, setLoading] = useState(false);
   const [categories, setCategories] = useState<any[]>([]);
   const [accounts, setAccounts] = useState<any[]>([]);
-  const [selectedDate, setSelectedDate] = useState<Date>(new Date());
+  const [selectedDate, setSelectedDate] = useState<Date>(
+    initialData?.date ? new Date(initialData.date) : new Date()
+  );
 
   const {
     register,
@@ -41,10 +44,19 @@ export default function IncomeForm({ onSuccess }: IncomeFormProps) {
     setValue,
   } = useForm<IncomeFormData>({
     resolver: zodResolver(incomeSchema),
+    defaultValues: initialData
+      ? {
+          title: initialData.title,
+          amount: initialData.amount.toString(),
+          category_id: initialData.category_id || undefined,
+          account_id: initialData.account_id,
+          description: initialData.description || undefined,
+        }
+      : undefined,
   });
 
   // Charger les catégories et comptes
-  useState(() => {
+  useEffect(() => {
     const loadData = async () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
@@ -58,7 +70,7 @@ export default function IncomeForm({ onSuccess }: IncomeFormProps) {
       if (accountsRes.data) setAccounts(accountsRes.data);
     };
     loadData();
-  });
+  }, []);
 
   const onSubmit = async (data: IncomeFormData) => {
     setLoading(true);
@@ -69,42 +81,92 @@ export default function IncomeForm({ onSuccess }: IncomeFormProps) {
         return;
       }
 
-      const { error } = await supabase.from("income").insert({
-        user_id: user.id,
+      const incomeData = {
         title: data.title,
         amount: parseFloat(data.amount),
         category_id: data.category_id || null,
         account_id: data.account_id,
         date: selectedDate.toISOString().split("T")[0],
         description: data.description || null,
-      });
+      };
 
-      if (error) throw error;
+      if (initialData) {
+        // Mode édition
+        const oldAmount = initialData.amount;
+        const oldAccountId = initialData.account_id;
 
-      // Mettre à jour le solde du compte
-      const { data: account } = await supabase
-        .from("accounts")
-        .select("balance")
-        .eq("id", data.account_id)
-        .single();
+        const { error } = await supabase
+          .from("income")
+          .update(incomeData)
+          .eq("id", initialData.id);
 
-      if (account) {
-        await supabase
+        if (error) throw error;
+
+        // Retirer l'ancien montant de l'ancien compte
+        if (oldAccountId) {
+          const { data: oldAccount } = await supabase
+            .from("accounts")
+            .select("balance")
+            .eq("id", oldAccountId)
+            .single();
+
+          if (oldAccount) {
+            await supabase
+              .from("accounts")
+              .update({ balance: Number(oldAccount.balance) - oldAmount })
+              .eq("id", oldAccountId);
+          }
+        }
+
+        // Ajouter le nouveau montant au nouveau compte
+        const { data: newAccount } = await supabase
           .from("accounts")
-          .update({ balance: Number(account.balance) + Number(data.amount) })
-          .eq("id", data.account_id);
-      }
+          .select("balance")
+          .eq("id", data.account_id)
+          .single();
 
-      toast.success("Revenu ajouté avec succès !", {
-        description: `${parseFloat(data.amount).toFixed(2)}€ ajouté à votre compte`,
-      });
+        if (newAccount) {
+          await supabase
+            .from("accounts")
+            .update({ balance: Number(newAccount.balance) + Number(data.amount) })
+            .eq("id", data.account_id);
+        }
+
+        toast.success("Revenu modifié avec succès !");
+      } else {
+        // Mode création
+        const { error } = await supabase.from("income").insert({
+          user_id: user.id,
+          ...incomeData,
+        });
+
+        if (error) throw error;
+
+        // Mettre à jour le solde du compte
+        const { data: account } = await supabase
+          .from("accounts")
+          .select("balance")
+          .eq("id", data.account_id)
+          .single();
+
+        if (account) {
+          await supabase
+            .from("accounts")
+            .update({ balance: Number(account.balance) + Number(data.amount) })
+            .eq("id", data.account_id);
+        }
+
+        toast.success("Revenu ajouté avec succès !", {
+          description: `${parseFloat(data.amount).toFixed(2)}€ ajouté à votre compte`,
+        });
+      }
 
       reset();
       setSelectedDate(new Date());
       onSuccess?.();
     } catch (error: any) {
       console.error("Erreur:", error);
-      toast.error("Impossible d'ajouter le revenu", {
+      toast.error(initialData ? "Impossible de modifier le revenu" : "Impossible d'ajouter le revenu", {
         description: error.message,
       });
     } finally {
@@ -115,8 +177,12 @@ export default function IncomeForm({ onSuccess }: IncomeFormProps) {
   return (
     <Card className="border-income/20">
       <CardHeader>
-        <CardTitle className="text-income">Ajouter un Revenu</CardTitle>
-        <CardDescription>Enregistrez un nouveau revenu</CardDescription>
+        <CardTitle className="text-income">
+          {initialData ? "Modifier le Revenu" : "Ajouter un Revenu"}
+        </CardTitle>
+        <CardDescription>
+          {initialData ? "Modifiez les informations du revenu" : "Enregistrez un nouveau revenu"}
+        </CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
@@ -146,7 +212,11 @@ export default function IncomeForm({ onSuccess }: IncomeFormProps) {
 
           <div className="space-y-2">
             <Label htmlFor="income-category">Catégorie</Label>
-            <Select onValueChange={(value) => setValue("category_id", value)} disabled={loading}>
+            <Select
+              onValueChange={(value) => setValue("category_id", value)}
+              disabled={loading}
+              defaultValue={initialData?.category_id || undefined}
+            >
               <SelectTrigger id="income-category">
                 <SelectValue placeholder="Sélectionner une catégorie" />
               </SelectTrigger>
@@ -162,7 +232,11 @@ export default function IncomeForm({ onSuccess }: IncomeFormProps) {
 
           <div className="space-y-2">
             <Label htmlFor="income-account" className="text-income">Compte</Label>
-            <Select onValueChange={(value) => setValue("account_id", value)} disabled={loading}>
+            <Select
+              onValueChange={(value) => setValue("account_id", value)}
+              disabled={loading}
+              defaultValue={initialData?.account_id || undefined}
+            >
               <SelectTrigger id="income-account">
                 <SelectValue placeholder="Sélectionner un compte" />
               </SelectTrigger>
@@ -200,7 +274,7 @@ export default function IncomeForm({ onSuccess }: IncomeFormProps) {
 
           <Button type="submit" className="w-full bg-income hover:bg-income/90" disabled={loading}>
             {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Ajouter Revenu
+            {initialData ? "Enregistrer" : "Ajouter Revenu"}
           </Button>
         </form>
       </CardContent>

@@ -10,12 +10,16 @@ import { toast } from "sonner";
 import { Plus, Pencil, Trash2, Search } from "lucide-react";
 import { formatCurrency, formatDate } from "@/lib/format";
 import IncomeForm from "@/components/forms/IncomeForm";
+import { DeleteConfirmDialog } from "@/components/ui/delete-confirm-dialog";
 
 export default function Income() {
   const [incomes, setIncomes] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [selectedIncome, setSelectedIncome] = useState<any>(null);
 
   const loadIncomes = async () => {
     try {
@@ -47,26 +51,38 @@ export default function Income() {
     loadIncomes();
   }, []);
 
-  const handleDelete = async (id: string, amount: number, accountId: string) => {
+  const handleEdit = (income: any) => {
+    setSelectedIncome(income);
+    setEditDialogOpen(true);
+  };
+
+  const handleDelete = async () => {
+    if (!selectedIncome) return;
+
     try {
-      const { error } = await supabase.from("income").delete().eq("id", id);
+      const { error } = await supabase
+        .from("income")
+        .delete()
+        .eq("id", selectedIncome.id);
       if (error) throw error;
 
       // Mettre à jour le solde du compte
       const { data: account } = await supabase
         .from("accounts")
         .select("balance")
-        .eq("id", accountId)
+        .eq("id", selectedIncome.account_id)
         .single();
 
       if (account) {
         await supabase
           .from("accounts")
-          .update({ balance: Number(account.balance) - amount })
-          .eq("id", accountId);
+          .update({ balance: Number(account.balance) - selectedIncome.amount })
+          .eq("id", selectedIncome.account_id);
       }
 
       toast.success("Revenu supprimé avec succès");
+      setDeleteDialogOpen(false);
+      setSelectedIncome(null);
       loadIncomes();
     } catch (error: any) {
       toast.error("Erreur lors de la suppression", {
@@ -171,7 +187,17 @@ export default function Income() {
                         <Button
                           variant="ghost"
                           size="icon"
-                          onClick={() => handleDelete(income.id, income.amount, income.account_id)}
+                          onClick={() => handleEdit(income)}
+                        >
+                          <Pencil className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => {
+                            setSelectedIncome(income);
+                            setDeleteDialogOpen(true);
+                          }}
                         >
                           <Trash2 className="h-4 w-4" />
                         </Button>
@@ -184,6 +210,30 @@ export default function Income() {
           </Table>
         </div>
       </Card>
+
+      <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Modifier le revenu</DialogTitle>
+          </DialogHeader>
+          <IncomeForm
+            initialData={selectedIncome}
+            onSuccess={() => {
+              setEditDialogOpen(false);
+              setSelectedIncome(null);
+              loadIncomes();
+            }}
+          />
+        </DialogContent>
+      </Dialog>
+
+      <DeleteConfirmDialog
+        open={deleteDialogOpen}
+        onOpenChange={setDeleteDialogOpen}
+        onConfirm={handleDelete}
+        title="Supprimer ce revenu ?"
+        description="Cette action est irréversible. Le revenu sera définitivement supprimé."
+      />
     </div>
   );
 }

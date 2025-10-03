@@ -8,12 +8,16 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { toast } from "sonner";
 import { Plus, Pencil, Trash2, Wallet } from "lucide-react";
 import { formatCurrency } from "@/lib/format";
+import { DeleteConfirmDialog } from "@/components/ui/delete-confirm-dialog";
 
 export default function Accounts() {
   const [accounts, setAccounts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [accountName, setAccountName] = useState("");
+  const [selectedAccount, setSelectedAccount] = useState<any>(null);
 
   const loadAccounts = async () => {
     try {
@@ -70,12 +74,49 @@ export default function Accounts() {
     }
   };
 
-  const handleDelete = async (id: string) => {
+  const handleEdit = (account: any) => {
+    setSelectedAccount(account);
+    setAccountName(account.name);
+    setEditDialogOpen(true);
+  };
+
+  const handleUpdateAccount = async () => {
+    if (!accountName.trim()) {
+      toast.error("Le nom du compte est requis");
+      return;
+    }
+
     try {
-      const { error } = await supabase.from("accounts").delete().eq("id", id);
+      const { error } = await supabase
+        .from("accounts")
+        .update({ name: accountName })
+        .eq("id", selectedAccount.id);
+
+      if (error) throw error;
+
+      toast.success("Compte modifié avec succès !");
+      setAccountName("");
+      setEditDialogOpen(false);
+      setSelectedAccount(null);
+      loadAccounts();
+    } catch (error: any) {
+      toast.error("Impossible de modifier le compte", {
+        description: error.message,
+      });
+    }
+  };
+
+  const handleDelete = async () => {
+    try {
+      const { error } = await supabase
+        .from("accounts")
+        .delete()
+        .eq("id", selectedAccount.id);
       if (error) throw error;
 
       toast.success("Compte supprimé avec succès");
+      setDeleteDialogOpen(false);
+      setSelectedAccount(null);
       loadAccounts();
     } catch (error: any) {
       toast.error("Erreur lors de la suppression", {
@@ -151,13 +192,25 @@ export default function Accounts() {
             <Card key={account.id}>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-lg font-medium">{account.name}</CardTitle>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => handleDelete(account.id)}
-                >
-                  <Trash2 className="h-4 w-4" />
-                </Button>
+                <div className="flex gap-1">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => handleEdit(account)}
+                  >
+                    <Pencil className="h-4 w-4" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => {
+                      setSelectedAccount(account);
+                      setDeleteDialogOpen(true);
+                    }}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </div>
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold">
@@ -171,6 +224,36 @@ export default function Accounts() {
           ))
         )}
       </div>
+
+      <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Modifier le compte</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label htmlFor="edit-account-name">Nom du compte</Label>
+              <Input
+                id="edit-account-name"
+                placeholder="Ex: Carte Visa, Épargne..."
+                value={accountName}
+                onChange={(e) => setAccountName(e.target.value)}
+              />
+            </div>
+            <Button onClick={handleUpdateAccount} className="w-full">
+              Enregistrer
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <DeleteConfirmDialog
+        open={deleteDialogOpen}
+        onOpenChange={setDeleteDialogOpen}
+        onConfirm={handleDelete}
+        title="Supprimer ce compte ?"
+        description="Cette action est irréversible. Toutes les données associées à ce compte seront perdues."
+      />
     </div>
   );
 }

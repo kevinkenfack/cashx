@@ -23,6 +23,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { toast } from "sonner";
+import { DeleteConfirmDialog } from "@/components/ui/delete-confirm-dialog";
 
 interface SavingsAccount {
   id: string;
@@ -46,6 +47,8 @@ export default function Savings() {
   const [transactions, setTransactions] = useState<SavingsTransaction[]>([]);
   const [accountDialogOpen, setAccountDialogOpen] = useState(false);
   const [transferDialogOpen, setTransferDialogOpen] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [selectedAccountId, setSelectedAccountId] = useState<string | null>(null);
 
   useEffect(() => {
     loadData();
@@ -81,16 +84,20 @@ export default function Savings() {
     }
   };
 
-  const handleDeleteAccount = async (id: string) => {
-    if (!confirm("Êtes-vous sûr de vouloir supprimer ce compte d'épargne ?"))
-      return;
+  const handleDeleteAccount = async () => {
+    if (!selectedAccountId) return;
 
     try {
-      const { error } = await supabase.from("savings_accounts").delete().eq("id", id);
+      const { error } = await supabase
+        .from("savings_accounts")
+        .delete()
+        .eq("id", selectedAccountId);
 
       if (error) throw error;
 
       toast.success("Compte supprimé avec succès !");
+      setDeleteDialogOpen(false);
+      setSelectedAccountId(null);
       loadData();
     } catch (error) {
       console.error("Error deleting account:", error);
@@ -186,7 +193,10 @@ export default function Savings() {
                   <Button
                     variant="ghost"
                     size="icon"
-                    onClick={() => handleDeleteAccount(account.id)}
+                    onClick={() => {
+                      setSelectedAccountId(account.id);
+                      setDeleteDialogOpen(true);
+                    }}
                   >
                     <Trash2 className="h-4 w-4 text-destructive" />
                   </Button>
@@ -256,6 +266,14 @@ export default function Savings() {
           </Card>
         </TabsContent>
       </Tabs>
+
+      <DeleteConfirmDialog
+        open={deleteDialogOpen}
+        onOpenChange={setDeleteDialogOpen}
+        onConfirm={handleDeleteAccount}
+        title="Supprimer ce compte d'épargne ?"
+        description="Cette action est irréversible. Toutes les données associées à ce compte seront perdues."
+      />
     </div>
   );
 }

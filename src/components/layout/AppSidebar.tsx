@@ -15,6 +15,16 @@ import { NavLink, useLocation } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { User, LogOut } from "lucide-react";
+import { toast } from "sonner";
+import {
   Sidebar,
   SidebarContent,
   SidebarGroup,
@@ -79,6 +89,19 @@ export function AppSidebar() {
   const getDisplayName = () => {
     if (!profile) return "Utilisateur";
     return `${profile.first_name || ""} ${profile.last_name || ""}`.trim() || "Utilisateur";
+  };
+
+  const handleLogout = async () => {
+    try {
+      const { error } = await supabase.auth.signOut();
+      if (error) throw error;
+      
+      toast.success("Déconnexion réussie");
+      window.location.href = "/auth/login";
+    } catch (error) {
+      console.error("Erreur lors de la déconnexion:", error);
+      toast.error("Erreur lors de la déconnexion");
+    }
   };
 
   return (
@@ -283,28 +306,45 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
 
-        <SidebarGroup className="mt-auto">
+        <SidebarGroup className="mt-auto border-t pt-4">
           <SidebarGroupContent>
             <SidebarMenu>
               <SidebarMenuItem>
-                <SidebarMenuButton asChild isActive={isActive("/dashboard/profile")}>
-                  <NavLink to="/dashboard/profile" className="flex items-center gap-3 py-3">
-                    <Avatar className="h-8 w-8">
-                      <AvatarImage src={profile?.avatar_url} />
-                      <AvatarFallback>{getInitials()}</AvatarFallback>
-                    </Avatar>
-                    {!isCollapsed && (
-                      <div className="flex flex-col items-start min-w-0 flex-1">
-                        <span className="text-sm font-medium truncate w-full">
-                          {getDisplayName()}
-                        </span>
-                        <span className="text-xs text-muted-foreground truncate w-full">
-                          {userEmail}
-                        </span>
-                      </div>
-                    )}
-                  </NavLink>
-                </SidebarMenuButton>
+                <DropdownMenu>
+                  <DropdownMenuTrigger className="w-full focus:outline-none">
+                    <SidebarMenuButton className="w-full flex items-center gap-3 py-3 hover:bg-accent">
+                      <Avatar className="h-8 w-8">
+                        <AvatarImage src={profile?.avatar_url} />
+                        <AvatarFallback>{getInitials()}</AvatarFallback>
+                      </Avatar>
+                      {!isCollapsed && (
+                        <div className="flex flex-col items-start min-w-0 flex-1">
+                          <span className="text-sm font-medium truncate w-full">
+                            {getDisplayName()}
+                          </span>
+                          <span className="text-xs text-muted-foreground truncate w-full">
+                            {userEmail}
+                          </span>
+                        </div>
+                      )}
+                    </SidebarMenuButton>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-56">
+                    <DropdownMenuLabel>Mon compte</DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem asChild>
+                      <NavLink to="/dashboard/profile" className="cursor-pointer">
+                        <User className="mr-2 h-4 w-4" />
+                        Profil
+                      </NavLink>
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={handleLogout} className="text-destructive cursor-pointer">
+                      <LogOut className="mr-2 h-4 w-4" />
+                      Déconnexion
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
               </SidebarMenuItem>
             </SidebarMenu>
           </SidebarGroupContent>

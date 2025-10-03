@@ -13,6 +13,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import CreateGoalForm from "@/components/savings/CreateGoalForm";
 import ContributeToGoalForm from "@/components/savings/ContributeToGoalForm";
 import SavingsGoalCard from "@/components/savings/SavingsGoalCard";
+import { DeleteConfirmDialog } from "@/components/ui/delete-confirm-dialog";
 import { Loader2, Target, Plus, TrendingUp, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -30,6 +31,8 @@ export default function SavingsGoals() {
   const [goals, setGoals] = useState<SavingsGoal[]>([]);
   const [goalDialogOpen, setGoalDialogOpen] = useState(false);
   const [contributeDialogOpen, setContributeDialogOpen] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [goalToDelete, setGoalToDelete] = useState<string | null>(null);
 
   useEffect(() => {
     loadData();
@@ -62,11 +65,11 @@ export default function SavingsGoals() {
     }
   };
 
-  const handleDeleteGoal = async (id: string) => {
-    if (!confirm("Êtes-vous sûr de vouloir supprimer cet objectif ?")) return;
+  const handleDeleteGoal = async () => {
+    if (!goalToDelete) return;
 
     try {
-      const { error } = await supabase.from("savings_goals").delete().eq("id", id);
+      const { error } = await supabase.from("savings_goals").delete().eq("id", goalToDelete);
 
       if (error) throw error;
 
@@ -75,6 +78,9 @@ export default function SavingsGoals() {
     } catch (error) {
       console.error("Error deleting goal:", error);
       toast.error("Erreur lors de la suppression");
+    } finally {
+      setDeleteDialogOpen(false);
+      setGoalToDelete(null);
     }
   };
 
@@ -154,7 +160,10 @@ export default function SavingsGoals() {
                   variant="ghost"
                   size="icon"
                   className="absolute top-2 right-2 z-10"
-                  onClick={() => handleDeleteGoal(goal.id)}
+                  onClick={() => {
+                    setGoalToDelete(goal.id);
+                    setDeleteDialogOpen(true);
+                  }}
                 >
                   <Trash2 className="h-4 w-4 text-destructive" />
                 </Button>
@@ -189,7 +198,10 @@ export default function SavingsGoals() {
                   variant="ghost"
                   size="icon"
                   className="absolute top-2 right-2 z-10"
-                  onClick={() => handleDeleteGoal(goal.id)}
+                  onClick={() => {
+                    setGoalToDelete(goal.id);
+                    setDeleteDialogOpen(true);
+                  }}
                 >
                   <Trash2 className="h-4 w-4 text-destructive" />
                 </Button>
@@ -216,6 +228,14 @@ export default function SavingsGoals() {
           </div>
         </TabsContent>
       </Tabs>
+
+      <DeleteConfirmDialog
+        open={deleteDialogOpen}
+        onOpenChange={setDeleteDialogOpen}
+        onConfirm={handleDeleteGoal}
+        title="Supprimer cet objectif ?"
+        description="Cette action est irréversible. Toutes les contributions liées à cet objectif seront également supprimées."
+      />
     </div>
   );
 }

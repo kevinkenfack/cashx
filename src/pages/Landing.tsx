@@ -1,0 +1,106 @@
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Link } from "react-router-dom";
+import { ArrowRight, Shield, TrendingUp, PieChart } from "lucide-react";
+
+export default function Landing() {
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-background to-muted/20">
+      {/* Hero Section */}
+      <section className="container mx-auto px-4 py-16 md:py-24">
+        <div className="text-center space-y-6 max-w-3xl mx-auto">
+          <h1 className="text-4xl md:text-6xl font-bold bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent">
+            CashX - Gérez vos Finances en Toute Simplicité
+          </h1>
+          <p className="text-lg md:text-xl text-muted-foreground">
+            Application complète de gestion des finances personnelles. Suivez vos revenus, dépenses, budgets et comptes en temps réel.
+          </p>
+          <div className="flex gap-4 justify-center flex-wrap">
+            <Link to="/auth/register">
+              <Button size="lg" className="gap-2">
+                Commencer Gratuitement <ArrowRight className="w-4 h-4" />
+              </Button>
+            </Link>
+            <Link to="/auth/login">
+              <Button size="lg" variant="outline">
+                Se Connecter
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Features Section */}
+      <section className="container mx-auto px-4 py-16">
+        <h2 className="text-3xl md:text-4xl font-bold text-center mb-12">
+          Fonctionnalités Principales
+        </h2>
+        <div className="grid md:grid-cols-3 gap-6">
+          <Card>
+            <CardContent className="pt-6 text-center space-y-4">
+              <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mx-auto">
+                <Shield className="w-6 h-6 text-primary" />
+              </div>
+              <h3 className="text-xl font-semibold">Sécurisé & Privé</h3>
+              <p className="text-muted-foreground">
+                Vos données financières sont protégées avec un chiffrement de bout en bout et des sauvegardes automatiques.
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="pt-6 text-center space-y-4">
+              <div className="w-12 h-12 bg-income/10 rounded-lg flex items-center justify-center mx-auto">
+                <TrendingUp className="w-6 h-6 text-income" />
+              </div>
+              <h3 className="text-xl font-semibold">Suivi en Temps Réel</h3>
+              <p className="text-muted-foreground">
+                Visualisez vos revenus et dépenses instantanément avec des graphiques interactifs et des rapports détaillés.
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="pt-6 text-center space-y-4">
+              <div className="w-12 h-12 bg-expense/10 rounded-lg flex items-center justify-center mx-auto">
+                <PieChart className="w-6 h-6 text-expense" />
+              </div>
+              <h3 className="text-xl font-semibold">Budget Intelligent</h3>
+              <p className="text-muted-foreground">
+                Créez des budgets personnalisés et recevez des alertes pour mieux contrôler vos dépenses.
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+      </section>
+
+      {/* CTA Section */}
+      <section className="container mx-auto px-4 py-16">
+        <Card className="bg-gradient-to-r from-primary/10 to-primary/5 border-primary/20">
+          <CardContent className="py-12 text-center space-y-6">
+            <h2 className="text-3xl md:text-4xl font-bold">
+              Prêt à Prendre le Contrôle de Vos Finances ?
+            </h2>
+            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+              Rejoignez des milliers d'utilisateurs qui gèrent déjà leurs finances avec CashX.
+            </p>
+            <Link to="/auth/register">
+              <Button size="lg" className="gap-2">
+                Créer un Compte Gratuit <ArrowRight className="w-4 h-4" />
+              </Button>
+            </Link>
+          </CardContent>
+        </Card>
+      </section>
+
+      {/* Footer */}
+      <footer className="border-t bg-muted/50 mt-16">
+        <div className="container mx-auto px-4 py-8">
+          <div className="text-center text-sm text-muted-foreground">
+            <p>© 2025 CashX. Tous droits réservés.</p>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}

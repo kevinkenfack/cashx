@@ -1,0 +1,261 @@
+import { useState, useEffect } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import CreateSavingsAccountForm from "@/components/savings/CreateSavingsAccountForm";
+import TransferToSavingsForm from "@/components/savings/TransferToSavingsForm";
+import { formatCurrency } from "@/lib/format";
+import { Loader2, PiggyBank, Plus, ArrowDownToLine, Trash2 } from "lucide-react";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { toast } from "sonner";
+
+interface SavingsAccount {
+  id: string;
+  name: string;
+  balance: number;
+}
+
+interface SavingsTransaction {
+  id: string;
+  amount: number;
+  type: string;
+  date: string;
+  savings_account_id: string;
+  source_account_id: string;
+}
+
+export default function Savings() {
+  const [loading, setLoading] = useState(true);
+  const [currency, setCurrency] = useState("EUR");
+  const [savingsAccounts, setSavingsAccounts] = useState<SavingsAccount[]>([]);
+  const [transactions, setTransactions] = useState<SavingsTransaction[]>([]);
+  const [accountDialogOpen, setAccountDialogOpen] = useState(false);
+  const [transferDialogOpen, setTransferDialogOpen] = useState(false);
+
+  useEffect(() => {
+    loadData();
+  }, []);
+
+  const loadData = async () => {
+    setLoading(true);
+    try {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!user) return;
+
+      const [profileResult, accountsResult, transactionsResult] = await Promise.all([
+        supabase.from("profiles").select("currency").eq("id", user.id).single(),
+        supabase.from("savings_accounts").select("*").eq("user_id", user.id),
+        supabase
+          .from("savings_transactions")
+          .select("*")
+          .eq("user_id", user.id)
+          .order("date", { ascending: false })
+          .limit(10),
+      ]);
+
+      if (profileResult.data) setCurrency(profileResult.data.currency);
+      if (accountsResult.data) setSavingsAccounts(accountsResult.data);
+      if (transactionsResult.data) setTransactions(transactionsResult.data);
+    } catch (error) {
+      console.error("Error loading data:", error);
+      toast.error("Erreur lors du chargement des données");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDeleteAccount = async (id: string) => {
+    if (!confirm("Êtes-vous sûr de vouloir supprimer ce compte d'épargne ?"))
+      return;
+
+    try {
+      const { error } = await supabase.from("savings_accounts").delete().eq("id", id);
+
+      if (error) throw error;
+
+      toast.success("Compte supprimé avec succès !");
+      loadData();
+    } catch (error) {
+      console.error("Error deleting account:", error);
+      toast.error("Erreur lors de la suppression");
+    }
+  };
+
+  const totalSavings = savingsAccounts.reduce((sum, acc) => sum + Number(acc.balance), 0);
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <Loader2 className="h-8 w-8 animate-spin" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-3xl font-bold">Épargne</h1>
+        <p className="text-muted-foreground mt-1">
+          Gérez vos comptes d'épargne et vos transferts
+        </p>
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <PiggyBank className="h-5 w-5" />
+            Total Épargne
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p className="text-3xl font-bold">{formatCurrency(totalSavings, currency)}</p>
+        </CardContent>
+      </Card>
+
+      <Tabs defaultValue="accounts" className="w-full">
+        <TabsList className="grid w-full grid-cols-2">
+          <TabsTrigger value="accounts">Comptes d'épargne</TabsTrigger>
+          <TabsTrigger value="transactions">Historique</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="accounts" className="space-y-4">
+          <div className="flex flex-col sm:flex-row gap-3">
+            <Dialog open={accountDialogOpen} onOpenChange={setAccountDialogOpen}>
+              <DialogTrigger asChild>
+                <Button className="w-full sm:w-auto">
+                  <Plus className="mr-2 h-4 w-4" />
+                  Nouveau compte
+                </Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Créer un compte d'épargne</DialogTitle>
+                </DialogHeader>
+                <CreateSavingsAccountForm
+                  onSuccess={() => {
+                    setAccountDialogOpen(false);
+                    loadData();
+                  }}
+                />
+              </DialogContent>
+            </Dialog>
+
+            <Dialog open={transferDialogOpen} onOpenChange={setTransferDialogOpen}>
+              <DialogTrigger asChild>
+                <Button variant="outline" className="w-full sm:w-auto">
+                  <ArrowDownToLine className="mr-2 h-4 w-4" />
+                  Transférer vers l'épargne
+                </Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Transférer vers l'épargne</DialogTitle>
+                </DialogHeader>
+                <TransferToSavingsForm
+                  onSuccess={() => {
+                    setTransferDialogOpen(false);
+                    loadData();
+                  }}
+                />
+              </DialogContent>
+            </Dialog>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {savingsAccounts.map((account) => (
+              <Card key={account.id}>
+                <CardHeader className="flex flex-row items-center justify-between pb-2">
+                  <CardTitle className="text-lg">{account.name}</CardTitle>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => handleDeleteAccount(account.id)}
+                  >
+                    <Trash2 className="h-4 w-4 text-destructive" />
+                  </Button>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-2xl font-bold">
+                    {formatCurrency(account.balance, currency)}
+                  </p>
+                </CardContent>
+              </Card>
+            ))}
+
+            {savingsAccounts.length === 0 && (
+              <Card className="col-span-full">
+                <CardContent className="flex flex-col items-center justify-center py-10">
+                  <PiggyBank className="h-12 w-12 text-muted-foreground mb-4" />
+                  <p className="text-muted-foreground">
+                    Aucun compte d'épargne pour le moment
+                  </p>
+                </CardContent>
+              </Card>
+            )}
+          </div>
+        </TabsContent>
+
+        <TabsContent value="transactions" className="space-y-4">
+          <Card className="overflow-hidden">
+            <CardHeader>
+              <CardTitle>Historique des transferts</CardTitle>
+            </CardHeader>
+            <CardContent className="p-0">
+              <div className="overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead className="whitespace-nowrap">Date</TableHead>
+                      <TableHead className="whitespace-nowrap">Type</TableHead>
+                      <TableHead className="whitespace-nowrap">Montant</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {transactions.map((transaction) => (
+                      <TableRow key={transaction.id}>
+                        <TableCell className="whitespace-nowrap">
+                          {new Date(transaction.date).toLocaleDateString("fr-FR")}
+                        </TableCell>
+                        <TableCell className="whitespace-nowrap">
+                          {transaction.type === "deposit" ? "Dépôt" : "Retrait"}
+                        </TableCell>
+                        <TableCell className="whitespace-nowrap">
+                          {formatCurrency(transaction.amount, currency)}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+
+                    {transactions.length === 0 && (
+                      <TableRow>
+                        <TableCell colSpan={3} className="text-center text-muted-foreground">
+                          Aucune transaction pour le moment
+                        </TableCell>
+                      </TableRow>
+                    )}
+                  </TableBody>
+                </Table>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+}

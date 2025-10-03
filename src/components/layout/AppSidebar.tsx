@@ -7,6 +7,8 @@ import {
   Tag,
   FileText,
   ChevronDown,
+  PiggyBank,
+  Target,
 } from "lucide-react";
 import { NavLink, useLocation } from "react-router-dom";
 import {
@@ -116,6 +118,39 @@ export function AppSidebar() {
                   </NavLink>
                 </SidebarMenuButton>
               </SidebarMenuItem>
+
+              {/* Épargne (Collapsible) */}
+              <Collapsible defaultOpen={isParentActive(["/dashboard/savings", "/dashboard/savings-goals"])} className="group/collapsible">
+                <SidebarMenuItem>
+                  <CollapsibleTrigger asChild>
+                    <SidebarMenuButton>
+                      <PiggyBank />
+                      {!isCollapsed && (
+                        <>
+                          <span>Épargne</span>
+                          <ChevronDown className="ml-auto transition-transform group-data-[state=open]/collapsible:rotate-180" />
+                        </>
+                      )}
+                    </SidebarMenuButton>
+                  </CollapsibleTrigger>
+                  {!isCollapsed && (
+                    <CollapsibleContent>
+                      <SidebarMenuSub>
+                        <SidebarMenuSubItem>
+                          <SidebarMenuSubButton asChild isActive={isActive("/dashboard/savings")}>
+                            <NavLink to="/dashboard/savings">Comptes d'épargne</NavLink>
+                          </SidebarMenuSubButton>
+                        </SidebarMenuSubItem>
+                        <SidebarMenuSubItem>
+                          <SidebarMenuSubButton asChild isActive={isActive("/dashboard/savings-goals")}>
+                            <NavLink to="/dashboard/savings-goals">Objectifs d'épargne</NavLink>
+                          </SidebarMenuSubButton>
+                        </SidebarMenuSubItem>
+                      </SidebarMenuSub>
+                    </CollapsibleContent>
+                  )}
+                </SidebarMenuItem>
+              </Collapsible>
 
               {/* Catégories (Collapsible) */}
               <Collapsible defaultOpen={isParentActive(["/dashboard/categories/expense", "/dashboard/categories/income", "/dashboard/categories/budget"])} className="group/collapsible">

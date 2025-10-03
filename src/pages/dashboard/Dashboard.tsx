@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { KPICard } from "@/components/dashboard/KPICard";
-import { TrendingDown, TrendingUp, Wallet } from "lucide-react";
+import { TrendingDown, TrendingUp, Wallet, ArrowRight } from "lucide-react";
 import { formatCurrency, formatDateShort } from "@/lib/format";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-
+import SavingsGoalCard from "@/components/savings/SavingsGoalCard";
+import { Link } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from "recharts";
 
@@ -22,6 +24,7 @@ export default function Dashboard() {
   const [recentIncomes, setRecentIncomes] = useState<any[]>([]);
   const [recentExpenses, setRecentExpenses] = useState<any[]>([]);
   const [accounts, setAccounts] = useState<any[]>([]);
+  const [savingsGoals, setSavingsGoals] = useState<any[]>([]);
 
   useEffect(() => {
     fetchDashboardData();
@@ -117,6 +120,18 @@ export default function Dashboard() {
 
       if (accountsData) {
         setAccounts(accountsData);
+      }
+
+      // Récupération des objectifs d'épargne (3 premiers)
+      const { data: goalsData } = await supabase
+        .from("savings_goals")
+        .select("*")
+        .eq("user_id", user.id)
+        .order("deadline", { ascending: true })
+        .limit(3);
+
+      if (goalsData) {
+        setSavingsGoals(goalsData);
       }
     } catch (error) {
       console.error("Erreur lors du chargement des données:", error);
@@ -381,6 +396,35 @@ export default function Dashboard() {
           )}
         </CardContent>
       </Card>
+
+      {/* Objectifs d'épargne */}
+      {savingsGoals.length > 0 && (
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between">
+            <CardTitle>Objectifs d'épargne</CardTitle>
+            <Link to="/dashboard/savings-goals">
+              <Button variant="ghost" size="sm" className="gap-2">
+                Voir tout
+                <ArrowRight className="h-4 w-4" />
+              </Button>
+            </Link>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {savingsGoals.map((goal) => (
+                <SavingsGoalCard
+                  key={goal.id}
+                  name={goal.name}
+                  targetAmount={goal.target_amount}
+                  currentAmount={goal.current_amount}
+                  deadline={goal.deadline}
+                  currency={currency}
+                />
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }

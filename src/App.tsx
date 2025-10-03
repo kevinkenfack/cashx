@@ -24,6 +24,8 @@ import IncomeCalendar from "./pages/dashboard/IncomeCalendar";
 import ExpenseCalendar from "./pages/dashboard/ExpenseCalendar";
 import IncomeReports from "./pages/dashboard/IncomeReports";
 import ExpenseReports from "./pages/dashboard/ExpenseReports";
+import Savings from "./pages/dashboard/Savings";
+import SavingsGoals from "./pages/dashboard/SavingsGoals";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -69,6 +71,8 @@ const App = () => (
             <Route path="reports/expense-calendar" element={<ExpenseCalendar />} />
             <Route path="reports/income-reports" element={<IncomeReports />} />
             <Route path="reports/expense-reports" element={<ExpenseReports />} />
+            <Route path="savings" element={<Savings />} />
+            <Route path="savings-goals" element={<SavingsGoals />} />
             <Route path="profile" element={<Profile />} />
           </Route>
           

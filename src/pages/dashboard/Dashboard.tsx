@@ -5,6 +5,7 @@ import { TrendingDown, TrendingUp, Wallet } from "lucide-react";
 import { formatCurrency, formatDateShort } from "@/lib/format";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 import { Loader2 } from "lucide-react";
 import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from "recharts";
@@ -196,38 +197,36 @@ export default function Dashboard() {
             <CardTitle className="text-income">10 Derniers Revenus</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Titre</TableHead>
-                    <TableHead>Date</TableHead>
-                    <TableHead>Compte</TableHead>
-                    <TableHead className="text-right">Montant</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {recentIncomes.length === 0 ? (
-                    <TableRow>
-                      <TableCell colSpan={4} className="text-center py-8 text-muted-foreground">
-                        Aucun revenu disponible
-                      </TableCell>
-                    </TableRow>
-                  ) : (
-                    recentIncomes.map((income) => (
-                      <TableRow key={income.id}>
-                        <TableCell className="font-medium">{income.title}</TableCell>
-                        <TableCell>{formatDateShort(income.date)}</TableCell>
-                        <TableCell>{income.accounts?.name || "N/A"}</TableCell>
-                        <TableCell className="text-right font-semibold text-income">
-                          {formatCurrency(income.amount, currency)}
-                        </TableCell>
+            {recentIncomes.length === 0 ? (
+              <p className="text-muted-foreground text-sm">Aucun revenu disponible</p>
+            ) : (
+              <ScrollArea className="h-[400px] w-full">
+                <div className="min-w-[600px]">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Titre</TableHead>
+                        <TableHead>Date</TableHead>
+                        <TableHead>Compte</TableHead>
+                        <TableHead className="text-right">Montant</TableHead>
                       </TableRow>
-                    ))
-                  )}
-                </TableBody>
-              </Table>
-            </div>
+                    </TableHeader>
+                    <TableBody>
+                      {recentIncomes.map((income) => (
+                        <TableRow key={income.id}>
+                          <TableCell className="font-medium">{income.title}</TableCell>
+                          <TableCell>{formatDateShort(income.date)}</TableCell>
+                          <TableCell>{income.accounts?.name || "N/A"}</TableCell>
+                          <TableCell className="text-right font-semibold text-income">
+                            {formatCurrency(income.amount, currency)}
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+              </ScrollArea>
+            )}
           </CardContent>
         </Card>
 
@@ -236,38 +235,36 @@ export default function Dashboard() {
             <CardTitle className="text-expense">10 Dernières Dépenses</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Titre</TableHead>
-                    <TableHead>Date</TableHead>
-                    <TableHead>Compte</TableHead>
-                    <TableHead className="text-right">Montant</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {recentExpenses.length === 0 ? (
-                    <TableRow>
-                      <TableCell colSpan={4} className="text-center py-8 text-muted-foreground">
-                        Aucune dépense disponible
-                      </TableCell>
-                    </TableRow>
-                  ) : (
-                    recentExpenses.map((expense) => (
-                      <TableRow key={expense.id}>
-                        <TableCell className="font-medium">{expense.title}</TableCell>
-                        <TableCell>{formatDateShort(expense.date)}</TableCell>
-                        <TableCell>{expense.accounts?.name || "N/A"}</TableCell>
-                        <TableCell className="text-right font-semibold text-expense">
-                          {formatCurrency(expense.amount, currency)}
-                        </TableCell>
+            {recentExpenses.length === 0 ? (
+              <p className="text-muted-foreground text-sm">Aucune dépense disponible</p>
+            ) : (
+              <ScrollArea className="h-[400px] w-full">
+                <div className="min-w-[600px]">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Titre</TableHead>
+                        <TableHead>Date</TableHead>
+                        <TableHead>Compte</TableHead>
+                        <TableHead className="text-right">Montant</TableHead>
                       </TableRow>
-                    ))
-                  )}
-                </TableBody>
-              </Table>
-            </div>
+                    </TableHeader>
+                    <TableBody>
+                      {recentExpenses.map((expense) => (
+                        <TableRow key={expense.id}>
+                          <TableCell className="font-medium">{expense.title}</TableCell>
+                          <TableCell>{formatDateShort(expense.date)}</TableCell>
+                          <TableCell>{expense.accounts?.name || "N/A"}</TableCell>
+                          <TableCell className="text-right font-semibold text-expense">
+                            {formatCurrency(expense.amount, currency)}
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+              </ScrollArea>
+            )}
           </CardContent>
         </Card>
       </div>
@@ -278,34 +275,32 @@ export default function Dashboard() {
             <CardTitle>Solde des Comptes</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Nom du compte</TableHead>
-                    <TableHead className="text-right">Montant disponible</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {accounts.length === 0 ? (
-                    <TableRow>
-                      <TableCell colSpan={2} className="text-center py-8 text-muted-foreground">
-                        Aucun compte disponible
-                      </TableCell>
-                    </TableRow>
-                  ) : (
-                    accounts.map((account) => (
-                      <TableRow key={account.id}>
-                        <TableCell className="font-medium">{account.name}</TableCell>
-                        <TableCell className={`text-right font-semibold ${Number(account.balance) >= 0 ? 'text-income' : 'text-expense'}`}>
-                          {formatCurrency(Number(account.balance), currency)}
-                        </TableCell>
+            {accounts.length === 0 ? (
+              <p className="text-muted-foreground text-sm">Aucun compte disponible</p>
+            ) : (
+              <ScrollArea className="h-[300px] w-full">
+                <div className="min-w-[400px]">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Nom du compte</TableHead>
+                        <TableHead className="text-right">Montant disponible</TableHead>
                       </TableRow>
-                    ))
-                  )}
-                </TableBody>
-              </Table>
-            </div>
+                    </TableHeader>
+                    <TableBody>
+                      {accounts.map((account) => (
+                        <TableRow key={account.id}>
+                          <TableCell className="font-medium">{account.name}</TableCell>
+                          <TableCell className={`text-right font-semibold ${Number(account.balance) >= 0 ? 'text-income' : 'text-expense'}`}>
+                            {formatCurrency(Number(account.balance), currency)}
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+              </ScrollArea>
+            )}
           </CardContent>
         </Card>
 

@@ -2,9 +2,11 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { KPICard } from "@/components/dashboard/KPICard";
 import { TrendingDown, TrendingUp, Wallet } from "lucide-react";
-import { formatCurrency } from "@/lib/format";
+import { formatCurrency, formatDateShort } from "@/lib/format";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Loader2 } from "lucide-react";
+import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from "recharts";
 
 export default function Dashboard() {
   const [loading, setLoading] = useState(true);
@@ -16,6 +18,9 @@ export default function Dashboard() {
     totalIncome: 0,
     balance: 0,
   });
+  const [recentIncomes, setRecentIncomes] = useState<any[]>([]);
+  const [recentExpenses, setRecentExpenses] = useState<any[]>([]);
+  const [accounts, setAccounts] = useState<any[]>([]);
 
   useEffect(() => {
     fetchDashboardData();
@@ -77,6 +82,41 @@ export default function Dashboard() {
         totalIncome,
         balance,
       });
+
+      // Récupération des 10 derniers revenus
+      const { data: recentIncomesData } = await supabase
+        .from("income")
+        .select("id, title, date, amount, accounts(name)")
+        .eq("user_id", user.id)
+        .order("date", { ascending: false })
+        .limit(10);
+
+      if (recentIncomesData) {
+        setRecentIncomes(recentIncomesData);
+      }
+
+      // Récupération des 10 dernières dépenses
+      const { data: recentExpensesData } = await supabase
+        .from("expenses")
+        .select("id, title, date, amount, accounts(name)")
+        .eq("user_id", user.id)
+        .order("date", { ascending: false })
+        .limit(10);
+
+      if (recentExpensesData) {
+        setRecentExpenses(recentExpensesData);
+      }
+
+      // Récupération des comptes
+      const { data: accountsData } = await supabase
+        .from("accounts")
+        .select("id, name, balance")
+        .eq("user_id", user.id)
+        .order("name");
+
+      if (accountsData) {
+        setAccounts(accountsData);
+      }
     } catch (error) {
       console.error("Erreur lors du chargement des données:", error);
     } finally {
@@ -152,22 +192,182 @@ export default function Dashboard() {
       <div className="grid gap-4 md:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle>Derniers Revenus</CardTitle>
+            <CardTitle className="text-income">10 Derniers Revenus</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-muted-foreground text-sm">Aucun revenu récent</p>
+            {recentIncomes.length === 0 ? (
+              <p className="text-muted-foreground text-sm">Aucun revenu récent</p>
+            ) : (
+              <div className="overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Titre</TableHead>
+                      <TableHead>Date</TableHead>
+                      <TableHead>Compte</TableHead>
+                      <TableHead className="text-right">Montant</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {recentIncomes.map((income) => (
+                      <TableRow key={income.id}>
+                        <TableCell className="font-medium">{income.title}</TableCell>
+                        <TableCell>{formatDateShort(income.date)}</TableCell>
+                        <TableCell>{income.accounts?.name || "N/A"}</TableCell>
+                        <TableCell className="text-right font-semibold text-income">
+                          {formatCurrency(income.amount, currency)}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            )}
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader>
-            <CardTitle>Dernières Dépenses</CardTitle>
+            <CardTitle className="text-expense">10 Dernières Dépenses</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-muted-foreground text-sm">Aucune dépense récente</p>
+            {recentExpenses.length === 0 ? (
+              <p className="text-muted-foreground text-sm">Aucune dépense récente</p>
+            ) : (
+              <div className="overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Titre</TableHead>
+                      <TableHead>Date</TableHead>
+                      <TableHead>Compte</TableHead>
+                      <TableHead className="text-right">Montant</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {recentExpenses.map((expense) => (
+                      <TableRow key={expense.id}>
+                        <TableCell className="font-medium">{expense.title}</TableCell>
+                        <TableCell>{formatDateShort(expense.date)}</TableCell>
+                        <TableCell>{expense.accounts?.name || "N/A"}</TableCell>
+                        <TableCell className="text-right font-semibold text-expense">
+                          {formatCurrency(expense.amount, currency)}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            )}
           </CardContent>
         </Card>
       </div>
+
+      <div className="grid gap-4 md:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle>Solde des Comptes</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {accounts.length === 0 ? (
+              <p className="text-muted-foreground text-sm">Aucun compte disponible</p>
+            ) : (
+              <div className="overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Nom du compte</TableHead>
+                      <TableHead className="text-right">Montant disponible</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {accounts.map((account) => (
+                      <TableRow key={account.id}>
+                        <TableCell className="font-medium">{account.name}</TableCell>
+                        <TableCell className={`text-right font-semibold ${Number(account.balance) >= 0 ? 'text-income' : 'text-expense'}`}>
+                          {formatCurrency(Number(account.balance), currency)}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Dépenses vs Revenus (Total)</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {kpis.totalIncome === 0 && kpis.totalExpenses === 0 ? (
+              <div className="flex h-[250px] items-center justify-center text-muted-foreground">
+                Aucune donnée disponible
+              </div>
+            ) : (
+              <ResponsiveContainer width="100%" height={250}>
+                <PieChart>
+                  <Pie
+                    data={[
+                      { name: "Revenus", value: kpis.totalIncome, color: "hsl(var(--income))" },
+                      { name: "Dépenses", value: kpis.totalExpenses, color: "hsl(var(--expense))" },
+                    ]}
+                    cx="50%"
+                    cy="50%"
+                    labelLine={false}
+                    label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
+                    outerRadius={80}
+                    fill="#8884d8"
+                    dataKey="value"
+                  >
+                    <Cell fill="hsl(var(--income))" />
+                    <Cell fill="hsl(var(--expense))" />
+                  </Pie>
+                  <Tooltip formatter={(value: number) => formatCurrency(value, currency)} />
+                  <Legend />
+                </PieChart>
+              </ResponsiveContainer>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Rapport du Mois en Cours</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {kpis.monthIncome === 0 && kpis.monthExpenses === 0 ? (
+            <div className="flex h-[300px] items-center justify-center text-muted-foreground">
+              Aucune donnée pour ce mois
+            </div>
+          ) : (
+            <ResponsiveContainer width="100%" height={300}>
+              <PieChart>
+                <Pie
+                  data={[
+                    { name: "Revenus du mois", value: kpis.monthIncome, color: "hsl(var(--income))" },
+                    { name: "Dépenses du mois", value: kpis.monthExpenses, color: "hsl(var(--expense))" },
+                  ]}
+                  cx="50%"
+                  cy="50%"
+                  labelLine={false}
+                  label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
+                  outerRadius={100}
+                  fill="#8884d8"
+                  dataKey="value"
+                >
+                  <Cell fill="hsl(var(--income))" />
+                  <Cell fill="hsl(var(--expense))" />
+                </Pie>
+                <Tooltip formatter={(value: number) => formatCurrency(value, currency)} />
+                <Legend />
+              </PieChart>
+            </ResponsiveContainer>
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }

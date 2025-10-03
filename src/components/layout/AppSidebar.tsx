@@ -45,11 +45,17 @@ import {
 } from "@/components/ui/collapsible";
 
 export function AppSidebar() {
-  const { state } = useSidebar();
+  const { state, isMobile, setOpenMobile } = useSidebar();
   const location = useLocation();
   const isCollapsed = state === "collapsed";
   const [profile, setProfile] = useState<any>(null);
   const [userEmail, setUserEmail] = useState<string>("");
+
+  const handleLinkClick = () => {
+    if (isMobile) {
+      setOpenMobile(false);
+    }
+  };
 
   useEffect(() => {
     loadUserProfile();
@@ -114,9 +120,9 @@ export function AppSidebar() {
               {/* Dashboard */}
               <SidebarMenuItem>
                 <SidebarMenuButton asChild isActive={isActive("/dashboard")}>
-                  <NavLink to="/dashboard">
-                    <LayoutDashboard />
-                    {!isCollapsed && <span>Tableau de bord</span>}
+                  <NavLink to="/dashboard" onClick={handleLinkClick}>
+                    <LayoutDashboard className="h-5 w-5" />
+                    {!isCollapsed && <span className="text-base">Tableau de bord</span>}
                   </NavLink>
                 </SidebarMenuButton>
               </SidebarMenuItem>
@@ -124,9 +130,9 @@ export function AppSidebar() {
               {/* Transaction */}
               <SidebarMenuItem>
                 <SidebarMenuButton asChild isActive={isActive("/dashboard/transaction")}>
-                  <NavLink to="/dashboard/transaction">
-                    <ArrowLeftRight />
-                    {!isCollapsed && <span>Transaction</span>}
+                  <NavLink to="/dashboard/transaction" onClick={handleLinkClick}>
+                    <ArrowLeftRight className="h-5 w-5" />
+                    {!isCollapsed && <span className="text-base">Transaction</span>}
                   </NavLink>
                 </SidebarMenuButton>
               </SidebarMenuItem>
@@ -136,11 +142,11 @@ export function AppSidebar() {
                 <SidebarMenuItem>
                   <CollapsibleTrigger asChild>
                     <SidebarMenuButton>
-                      <Wallet />
+                      <Wallet className="h-5 w-5" />
                       {!isCollapsed && (
                         <>
-                          <span>Money</span>
-                          <ChevronDown className="ml-auto transition-transform group-data-[state=open]/collapsible:rotate-180" />
+                          <span className="text-base">Money</span>
+                          <ChevronDown className="ml-auto h-4 w-4 transition-transform group-data-[state=open]/collapsible:rotate-180" />
                         </>
                       )}
                     </SidebarMenuButton>
@@ -150,12 +156,12 @@ export function AppSidebar() {
                       <SidebarMenuSub>
                         <SidebarMenuSubItem>
                           <SidebarMenuSubButton asChild isActive={isActive("/dashboard/income")}>
-                            <NavLink to="/dashboard/income">Revenus</NavLink>
+                            <NavLink to="/dashboard/income" onClick={handleLinkClick} className="text-base">Revenus</NavLink>
                           </SidebarMenuSubButton>
                         </SidebarMenuSubItem>
                         <SidebarMenuSubItem>
                           <SidebarMenuSubButton asChild isActive={isActive("/dashboard/expenses")}>
-                            <NavLink to="/dashboard/expenses">Dépenses</NavLink>
+                            <NavLink to="/dashboard/expenses" onClick={handleLinkClick} className="text-base">Dépenses</NavLink>
                           </SidebarMenuSubButton>
                         </SidebarMenuSubItem>
                       </SidebarMenuSub>
@@ -167,9 +173,9 @@ export function AppSidebar() {
               {/* Comptes */}
               <SidebarMenuItem>
                 <SidebarMenuButton asChild isActive={isActive("/dashboard/accounts")}>
-                  <NavLink to="/dashboard/accounts">
-                    <CreditCard />
-                    {!isCollapsed && <span>Comptes</span>}
+                  <NavLink to="/dashboard/accounts" onClick={handleLinkClick}>
+                    <CreditCard className="h-5 w-5" />
+                    {!isCollapsed && <span className="text-base">Comptes</span>}
                   </NavLink>
                 </SidebarMenuButton>
               </SidebarMenuItem>
@@ -177,9 +183,9 @@ export function AppSidebar() {
               {/* Budget */}
               <SidebarMenuItem>
                 <SidebarMenuButton asChild isActive={isActive("/dashboard/budget")}>
-                  <NavLink to="/dashboard/budget">
-                    <TrendingUp />
-                    {!isCollapsed && <span>Budget</span>}
+                  <NavLink to="/dashboard/budget" onClick={handleLinkClick}>
+                    <TrendingUp className="h-5 w-5" />
+                    {!isCollapsed && <span className="text-base">Budget</span>}
                   </NavLink>
                 </SidebarMenuButton>
               </SidebarMenuItem>
@@ -189,11 +195,11 @@ export function AppSidebar() {
                 <SidebarMenuItem>
                   <CollapsibleTrigger asChild>
                     <SidebarMenuButton>
-                      <PiggyBank />
+                      <PiggyBank className="h-5 w-5" />
                       {!isCollapsed && (
                         <>
-                          <span>Épargne</span>
-                          <ChevronDown className="ml-auto transition-transform group-data-[state=open]/collapsible:rotate-180" />
+                          <span className="text-base">Épargne</span>
+                          <ChevronDown className="ml-auto h-4 w-4 transition-transform group-data-[state=open]/collapsible:rotate-180" />
                         </>
                       )}
                     </SidebarMenuButton>
@@ -203,12 +209,12 @@ export function AppSidebar() {
                       <SidebarMenuSub>
                         <SidebarMenuSubItem>
                           <SidebarMenuSubButton asChild isActive={isActive("/dashboard/savings")}>
-                            <NavLink to="/dashboard/savings">Comptes d'épargne</NavLink>
+                            <NavLink to="/dashboard/savings" onClick={handleLinkClick} className="text-base">Comptes d'épargne</NavLink>
                           </SidebarMenuSubButton>
                         </SidebarMenuSubItem>
                         <SidebarMenuSubItem>
                           <SidebarMenuSubButton asChild isActive={isActive("/dashboard/savings-goals")}>
-                            <NavLink to="/dashboard/savings-goals">Objectifs d'épargne</NavLink>
+                            <NavLink to="/dashboard/savings-goals" onClick={handleLinkClick} className="text-base">Objectifs d'épargne</NavLink>
                           </SidebarMenuSubButton>
                         </SidebarMenuSubItem>
                       </SidebarMenuSub>
@@ -222,11 +228,11 @@ export function AppSidebar() {
                 <SidebarMenuItem>
                   <CollapsibleTrigger asChild>
                     <SidebarMenuButton>
-                      <Tag />
+                      <Tag className="h-5 w-5" />
                       {!isCollapsed && (
                         <>
-                          <span>Catégories</span>
-                          <ChevronDown className="ml-auto transition-transform group-data-[state=open]/collapsible:rotate-180" />
+                          <span className="text-base">Catégories</span>
+                          <ChevronDown className="ml-auto h-4 w-4 transition-transform group-data-[state=open]/collapsible:rotate-180" />
                         </>
                       )}
                     </SidebarMenuButton>
@@ -236,17 +242,17 @@ export function AppSidebar() {
                       <SidebarMenuSub>
                         <SidebarMenuSubItem>
                           <SidebarMenuSubButton asChild isActive={isActive("/dashboard/categories/expense")}>
-                            <NavLink to="/dashboard/categories/expense">Catégorie de Dépense</NavLink>
+                            <NavLink to="/dashboard/categories/expense" onClick={handleLinkClick} className="text-base">Catégorie de Dépense</NavLink>
                           </SidebarMenuSubButton>
                         </SidebarMenuSubItem>
                         <SidebarMenuSubItem>
                           <SidebarMenuSubButton asChild isActive={isActive("/dashboard/categories/income")}>
-                            <NavLink to="/dashboard/categories/income">Catégorie de Revenu</NavLink>
+                            <NavLink to="/dashboard/categories/income" onClick={handleLinkClick} className="text-base">Catégorie de Revenu</NavLink>
                           </SidebarMenuSubButton>
                         </SidebarMenuSubItem>
                         <SidebarMenuSubItem>
                           <SidebarMenuSubButton asChild isActive={isActive("/dashboard/categories/budget")}>
-                            <NavLink to="/dashboard/categories/budget">Catégorie de Budget</NavLink>
+                            <NavLink to="/dashboard/categories/budget" onClick={handleLinkClick} className="text-base">Catégorie de Budget</NavLink>
                           </SidebarMenuSubButton>
                         </SidebarMenuSubItem>
                       </SidebarMenuSub>
@@ -260,11 +266,11 @@ export function AppSidebar() {
                 <SidebarMenuItem>
                   <CollapsibleTrigger asChild>
                     <SidebarMenuButton>
-                      <FileText />
+                      <FileText className="h-5 w-5" />
                       {!isCollapsed && (
                         <>
-                          <span>Rapports</span>
-                          <ChevronDown className="ml-auto transition-transform group-data-[state=open]/collapsible:rotate-180" />
+                          <span className="text-base">Rapports</span>
+                          <ChevronDown className="ml-auto h-4 w-4 transition-transform group-data-[state=open]/collapsible:rotate-180" />
                         </>
                       )}
                     </SidebarMenuButton>
@@ -274,27 +280,27 @@ export function AppSidebar() {
                       <SidebarMenuSub>
                         <SidebarMenuSubItem>
                           <SidebarMenuSubButton asChild isActive={isActive("/dashboard/reports/income-vs-expense")}>
-                            <NavLink to="/dashboard/reports/income-vs-expense">Income Vs Expense</NavLink>
+                            <NavLink to="/dashboard/reports/income-vs-expense" onClick={handleLinkClick} className="text-base">Income Vs Expense</NavLink>
                           </SidebarMenuSubButton>
                         </SidebarMenuSubItem>
                         <SidebarMenuSubItem>
                           <SidebarMenuSubButton asChild isActive={isActive("/dashboard/reports/income-calendar")}>
-                            <NavLink to="/dashboard/reports/income-calendar">Income Calendar</NavLink>
+                            <NavLink to="/dashboard/reports/income-calendar" onClick={handleLinkClick} className="text-base">Income Calendar</NavLink>
                           </SidebarMenuSubButton>
                         </SidebarMenuSubItem>
                         <SidebarMenuSubItem>
                           <SidebarMenuSubButton asChild isActive={isActive("/dashboard/reports/expense-calendar")}>
-                            <NavLink to="/dashboard/reports/expense-calendar">Expense Calendar</NavLink>
+                            <NavLink to="/dashboard/reports/expense-calendar" onClick={handleLinkClick} className="text-base">Expense Calendar</NavLink>
                           </SidebarMenuSubButton>
                         </SidebarMenuSubItem>
                         <SidebarMenuSubItem>
                           <SidebarMenuSubButton asChild isActive={isActive("/dashboard/reports/income-reports")}>
-                            <NavLink to="/dashboard/reports/income-reports">Income Reports</NavLink>
+                            <NavLink to="/dashboard/reports/income-reports" onClick={handleLinkClick} className="text-base">Income Reports</NavLink>
                           </SidebarMenuSubButton>
                         </SidebarMenuSubItem>
                         <SidebarMenuSubItem>
                           <SidebarMenuSubButton asChild isActive={isActive("/dashboard/reports/expense-reports")}>
-                            <NavLink to="/dashboard/reports/expense-reports">Expense Reports</NavLink>
+                            <NavLink to="/dashboard/reports/expense-reports" onClick={handleLinkClick} className="text-base">Expense Reports</NavLink>
                           </SidebarMenuSubButton>
                         </SidebarMenuSubItem>
                       </SidebarMenuSub>
@@ -312,17 +318,17 @@ export function AppSidebar() {
               <SidebarMenuItem>
                 <DropdownMenu>
                   <DropdownMenuTrigger className="w-full focus:outline-none">
-                    <SidebarMenuButton className="w-full flex items-center gap-3 py-3 hover:bg-accent">
-                      <Avatar className="h-8 w-8">
+                    <SidebarMenuButton className="w-full flex items-center gap-3 py-4 hover:bg-accent">
+                      <Avatar className="h-10 w-10">
                         <AvatarImage src={profile?.avatar_url} />
                         <AvatarFallback>{getInitials()}</AvatarFallback>
                       </Avatar>
                       {!isCollapsed && (
                         <div className="flex flex-col items-start min-w-0 flex-1">
-                          <span className="text-sm font-medium truncate w-full">
+                          <span className="text-base font-medium truncate w-full">
                             {getDisplayName()}
                           </span>
-                          <span className="text-xs text-muted-foreground truncate w-full">
+                          <span className="text-sm text-muted-foreground truncate w-full">
                             {userEmail}
                           </span>
                         </div>
@@ -330,17 +336,17 @@ export function AppSidebar() {
                     </SidebarMenuButton>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-56">
-                    <DropdownMenuLabel>Mon compte</DropdownMenuLabel>
+                    <DropdownMenuLabel className="text-base">Mon compte</DropdownMenuLabel>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem asChild>
-                      <NavLink to="/dashboard/profile" className="cursor-pointer">
-                        <User className="mr-2 h-4 w-4" />
+                      <NavLink to="/dashboard/profile" onClick={handleLinkClick} className="cursor-pointer text-base py-2">
+                        <User className="mr-2 h-5 w-5" />
                         Profil
                       </NavLink>
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
-                    <DropdownMenuItem onClick={handleLogout} className="text-destructive cursor-pointer">
-                      <LogOut className="mr-2 h-4 w-4" />
+                    <DropdownMenuItem onClick={handleLogout} className="text-destructive cursor-pointer text-base py-2">
+                      <LogOut className="mr-2 h-5 w-5" />
                       Déconnexion
                     </DropdownMenuItem>
                   </DropdownMenuContent>

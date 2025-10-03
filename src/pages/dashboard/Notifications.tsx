@@ -60,10 +60,10 @@ export default function Notifications() {
       if (error) throw error;
 
       await loadNotifications();
-      toast.success("Notification marquÃ©e comme lue");
+      toast.success("Notification marquée comme lue");
     } catch (error) {
       console.error("Error marking notification as read:", error);
-      toast.error("Erreur lors de la mise Ã  jour");
+      toast.error("Erreur lors de la mise à jour");
     }
   };
 
@@ -81,10 +81,10 @@ export default function Notifications() {
       if (error) throw error;
 
       await loadNotifications();
-      toast.success("Toutes les notifications ont Ã©tÃ© marquÃ©es comme lues");
+      toast.success("Toutes les notifications ont été marquées comme lues");
     } catch (error) {
       console.error("Error marking all as read:", error);
-      toast.error("Erreur lors de la mise Ã  jour");
+      toast.error("Erreur lors de la mise à jour");
     }
   };
 
@@ -100,7 +100,7 @@ export default function Notifications() {
       if (error) throw error;
 
       await loadNotifications();
-      toast.success("Notification supprimÃ©e");
+      toast.success("Notification supprimée");
     } catch (error) {
       console.error("Error deleting notification:", error);
       toast.error("Erreur lors de la suppression");
@@ -113,13 +113,13 @@ export default function Notifications() {
   const getNotificationIcon = (type: string) => {
     switch (type) {
       case "alert":
-        return "âš ï¸";
+        return "⚠️";
       case "goal":
-        return "ðŸŽ¯";
+        return "🎯";
       case "low_balance":
-        return "ðŸ’°";
+        return "💰";
       default:
-        return "â„¹ï¸";
+        return "ℹ️";
     }
   };
 
@@ -257,8 +257,8 @@ export default function Notifications() {
         onOpenChange={setDeleteDialogOpen}
         onConfirm={handleDeleteNotification}
         title="Supprimer la notification"
-        description="ÃŠtes-vous sÃ»r de vouloir supprimer cette notification ? Cette action est irrÃ©versible."
+        description="Êtes-vous sûr de vouloir supprimer cette notification ? Cette action est irréversible."
       />
     </div>
   );
-    }
+}

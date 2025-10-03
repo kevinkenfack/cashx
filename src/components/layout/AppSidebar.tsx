@@ -359,65 +359,49 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
 
-        <SidebarGroup className="mt-auto border-t border-border/40 pt-4">
-        <SidebarGroupContent>
-          <SidebarMenu>
-            <SidebarMenuItem>
-              <DropdownMenu>
-                <DropdownMenuTrigger className="w-full focus:outline-none">
-                  <SidebarMenuButton className="w-full flex items-center gap-3 py-3 px-3 hover:bg-accent/80 transition-all duration-200 rounded-lg group relative overflow-hidden">
-                    {/* Effet de background au survole */}
-                    <div className="absolute inset-0 bg-gradient-to-r from-primary/10 to-accent/10 opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
-                    
-                    <Avatar className="h-9 w-9 shrink-0 ring-2 ring-border group-hover:ring-primary/50 transition-all duration-200 relative z-10">
-                      <AvatarImage src={profile?.avatar_url} />
-                      <AvatarFallback className="bg-primary/10 text-primary font-semibold">
-                        {getInitials()}
-                      </AvatarFallback>
-                    </Avatar>
-                    
-                    {!isCollapsed && (
-                      <div className="flex flex-col items-start min-w-0 flex-1 overflow-hidden relative z-10">
-                        <span className="text-sm font-semibold truncate w-full text-foreground group-hover:text-primary transition-colors duration-200">
-                          {getDisplayName()}
-                        </span>
-                        <span className="text-xs text-muted-foreground truncate w-full group-hover:text-foreground/70 transition-colors duration-200">
-                          {userEmail}
-                        </span>
-                      </div>
-                    )}
-                    
-                    <ChevronUp className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-all duration-200 group-hover:translate-y-[-2px] relative z-10" />
-                  </SidebarMenuButton>
-                </DropdownMenuTrigger>
-                
-                <DropdownMenuContent align="end" className="w-56">
-                  <DropdownMenuLabel className="text-base">Mon compte</DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem asChild>
-                    <NavLink 
-                      to="/dashboard/profile" 
-                      onClick={handleLinkClick} 
-                      className="cursor-pointer text-base py-2 flex items-center"
-                    >
-                      <User className="mr-2 h-5 w-5" />
-                      Profil
-                    </NavLink>
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem 
-                    onClick={handleLogout} 
-                    className="text-destructive cursor-pointer text-base py-2 flex items-center hover:text-destructive focus:text-destructive"
-                  >
-                    <LogOut className="mr-2 h-5 w-5" />
-                    Déconnexion
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </SidebarMenuItem>
-          </SidebarMenu>
-        </SidebarGroupContent>
-      </SidebarGroup>
+        <SidebarGroup className="mt-auto">
+          <SidebarGroupContent>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <DropdownMenu>
+                  <DropdownMenuTrigger className="w-full focus:outline-none">
+                    <SidebarMenuButton className="w-full flex items-center gap-2 py-3 hover:bg-accent">
+                      <Avatar className="h-8 w-8 shrink-0">
+                        <AvatarImage src={profile?.avatar_url} />
+                        <AvatarFallback>{getInitials()}</AvatarFallback>
+                      </Avatar>
+                      {!isCollapsed && (
+                        <div className="flex flex-col items-start min-w-0 flex-1 overflow-hidden">
+                          <span className="text-sm font-medium truncate w-full">
+                            {getDisplayName()}
+                          </span>
+                          <span className="text-xs text-muted-foreground truncate w-full">
+                            {userEmail}
+                          </span>
+                        </div>
+                      )}
+                    </SidebarMenuButton>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-56">
+                    <DropdownMenuLabel className="text-base">Mon compte</DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem asChild>
+                      <NavLink to="/dashboard/profile" onClick={handleLinkClick} className="cursor-pointer text-base py-2">
+                        <User className="mr-2 h-5 w-5" />
+                        Profil
+                      </NavLink>
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={handleLogout} className="text-destructive cursor-pointer text-base py-2">
+                      <LogOut className="mr-2 h-5 w-5" />
+                      Déconnexion
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
       </SidebarContent>
     </Sidebar>
   );

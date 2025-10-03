@@ -1,0 +1,252 @@
+import { useState, useEffect } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { formatDistanceToNow } from "date-fns";
+import { fr } from "date-fns/locale";
+import { toast } from "sonner";
+import { Trash2, Check, Bell } from "lucide-react";
+import { DeleteConfirmDialog } from "@/components/ui/delete-confirm-dialog";
+
+interface Notification {
+  id: string;
+  title: string;
+  message: string;
+  type: string;
+  is_read: boolean;
+  created_at: string;
+}
+
+export default function Notifications() {
+  const [notifications, setNotifications] = useState<Notification[]>([]);
+  const [filter, setFilter] = useState<"all" | "unread">("all");
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [notificationToDelete, setNotificationToDelete] = useState<string | null>(null);
+
+  useEffect(() => {
+    loadNotifications();
+  }, []);
+
+  const loadNotifications = async () => {
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+
+      const { data, error } = await supabase
+        .from("notifications")
+        .select("*")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false });
+
+      if (error) throw error;
+      setNotifications(data || []);
+    } catch (error) {
+      console.error("Error loading notifications:", error);
+      toast.error("Erreur lors du chargement des notifications");
+    }
+  };
+
+  const markAsRead = async (notificationId: string) => {
+    try {
+      const { error } = await supabase
+        .from("notifications")
+        .update({ is_read: true })
+        .eq("id", notificationId);
+
+      if (error) throw error;
+
+      await loadNotifications();
+      toast.success("Notification marquée comme lue");
+    } catch (error) {
+      console.error("Error marking notification as read:", error);
+      toast.error("Erreur lors de la mise à jour");
+    }
+  };
+
+  const markAllAsRead = async () => {
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+
+      const { error } = await supabase
+        .from("notifications")
+        .update({ is_read: true })
+        .eq("user_id", user.id)
+        .eq("is_read", false);
+
+      if (error) throw error;
+
+      await loadNotifications();
+      toast.success("Toutes les notifications ont été marquées comme lues");
+    } catch (error) {
+      console.error("Error marking all as read:", error);
+      toast.error("Erreur lors de la mise à jour");
+    }
+  };
+
+  const handleDeleteNotification = async () => {
+    if (!notificationToDelete) return;
+
+    try {
+      const { error } = await supabase
+        .from("notifications")
+        .delete()
+        .eq("id", notificationToDelete);
+
+      if (error) throw error;
+
+      await loadNotifications();
+      toast.success("Notification supprimée");
+    } catch (error) {
+      console.error("Error deleting notification:", error);
+      toast.error("Erreur lors de la suppression");
+    } finally {
+      setDeleteDialogOpen(false);
+      setNotificationToDelete(null);
+    }
+  };
+
+  const getNotificationIcon = (type: string) => {
+    switch (type) {
+      case "alert":
+        return "⚠️";
+      case "goal":
+        return "🎯";
+      case "low_balance":
+        return "💰";
+      default:
+        return "ℹ️";
+    }
+  };
+
+  const getNotificationBadge = (type: string) => {
+    switch (type) {
+      case "alert":
+        return <Badge variant="destructive">Alerte</Badge>;
+      case "goal":
+        return <Badge className="bg-income text-income-foreground">Objectif</Badge>;
+      case "low_balance":
+        return <Badge variant="secondary">Solde bas</Badge>;
+      default:
+        return <Badge variant="outline">Info</Badge>;
+    }
+  };
+
+  const filteredNotifications =
+    filter === "unread"
+      ? notifications.filter((n) => !n.is_read)
+      : notifications;
+
+  const unreadCount = notifications.filter((n) => !n.is_read).length;
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold">Notifications</h1>
+          <p className="text-muted-foreground mt-1">
+            {unreadCount > 0
+              ? `${unreadCount} notification${unreadCount > 1 ? "s" : ""} non lue${unreadCount > 1 ? "s" : ""}`
+              : "Aucune notification non lue"}
+          </p>
+        </div>
+        {unreadCount > 0 && (
+          <Button onClick={markAllAsRead} variant="outline">
+            <Check className="mr-2 h-4 w-4" />
+            Tout marquer comme lu
+          </Button>
+        )}
+      </div>
+
+      <Tabs value={filter} onValueChange={(v) => setFilter(v as "all" | "unread")}>
+        <TabsList>
+          <TabsTrigger value="all">
+            Toutes ({notifications.length})
+          </TabsTrigger>
+          <TabsTrigger value="unread">
+            Non lues ({unreadCount})
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value={filter} className="space-y-4 mt-6">
+          {filteredNotifications.length === 0 ? (
+            <Card>
+              <CardContent className="flex flex-col items-center justify-center py-12">
+                <Bell className="h-12 w-12 text-muted-foreground mb-4" />
+                <p className="text-muted-foreground text-center">
+                  {filter === "unread"
+                    ? "Aucune notification non lue"
+                    : "Aucune notification"}
+                </p>
+              </CardContent>
+            </Card>
+          ) : (
+            filteredNotifications.map((notification) => (
+              <Card
+                key={notification.id}
+                className={!notification.is_read ? "border-income/50 bg-accent/20" : ""}
+              >
+                <CardHeader>
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="flex items-start gap-3 flex-1">
+                      <span className="text-3xl mt-1">{getNotificationIcon(notification.type)}</span>
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2 mb-2">
+                          <CardTitle className="text-lg">{notification.title}</CardTitle>
+                          {getNotificationBadge(notification.type)}
+                          {!notification.is_read && (
+                            <div className="h-2 w-2 rounded-full bg-income" />
+                          )}
+                        </div>
+                        <p className="text-sm text-muted-foreground">
+                          {formatDistanceToNow(new Date(notification.created_at), {
+                            addSuffix: true,
+                            locale: fr,
+                          })}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex gap-2">
+                      {!notification.is_read && (
+                        <Button
+                          variant="outline"
+                          size="icon"
+                          onClick={() => markAsRead(notification.id)}
+                        >
+                          <Check className="h-4 w-4" />
+                        </Button>
+                      )}
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        onClick={() => {
+                          setNotificationToDelete(notification.id);
+                          setDeleteDialogOpen(true);
+                        }}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm">{notification.message}</p>
+                </CardContent>
+              </Card>
+            ))
+          )}
+        </TabsContent>
+      </Tabs>
+
+      <DeleteConfirmDialog
+        open={deleteDialogOpen}
+        onOpenChange={setDeleteDialogOpen}
+        onConfirm={handleDeleteNotification}
+        title="Supprimer la notification"
+        description="Êtes-vous sûr de vouloir supprimer cette notification ? Cette action est irréversible."
+      />
+    </div>
+  );
+}

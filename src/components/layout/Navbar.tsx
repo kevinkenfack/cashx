@@ -13,6 +13,7 @@ import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { siteConfig } from "@/config/site";
+import { NotificationDropdown } from "@/components/notifications/NotificationDropdown";
 
 interface NavbarProps {
   user: {
@@ -51,6 +52,8 @@ export function Navbar({ user }: NavbarProps) {
         </div>
 
         <div className="ml-auto flex items-center gap-4">
+          <NotificationDropdown />
+          
           <DropdownMenu>
             <DropdownMenuTrigger className="flex items-center gap-2 focus:outline-none">
               <Avatar>

@@ -10,6 +10,7 @@ import {
   ChevronDown,
   PiggyBank,
   Target,
+  Bell,
 } from "lucide-react";
 import { NavLink, useLocation } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -50,6 +51,7 @@ export function AppSidebar() {
   const isCollapsed = state === "collapsed";
   const [profile, setProfile] = useState<any>(null);
   const [userEmail, setUserEmail] = useState<string>("");
+  const [unreadNotifications, setUnreadNotifications] = useState(0);
 
   const handleLinkClick = () => {
     if (isMobile) {
@@ -59,6 +61,7 @@ export function AppSidebar() {
 
   useEffect(() => {
     loadUserProfile();
+    loadUnreadNotifications();
   }, []);
 
   const loadUserProfile = async () => {
@@ -79,6 +82,24 @@ export function AppSidebar() {
       }
     } catch (error) {
       console.error("Error loading profile:", error);
+    }
+  };
+
+  const loadUnreadNotifications = async () => {
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+
+      const { data, error } = await supabase
+        .from("notifications")
+        .select("id", { count: "exact" })
+        .eq("user_id", user.id)
+        .eq("is_read", false);
+
+      if (error) throw error;
+      setUnreadNotifications(data?.length || 0);
+    } catch (error) {
+      console.error("Error loading notifications:", error);
     }
   };
 
@@ -133,6 +154,32 @@ export function AppSidebar() {
                   <NavLink to="/dashboard/transaction" onClick={handleLinkClick}>
                     <ArrowLeftRight className="h-5 w-5" />
                     {!isCollapsed && <span className="text-base">Transaction</span>}
+                  </NavLink>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+
+              {/* Notifications */}
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild isActive={isActive("/dashboard/notifications")}>
+                  <NavLink to="/dashboard/notifications" onClick={handleLinkClick}>
+                    <div className="relative">
+                      <Bell className="h-5 w-5" />
+                      {unreadNotifications > 0 && (
+                        <span className="absolute -top-1 -right-1 h-4 w-4 rounded-full bg-destructive text-destructive-foreground text-xs flex items-center justify-center font-medium">
+                          {unreadNotifications}
+                        </span>
+                      )}
+                    </div>
+                    {!isCollapsed && (
+                      <div className="flex items-center justify-between flex-1">
+                        <span className="text-base">Notifications</span>
+                        {unreadNotifications > 0 && (
+                          <span className="bg-destructive text-destructive-foreground text-xs px-2 py-0.5 rounded-full font-medium">
+                            {unreadNotifications}
+                          </span>
+                        )}
+                      </div>
+                    )}
                   </NavLink>
                 </SidebarMenuButton>
               </SidebarMenuItem>

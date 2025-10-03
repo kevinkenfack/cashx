@@ -359,17 +359,19 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
 
-        <SidebarGroup className="mt-auto border-t border-border/40 pt-2">
+        <SidebarGroup className="mt-auto border-t border-border/40 pt-3">
         <SidebarGroupContent>
           <SidebarMenu>
             <SidebarMenuItem>
               <DropdownMenu>
                 <DropdownMenuTrigger className="w-full focus:outline-none">
-                  <SidebarMenuButton className="w-full flex items-center gap-3 py-3 px-2 hover:bg-accent/80 transition-all duration-200 rounded-lg group relative overflow-hidden">
+                  <SidebarMenuButton 
+                    className="w-full !h-auto flex items-center gap-3 p-3 hover:bg-accent/80 transition-all duration-200 rounded-lg group relative overflow-hidden"
+                  >
                     {/* Effet de background au survol qui couvre toute la zone */}
                     <div className="absolute inset-0 bg-gradient-to-r from-primary/5 via-primary/10 to-accent/5 opacity-0 group-hover:opacity-100 transition-opacity duration-200 rounded-lg" />
                     
-                    <Avatar className="h-9 w-9 shrink-0 ring-2 ring-border/50 group-hover:ring-primary/40 transition-all duration-200 relative z-10">
+                    <Avatar className="h-10 w-10 shrink-0 ring-2 ring-border/50 group-hover:ring-primary/40 transition-all duration-200 relative z-10">
                       <AvatarImage src={profile?.avatar_url} />
                       <AvatarFallback className="bg-primary/10 text-primary font-semibold text-sm">
                         {getInitials()}
@@ -377,18 +379,18 @@ export function AppSidebar() {
                     </Avatar>
                     
                     {!isCollapsed && (
-                      <div className="flex flex-col items-start min-w-0 flex-1 overflow-hidden relative z-10">
-                        <span className="text-sm font-semibold truncate w-full text-foreground group-hover:text-primary transition-colors duration-200">
+                      <div className="flex flex-col items-start min-w-0 flex-1 overflow-hidden relative z-10 gap-0.5">
+                        <span className="text-sm font-semibold truncate w-full text-foreground group-hover:text-primary transition-colors duration-200 leading-tight">
                           {getDisplayName()}
                         </span>
-                        <span className="text-xs text-muted-foreground/80 truncate w-full group-hover:text-foreground/60 transition-colors duration-200">
+                        <span className="text-xs text-muted-foreground/80 truncate w-full group-hover:text-foreground/60 transition-colors duration-200 leading-tight">
                           {userEmail}
                         </span>
                       </div>
                     )}
                     
                     {!isCollapsed && (
-                      <ChevronDown className="h-4 w-4 text-muted-foreground/60 group-hover:text-primary transition-all duration-200 group-hover:-translate-y-0.5 relative z-10 shrink-0" />
+                      <ChevronDown className="h-4 w-4 text-muted-foreground/60 group-hover:text-primary transition-all duration-200 group-hover:-translate-y-0.5 relative z-10 shrink-0 ml-auto" />
                     )}
                   </SidebarMenuButton>
                 </DropdownMenuTrigger>

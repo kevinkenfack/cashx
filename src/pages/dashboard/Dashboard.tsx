@@ -195,15 +195,15 @@ export default function Dashboard() {
           <CardHeader>
             <CardTitle className="text-income">10 Derniers Revenus</CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className="p-0">
             <div className="overflow-x-auto">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Titre</TableHead>
-                    <TableHead>Date</TableHead>
-                    <TableHead>Compte</TableHead>
-                    <TableHead className="text-right">Montant</TableHead>
+                    <TableHead className="whitespace-nowrap">Titre</TableHead>
+                    <TableHead className="whitespace-nowrap">Date</TableHead>
+                    <TableHead className="whitespace-nowrap">Compte</TableHead>
+                    <TableHead className="text-right whitespace-nowrap">Montant</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -216,10 +216,10 @@ export default function Dashboard() {
                   ) : (
                     recentIncomes.map((income) => (
                       <TableRow key={income.id}>
-                        <TableCell className="font-medium">{income.title}</TableCell>
-                        <TableCell>{formatDateShort(income.date)}</TableCell>
-                        <TableCell>{income.accounts?.name || "N/A"}</TableCell>
-                        <TableCell className="text-right font-semibold text-income">
+                        <TableCell className="font-medium whitespace-nowrap">{income.title}</TableCell>
+                        <TableCell className="whitespace-nowrap">{formatDateShort(income.date)}</TableCell>
+                        <TableCell className="whitespace-nowrap">{income.accounts?.name || "N/A"}</TableCell>
+                        <TableCell className="text-right font-semibold text-income whitespace-nowrap">
                           {formatCurrency(income.amount, currency)}
                         </TableCell>
                       </TableRow>
@@ -235,15 +235,15 @@ export default function Dashboard() {
           <CardHeader>
             <CardTitle className="text-expense">10 Dernières Dépenses</CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className="p-0">
             <div className="overflow-x-auto">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Titre</TableHead>
-                    <TableHead>Date</TableHead>
-                    <TableHead>Compte</TableHead>
-                    <TableHead className="text-right">Montant</TableHead>
+                    <TableHead className="whitespace-nowrap">Titre</TableHead>
+                    <TableHead className="whitespace-nowrap">Date</TableHead>
+                    <TableHead className="whitespace-nowrap">Compte</TableHead>
+                    <TableHead className="text-right whitespace-nowrap">Montant</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -256,10 +256,10 @@ export default function Dashboard() {
                   ) : (
                     recentExpenses.map((expense) => (
                       <TableRow key={expense.id}>
-                        <TableCell className="font-medium">{expense.title}</TableCell>
-                        <TableCell>{formatDateShort(expense.date)}</TableCell>
-                        <TableCell>{expense.accounts?.name || "N/A"}</TableCell>
-                        <TableCell className="text-right font-semibold text-expense">
+                        <TableCell className="font-medium whitespace-nowrap">{expense.title}</TableCell>
+                        <TableCell className="whitespace-nowrap">{formatDateShort(expense.date)}</TableCell>
+                        <TableCell className="whitespace-nowrap">{expense.accounts?.name || "N/A"}</TableCell>
+                        <TableCell className="text-right font-semibold text-expense whitespace-nowrap">
                           {formatCurrency(expense.amount, currency)}
                         </TableCell>
                       </TableRow>
@@ -277,13 +277,13 @@ export default function Dashboard() {
           <CardHeader>
             <CardTitle>Solde des Comptes</CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className="p-0">
             <div className="overflow-x-auto">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Nom du compte</TableHead>
-                    <TableHead className="text-right">Montant disponible</TableHead>
+                    <TableHead className="whitespace-nowrap">Nom du compte</TableHead>
+                    <TableHead className="text-right whitespace-nowrap">Montant disponible</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -296,8 +296,8 @@ export default function Dashboard() {
                   ) : (
                     accounts.map((account) => (
                       <TableRow key={account.id}>
-                        <TableCell className="font-medium">{account.name}</TableCell>
-                        <TableCell className={`text-right font-semibold ${Number(account.balance) >= 0 ? 'text-income' : 'text-expense'}`}>
+                        <TableCell className="font-medium whitespace-nowrap">{account.name}</TableCell>
+                        <TableCell className={`text-right font-semibold whitespace-nowrap ${Number(account.balance) >= 0 ? 'text-income' : 'text-expense'}`}>
                           {formatCurrency(Number(account.balance), currency)}
                         </TableCell>
                       </TableRow>

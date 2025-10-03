@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { DatePicker } from "@/components/ui/date-picker";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 
@@ -17,7 +18,6 @@ const expenseSchema = z.object({
   amount: z.string().min(1, "Le montant est requis"),
   category_id: z.string().optional(),
   account_id: z.string().min(1, "Le compte est requis"),
-  date: z.string().min(1, "La date est requise"),
   description: z.string().optional(),
 });
 
@@ -31,6 +31,7 @@ export default function ExpenseForm({ onSuccess }: ExpenseFormProps) {
   const [loading, setLoading] = useState(false);
   const [categories, setCategories] = useState<any[]>([]);
   const [accounts, setAccounts] = useState<any[]>([]);
+  const [selectedDate, setSelectedDate] = useState<Date>(new Date());
 
   const {
     register,
@@ -40,9 +41,6 @@ export default function ExpenseForm({ onSuccess }: ExpenseFormProps) {
     setValue,
   } = useForm<ExpenseFormData>({
     resolver: zodResolver(expenseSchema),
-    defaultValues: {
-      date: new Date().toISOString().split("T")[0],
-    },
   });
 
   // Charger les catégories et comptes
@@ -77,7 +75,7 @@ export default function ExpenseForm({ onSuccess }: ExpenseFormProps) {
         amount: parseFloat(data.amount),
         category_id: data.category_id || null,
         account_id: data.account_id,
-        date: data.date,
+        date: selectedDate.toISOString().split("T")[0],
         description: data.description || null,
       });
 
@@ -102,6 +100,7 @@ export default function ExpenseForm({ onSuccess }: ExpenseFormProps) {
       });
 
       reset();
+      setSelectedDate(new Date());
       onSuccess?.();
     } catch (error: any) {
       console.error("Erreur:", error);
@@ -180,13 +179,12 @@ export default function ExpenseForm({ onSuccess }: ExpenseFormProps) {
 
           <div className="space-y-2">
             <Label htmlFor="expense-date">Date</Label>
-            <Input
+            <DatePicker
               id="expense-date"
-              type="date"
-              {...register("date")}
+              date={selectedDate}
+              onDateChange={(date) => date && setSelectedDate(date)}
               disabled={loading}
             />
-            {errors.date && <p className="text-sm text-destructive">{errors.date.message}</p>}
           </div>
 
           <div className="space-y-2">

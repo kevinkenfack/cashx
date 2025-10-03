@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { Input } from "@/components/ui/input";
+import { DatePicker } from "@/components/ui/date-picker";
 import { toast } from "sonner";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
 import { formatCurrency } from "@/lib/format";
@@ -25,8 +25,8 @@ export default function ExpenseReports() {
   const [loading, setLoading] = useState(true);
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [userCurrency, setUserCurrency] = useState("EUR");
-  const [startDate, setStartDate] = useState("");
-  const [endDate, setEndDate] = useState("");
+  const [startDate, setStartDate] = useState<Date>();
+  const [endDate, setEndDate] = useState<Date>();
 
   useEffect(() => {
     checkAuth();
@@ -36,8 +36,8 @@ export default function ExpenseReports() {
     const now = new Date();
     const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
     const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0);
-    setStartDate(firstDay.toISOString().split('T')[0]);
-    setEndDate(lastDay.toISOString().split('T')[0]);
+    setStartDate(firstDay);
+    setEndDate(lastDay);
   }, []);
 
   useEffect(() => {
@@ -70,7 +70,7 @@ export default function ExpenseReports() {
   const fetchExpenses = async () => {
     setLoading(true);
     const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return;
+    if (!user || !startDate || !endDate) return;
 
     const { data, error } = await supabase
       .from("expenses")
@@ -81,8 +81,8 @@ export default function ExpenseReports() {
         )
       `)
       .eq("user_id", user.id)
-      .gte("date", startDate)
-      .lte("date", endDate)
+      .gte("date", startDate.toISOString().split('T')[0])
+      .lte("date", endDate.toISOString().split('T')[0])
       .order("date", { ascending: true });
 
     if (error) {
@@ -125,22 +125,20 @@ export default function ExpenseReports() {
           <div className="grid gap-4 md:grid-cols-3">
             <div className="space-y-2">
               <Label htmlFor="startDate">Date de début</Label>
-              <Input
+              <DatePicker
                 id="startDate"
-                type="date"
-                value={startDate}
-                onChange={(e) => setStartDate(e.target.value)}
-                className="rounded-xl"
+                date={startDate}
+                onDateChange={setStartDate}
+                placeholder="Sélectionner la date de début"
               />
             </div>
             <div className="space-y-2">
               <Label htmlFor="endDate">Date de fin</Label>
-              <Input
+              <DatePicker
                 id="endDate"
-                type="date"
-                value={endDate}
-                onChange={(e) => setEndDate(e.target.value)}
-                className="rounded-xl"
+                date={endDate}
+                onDateChange={setEndDate}
+                placeholder="Sélectionner la date de fin"
               />
             </div>
             <div className="flex items-end">

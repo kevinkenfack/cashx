@@ -133,7 +133,7 @@ export default function IncomeCategories() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-3xl font-bold">Catégories de Revenus</h1>
           <p className="text-muted-foreground">Gérez vos catégories de revenus</p>
@@ -143,7 +143,7 @@ export default function IncomeCategories() {
           if (!open) resetForm();
         }}>
           <DialogTrigger asChild>
-            <Button className="rounded-xl bg-income hover:bg-income/90">
+            <Button className="rounded-xl bg-income hover:bg-income/90 w-full sm:w-auto">
               <Plus className="mr-2 h-4 w-4" />
               Nouvelle Catégorie
             </Button>

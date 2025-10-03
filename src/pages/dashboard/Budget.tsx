@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { DatePicker } from "@/components/ui/date-picker";
 import { toast } from "sonner";
 import { Plus, Pencil, Trash2, TrendingUp } from "lucide-react";
 import { formatCurrency } from "@/lib/format";
@@ -42,7 +43,7 @@ export default function Budget() {
 
   // Form states
   const [categoryId, setCategoryId] = useState("");
-  const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
+  const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const [amount, setAmount] = useState("");
 
   useEffect(() => {
@@ -153,7 +154,7 @@ export default function Budget() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!categoryId || !date || !amount) {
+    if (!categoryId || !selectedDate || !amount) {
       toast.error("Veuillez remplir tous les champs obligatoires");
       return;
     }
@@ -164,7 +165,7 @@ export default function Budget() {
     const budgetData = {
       user_id: user.id,
       category_id: categoryId,
-      date,
+      date: selectedDate.toISOString().split('T')[0],
       amount: parseFloat(amount),
     };
 
@@ -199,7 +200,7 @@ export default function Budget() {
   const handleEdit = (budget: Budget) => {
     setEditingBudget(budget);
     setCategoryId(budget.category_id);
-    setDate(budget.date);
+    setSelectedDate(new Date(budget.date));
     setAmount(budget.amount.toString());
     setIsDialogOpen(true);
   };
@@ -223,14 +224,14 @@ export default function Budget() {
   const resetForm = () => {
     setEditingBudget(null);
     setCategoryId("");
-    setDate(new Date().toISOString().split('T')[0]);
+    setSelectedDate(new Date());
     setAmount("");
     setIsDialogOpen(false);
   };
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-3xl font-bold">Budget</h1>
           <p className="text-muted-foreground">Gérez vos budgets mensuels</p>
@@ -240,7 +241,7 @@ export default function Budget() {
           if (!open) resetForm();
         }}>
           <DialogTrigger asChild>
-            <Button className="rounded-xl">
+            <Button className="rounded-xl w-full sm:w-auto">
               <Plus className="mr-2 h-4 w-4" />
               Nouveau Budget
             </Button>
@@ -270,13 +271,11 @@ export default function Budget() {
 
               <div className="space-y-2">
                 <Label htmlFor="date">Date (Mois) *</Label>
-                <Input
+                <DatePicker
                   id="date"
-                  type="date"
-                  value={date}
-                  onChange={(e) => setDate(e.target.value)}
-                  className="rounded-xl"
-                  required
+                  date={selectedDate}
+                  onDateChange={(date) => date && setSelectedDate(date)}
+                  placeholder="Sélectionner une date"
                 />
               </div>
 

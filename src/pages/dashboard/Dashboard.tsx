@@ -5,6 +5,7 @@ import { TrendingDown, TrendingUp, Wallet } from "lucide-react";
 import { formatCurrency, formatDateShort } from "@/lib/format";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { Loader2 } from "lucide-react";
 import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from "recharts";
 
@@ -198,7 +199,7 @@ export default function Dashboard() {
             {recentIncomes.length === 0 ? (
               <p className="text-muted-foreground text-sm">Aucun revenu récent</p>
             ) : (
-              <div className="overflow-x-auto">
+              <ScrollArea className="h-[400px]">
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -221,7 +222,7 @@ export default function Dashboard() {
                     ))}
                   </TableBody>
                 </Table>
-              </div>
+              </ScrollArea>
             )}
           </CardContent>
         </Card>
@@ -234,7 +235,7 @@ export default function Dashboard() {
             {recentExpenses.length === 0 ? (
               <p className="text-muted-foreground text-sm">Aucune dépense récente</p>
             ) : (
-              <div className="overflow-x-auto">
+              <ScrollArea className="h-[400px]">
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -257,7 +258,7 @@ export default function Dashboard() {
                     ))}
                   </TableBody>
                 </Table>
-              </div>
+              </ScrollArea>
             )}
           </CardContent>
         </Card>
@@ -272,7 +273,7 @@ export default function Dashboard() {
             {accounts.length === 0 ? (
               <p className="text-muted-foreground text-sm">Aucun compte disponible</p>
             ) : (
-              <div className="overflow-x-auto">
+              <ScrollArea className="h-[300px]">
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -291,7 +292,7 @@ export default function Dashboard() {
                     ))}
                   </TableBody>
                 </Table>
-              </div>
+              </ScrollArea>
             )}
           </CardContent>
         </Card>

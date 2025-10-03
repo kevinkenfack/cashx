@@ -191,7 +191,7 @@ export default function Dashboard() {
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
-        <Card>
+        <Card className="overflow-hidden">
           <CardHeader>
             <CardTitle className="text-income">10 Derniers Revenus</CardTitle>
           </CardHeader>
@@ -231,7 +231,7 @@ export default function Dashboard() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="overflow-hidden">
           <CardHeader>
             <CardTitle className="text-expense">10 Dernières Dépenses</CardTitle>
           </CardHeader>
@@ -273,7 +273,7 @@ export default function Dashboard() {
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
-        <Card>
+        <Card className="overflow-hidden">
           <CardHeader>
             <CardTitle>Solde des Comptes</CardTitle>
           </CardHeader>

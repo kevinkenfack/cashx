@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { KPICard } from "@/components/dashboard/KPICard";
-import { TrendingDown, TrendingUp, Wallet, ArrowRight } from "lucide-react";
+import { TrendingDown, TrendingUp, Wallet, ArrowRight, Plus, DollarSign } from "lucide-react";
 import { formatCurrency, formatDateShort } from "@/lib/format";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -10,10 +10,15 @@ import SavingsGoalCard from "@/components/savings/SavingsGoalCard";
 import { Link } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from "recharts";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import ExpenseForm from "@/components/forms/ExpenseForm";
+import IncomeForm from "@/components/forms/IncomeForm";
 
 export default function Dashboard() {
   const [loading, setLoading] = useState(true);
   const [currency, setCurrency] = useState("EUR");
+  const [expenseDialogOpen, setExpenseDialogOpen] = useState(false);
+  const [incomeDialogOpen, setIncomeDialogOpen] = useState(false);
   const [kpis, setKpis] = useState({
     monthExpenses: 0,
     monthIncome: 0,
@@ -150,9 +155,28 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold">Tableau de bord</h1>
-        <p className="text-muted-foreground">Vue d'ensemble de vos finances</p>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-bold">Tableau de bord</h1>
+          <p className="text-muted-foreground">Vue d'ensemble de vos finances</p>
+        </div>
+        <div className="flex gap-2">
+          <Button 
+            onClick={() => setExpenseDialogOpen(true)}
+            variant="destructive"
+            className="flex items-center gap-2"
+          >
+            <TrendingDown className="h-5 w-5" />
+            <span className="hidden sm:inline">Ajouter une dépense</span>
+          </Button>
+          <Button 
+            onClick={() => setIncomeDialogOpen(true)}
+            className="flex items-center gap-2 bg-income hover:bg-income/90"
+          >
+            <TrendingUp className="h-5 w-5" />
+            <span className="hidden sm:inline">Ajouter un revenu</span>
+          </Button>
+        </div>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -425,6 +449,30 @@ export default function Dashboard() {
           </CardContent>
         </Card>
       )}
+
+      <Dialog open={expenseDialogOpen} onOpenChange={setExpenseDialogOpen}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Ajouter une dépense</DialogTitle>
+          </DialogHeader>
+          <ExpenseForm onSuccess={() => {
+            setExpenseDialogOpen(false);
+            fetchDashboardData();
+          }} />
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={incomeDialogOpen} onOpenChange={setIncomeDialogOpen}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Ajouter un revenu</DialogTitle>
+          </DialogHeader>
+          <IncomeForm onSuccess={() => {
+            setIncomeDialogOpen(false);
+            fetchDashboardData();
+          }} />
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

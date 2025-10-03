@@ -359,7 +359,7 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
 
-        <SidebarGroup className="mt-auto border-t pt-4">
+        <SidebarGroup className="mt-auto pt-4">
           <SidebarGroupContent>
             <SidebarMenu>
               <SidebarMenuItem>

@@ -24,6 +24,7 @@ interface Notification {
 export function NotificationDropdown() {
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
+  const [open, setOpen] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -80,7 +81,7 @@ export function NotificationDropdown() {
   };
 
   return (
-    <DropdownMenu>
+    <DropdownMenu open={open} onOpenChange={setOpen}>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" size="icon" className="relative">
           <Bell className="h-5 w-5" />
@@ -141,7 +142,10 @@ export function NotificationDropdown() {
           <Button
             variant="ghost"
             className="w-full text-sm"
-            onClick={() => navigate("/dashboard/notifications")}
+            onClick={() => {
+              setOpen(false);
+              navigate("/dashboard/notifications");
+            }}
           >
             Voir toutes les notifications
           </Button>

@@ -7,8 +7,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { formatDistanceToNow } from "date-fns";
 import { fr } from "date-fns/locale";
 import { toast } from "sonner";
-import { Trash2, Check, Bell } from "lucide-react";
+import { Trash2, Check, Bell, CheckCheck } from "lucide-react";
 import { DeleteConfirmDialog } from "@/components/ui/delete-confirm-dialog";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 interface Notification {
   id: string;
@@ -24,6 +25,7 @@ export default function Notifications() {
   const [filter, setFilter] = useState<"all" | "unread">("all");
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [notificationToDelete, setNotificationToDelete] = useState<string | null>(null);
+  const isMobile = useIsMobile();
 
   useEffect(() => {
     loadNotifications();
@@ -58,10 +60,10 @@ export default function Notifications() {
       if (error) throw error;
 
       await loadNotifications();
-      toast.success("Notification marquée comme lue");
+      toast.success("Notification marquÃ©e comme lue");
     } catch (error) {
       console.error("Error marking notification as read:", error);
-      toast.error("Erreur lors de la mise à jour");
+      toast.error("Erreur lors de la mise Ã  jour");
     }
   };
 
@@ -79,10 +81,10 @@ export default function Notifications() {
       if (error) throw error;
 
       await loadNotifications();
-      toast.success("Toutes les notifications ont été marquées comme lues");
+      toast.success("Toutes les notifications ont Ã©tÃ© marquÃ©es comme lues");
     } catch (error) {
       console.error("Error marking all as read:", error);
-      toast.error("Erreur lors de la mise à jour");
+      toast.error("Erreur lors de la mise Ã  jour");
     }
   };
 
@@ -98,7 +100,7 @@ export default function Notifications() {
       if (error) throw error;
 
       await loadNotifications();
-      toast.success("Notification supprimée");
+      toast.success("Notification supprimÃ©e");
     } catch (error) {
       console.error("Error deleting notification:", error);
       toast.error("Erreur lors de la suppression");
@@ -111,13 +113,13 @@ export default function Notifications() {
   const getNotificationIcon = (type: string) => {
     switch (type) {
       case "alert":
-        return "⚠️";
+        return "âš ï¸";
       case "goal":
-        return "🎯";
+        return "ðŸŽ¯";
       case "low_balance":
-        return "💰";
+        return "ðŸ’°";
       default:
-        return "ℹ️";
+        return "â„¹ï¸";
     }
   };
 
@@ -143,8 +145,8 @@ export default function Notifications() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
+      <div className="flex items-center justify-between gap-4">
+        <div className="flex-1 min-w-0">
           <h1 className="text-3xl font-bold">Notifications</h1>
           <p className="text-muted-foreground mt-1">
             {unreadCount > 0
@@ -153,9 +155,15 @@ export default function Notifications() {
           </p>
         </div>
         {unreadCount > 0 && (
-          <Button onClick={markAllAsRead} variant="outline">
-            <Check className="mr-2 h-4 w-4" />
-            Tout marquer comme lu
+          <Button onClick={markAllAsRead} variant="outline" size={isMobile ? "icon" : "default"}>
+            {isMobile ? (
+              <CheckCheck className="h-4 w-4" />
+            ) : (
+              <>
+                <Check className="mr-2 h-4 w-4" />
+                Tout marquer comme lu
+              </>
+            )}
           </Button>
         )}
       </div>
@@ -188,51 +196,55 @@ export default function Notifications() {
                 key={notification.id}
                 className={!notification.is_read ? "border-income/50 bg-accent/20" : ""}
               >
-                <CardHeader>
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="flex items-start gap-3 flex-1">
-                      <span className="text-3xl mt-1">{getNotificationIcon(notification.type)}</span>
-                      <div className="flex-1">
-                        <div className="flex items-center gap-2 mb-2">
-                          <CardTitle className="text-lg">{notification.title}</CardTitle>
-                          {getNotificationBadge(notification.type)}
-                          {!notification.is_read && (
-                            <div className="h-2 w-2 rounded-full bg-income" />
-                          )}
-                        </div>
-                        <p className="text-sm text-muted-foreground">
+                <CardHeader className="pb-3">
+                  <div className="flex items-start gap-3">
+                    <span className="text-2xl shrink-0">{getNotificationIcon(notification.type)}</span>
+                    <div className="flex-1 min-w-0 space-y-2">
+                      <div className="flex flex-wrap items-start gap-2">
+                        <CardTitle className="text-base break-words flex-1 min-w-0 leading-snug">
+                          {notification.title}
+                        </CardTitle>
+                        {!notification.is_read && (
+                          <div className="h-2 w-2 rounded-full bg-income shrink-0 mt-1.5" />
+                        )}
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        {getNotificationBadge(notification.type)}
+                        <span className="text-xs text-muted-foreground">
                           {formatDistanceToNow(new Date(notification.created_at), {
                             addSuffix: true,
                             locale: fr,
                           })}
-                        </p>
+                        </span>
                       </div>
                     </div>
-                    <div className="flex gap-2">
+                    <div className="flex gap-1 shrink-0">
                       {!notification.is_read && (
                         <Button
                           variant="outline"
                           size="icon"
+                          className="h-8 w-8"
                           onClick={() => markAsRead(notification.id)}
                         >
-                          <Check className="h-4 w-4" />
+                          <Check className="h-3 w-3" />
                         </Button>
                       )}
                       <Button
                         variant="outline"
                         size="icon"
+                        className="h-8 w-8"
                         onClick={() => {
                           setNotificationToDelete(notification.id);
                           setDeleteDialogOpen(true);
                         }}
                       >
-                        <Trash2 className="h-4 w-4" />
+                        <Trash2 className="h-3 w-3" />
                       </Button>
                     </div>
                   </div>
                 </CardHeader>
-                <CardContent>
-                  <p className="text-sm">{notification.message}</p>
+                <CardContent className="pt-0">
+                  <p className="text-sm break-words">{notification.message}</p>
                 </CardContent>
               </Card>
             ))
@@ -245,8 +257,8 @@ export default function Notifications() {
         onOpenChange={setDeleteDialogOpen}
         onConfirm={handleDeleteNotification}
         title="Supprimer la notification"
-        description="Êtes-vous sûr de vouloir supprimer cette notification ? Cette action est irréversible."
+        description="ÃŠtes-vous sÃ»r de vouloir supprimer cette notification ? Cette action est irrÃ©versible."
       />
     </div>
   );
-}
+    }

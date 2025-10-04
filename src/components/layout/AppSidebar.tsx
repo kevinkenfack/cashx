@@ -364,7 +364,7 @@ export function AppSidebar() {
           <SidebarMenu>
             <SidebarMenuItem>
               <DropdownMenu>
-                <DropdownMenuTrigger className="w-full focus:outline-none">
+                <DropdownMenuTrigger asChild>
                   <SidebarMenuButton 
                     className="w-full !h-auto flex items-center gap-3 p-3 hover:bg-accent/80 transition-all duration-200 rounded-lg group relative overflow-hidden"
                   >

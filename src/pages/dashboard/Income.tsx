@@ -11,6 +11,7 @@ import { Plus, Pencil, Trash2, Search } from "lucide-react";
 import { formatCurrency, formatDate } from "@/lib/format";
 import IncomeForm from "@/components/forms/IncomeForm";
 import { DeleteConfirmDialog } from "@/components/ui/delete-confirm-dialog";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 export default function Income() {
   const [incomes, setIncomes] = useState<any[]>([]);
@@ -95,6 +96,8 @@ export default function Income() {
     income.title.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
+  const isMobile = useIsMobile();
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
@@ -137,56 +140,30 @@ export default function Income() {
           />
         </div>
 
-        <div className="overflow-x-auto">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Titre</TableHead>
-                <TableHead>Date</TableHead>
-                <TableHead>Catégorie</TableHead>
-                <TableHead>Compte</TableHead>
-                <TableHead>Description</TableHead>
-                <TableHead className="text-right">Montant</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {loading ? (
-                <TableRow>
-                  <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
-                    Chargement...
-                  </TableCell>
-                </TableRow>
-              ) : filteredIncomes.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
-                    Aucun revenu trouvé
-                  </TableCell>
-                </TableRow>
-              ) : (
-                filteredIncomes.map((income) => (
-                  <TableRow key={income.id}>
-                    <TableCell className="font-medium">{income.title}</TableCell>
-                    <TableCell>{formatDate(income.date)}</TableCell>
-                    <TableCell>
-                      {income.categories?.name ? (
-                        <Badge variant="income">{income.categories.name}</Badge>
-                      ) : (
-                        <span className="text-muted-foreground text-sm">Non catégorisé</span>
-                      )}
-                    </TableCell>
-                    <TableCell>{income.accounts?.name}</TableCell>
-                    <TableCell className="max-w-xs truncate">
-                      {income.description || "-"}
-                    </TableCell>
-                    <TableCell className="text-right font-semibold text-income">
-                      {formatCurrency(income.amount)}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <div className="flex justify-end gap-2">
+{isMobile ? (
+          <div className="space-y-4">
+            {loading ? (
+              <Card className="p-8 text-center text-muted-foreground">
+                Chargement...
+              </Card>
+            ) : filteredIncomes.length === 0 ? (
+              <Card className="p-8 text-center text-muted-foreground">
+                Aucun revenu trouvé
+              </Card>
+            ) : (
+              filteredIncomes.map((income) => (
+                <Card key={income.id} className="p-4">
+                  <div className="space-y-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex-1 min-w-0">
+                        <h3 className="font-semibold text-base break-words">{income.title}</h3>
+                        <p className="text-sm text-muted-foreground">{formatDate(income.date)}</p>
+                      </div>
+                      <div className="flex gap-1 shrink-0">
                         <Button
                           variant="ghost"
                           size="icon"
+                          className="h-8 w-8"
                           onClick={() => handleEdit(income)}
                         >
                           <Pencil className="h-4 w-4" />
@@ -194,6 +171,7 @@ export default function Income() {
                         <Button
                           variant="ghost"
                           size="icon"
+                          className="h-8 w-8"
                           onClick={() => {
                             setSelectedIncome(income);
                             setDeleteDialogOpen(true);
@@ -202,13 +180,105 @@ export default function Income() {
                           <Trash2 className="h-4 w-4" />
                         </Button>
                       </div>
+                    </div>
+                    <div className="flex flex-wrap gap-2 items-center">
+                      {income.categories?.name ? (
+                        <Badge variant="income">{income.categories.name}</Badge>
+                      ) : (
+                        <span className="text-muted-foreground text-xs">Non catégorisé</span>
+                      )}
+                      <span className="text-sm text-muted-foreground">•</span>
+                      <span className="text-sm">{income.accounts?.name}</span>
+                    </div>
+                    {income.description && (
+                      <p className="text-sm text-muted-foreground break-words line-clamp-2">
+                        {income.description}
+                      </p>
+                    )}
+                    <div className="flex justify-end pt-2 border-t">
+                      <span className="text-lg font-semibold text-income">
+                        {formatCurrency(income.amount)}
+                      </span>
+                    </div>
+                  </div>
+                </Card>
+              ))
+            )}
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Titre</TableHead>
+                  <TableHead>Date</TableHead>
+                  <TableHead>Catégorie</TableHead>
+                  <TableHead>Compte</TableHead>
+                  <TableHead>Description</TableHead>
+                  <TableHead className="text-right">Montant</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {loading ? (
+                  <TableRow>
+                    <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
+                      Chargement...
                     </TableCell>
                   </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
-        </div>
+                ) : filteredIncomes.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
+                      Aucun revenu trouvé
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  filteredIncomes.map((income) => (
+                    <TableRow key={income.id}>
+                      <TableCell className="font-medium">{income.title}</TableCell>
+                      <TableCell>{formatDate(income.date)}</TableCell>
+                      <TableCell>
+                        {income.categories?.name ? (
+                          <Badge variant="income">{income.categories.name}</Badge>
+                        ) : (
+                          <span className="text-muted-foreground text-sm">Non catégorisé</span>
+                        )}
+                      </TableCell>
+                      <TableCell>{income.accounts?.name}</TableCell>
+                      <TableCell className="max-w-xs truncate">
+                        {income.description || "-"}
+                      </TableCell>
+                      <TableCell className="text-right font-semibold text-income">
+                        {formatCurrency(income.amount)}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <div className="flex justify-end gap-2">
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => handleEdit(income)}
+                          >
+                            <Pencil className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => {
+                              setSelectedIncome(income);
+                              setDeleteDialogOpen(true);
+                            }}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          </div>
+        )}
       </Card>
 
       <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>

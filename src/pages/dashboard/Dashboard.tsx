@@ -11,10 +11,13 @@ import { Link } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from "recharts";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import ExpenseForm from "@/components/forms/ExpenseForm";
 import IncomeForm from "@/components/forms/IncomeForm";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 export default function Dashboard() {
+  const isMobile = useIsMobile();
   const [loading, setLoading] = useState(true);
   const [currency, setCurrency] = useState("EUR");
   const [expenseDialogOpen, setExpenseDialogOpen] = useState(false);
@@ -450,29 +453,73 @@ export default function Dashboard() {
         </Card>
       )}
 
-      <Dialog open={expenseDialogOpen} onOpenChange={setExpenseDialogOpen}>
-        <DialogContent className="max-w-3xl">
-          <DialogHeader>
-            <DialogTitle>Ajouter une dépense</DialogTitle>
-          </DialogHeader>
-          <ExpenseForm onSuccess={() => {
-            setExpenseDialogOpen(false);
-            fetchDashboardData();
-          }} />
-        </DialogContent>
-      </Dialog>
+      {isMobile ? (
+        <>
+          <Sheet open={expenseDialogOpen} onOpenChange={setExpenseDialogOpen}>
+            <SheetContent side="bottom" className="h-[90vh] rounded-t-3xl p-0">
+              <div className="flex flex-col h-full">
+                <div className="flex justify-center pt-3 pb-2">
+                  <div className="w-10 h-1 bg-gray-400 rounded-full"></div>
+                </div>
+                <div className="px-6 pb-4 flex-shrink-0">
+                  <h2 className="text-xl font-semibold">Ajouter une dépense</h2>
+                </div>
+                <div className="flex-1 overflow-y-auto px-6">
+                  <ExpenseForm onSuccess={() => {
+                    setExpenseDialogOpen(false);
+                    fetchDashboardData();
+                  }} />
+                </div>
+              </div>
+            </SheetContent>
+          </Sheet>
 
-      <Dialog open={incomeDialogOpen} onOpenChange={setIncomeDialogOpen}>
-        <DialogContent className="max-w-3xl">
-          <DialogHeader>
-            <DialogTitle>Ajouter un revenu</DialogTitle>
-          </DialogHeader>
-          <IncomeForm onSuccess={() => {
-            setIncomeDialogOpen(false);
-            fetchDashboardData();
-          }} />
-        </DialogContent>
-      </Dialog>
+          <Sheet open={incomeDialogOpen} onOpenChange={setIncomeDialogOpen}>
+            <SheetContent side="bottom" className="h-[90vh] rounded-t-3xl p-0">
+              <div className="flex flex-col h-full">
+                <div className="flex justify-center pt-3 pb-2">
+                  <div className="w-10 h-1 bg-gray-400 rounded-full"></div>
+                </div>
+                <div className="px-6 pb-4 flex-shrink-0">
+                  <h2 className="text-xl font-semibold">Ajouter un revenu</h2>
+                </div>
+                <div className="flex-1 overflow-y-auto px-6">
+                  <IncomeForm onSuccess={() => {
+                    setIncomeDialogOpen(false);
+                    fetchDashboardData();
+                  }} />
+                </div>
+              </div>
+            </SheetContent>
+          </Sheet>
+        </>
+      ) : (
+        <>
+          <Dialog open={expenseDialogOpen} onOpenChange={setExpenseDialogOpen}>
+            <DialogContent className="max-w-3xl">
+              <DialogHeader>
+                <DialogTitle>Ajouter une dépense</DialogTitle>
+              </DialogHeader>
+              <ExpenseForm onSuccess={() => {
+                setExpenseDialogOpen(false);
+                fetchDashboardData();
+              }} />
+            </DialogContent>
+          </Dialog>
+
+          <Dialog open={incomeDialogOpen} onOpenChange={setIncomeDialogOpen}>
+            <DialogContent className="max-w-3xl">
+              <DialogHeader>
+                <DialogTitle>Ajouter un revenu</DialogTitle>
+              </DialogHeader>
+              <IncomeForm onSuccess={() => {
+                setIncomeDialogOpen(false);
+                fetchDashboardData();
+              }} />
+            </DialogContent>
+          </Dialog>
+        </>
+      )}
     </div>
   );
 }

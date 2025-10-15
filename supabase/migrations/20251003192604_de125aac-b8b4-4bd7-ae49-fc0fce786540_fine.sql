@@ -1,5 +1,3 @@
--- Update notification trigger functions to include currency symbols
-
 -- Update check_savings_goal_progress function
 CREATE OR REPLACE FUNCTION public.check_savings_goal_progress()
 RETURNS TRIGGER
@@ -12,7 +10,7 @@ DECLARE
   currency_symbol TEXT;
 BEGIN
   -- Get user's currency (default to EUR if not set)
-  SELECT COALESCE((SELECT currency FROM profiles WHERE user_id = NEW.user_id), 'EUR') INTO currency_symbol;
+  SELECT COALESCE((SELECT currency FROM profiles WHERE id = NEW.user_id), 'EUR') INTO currency_symbol;
   
   -- Convert currency code to symbol
   currency_symbol := CASE currency_symbol
@@ -34,7 +32,6 @@ BEGIN
       'goal',
       NEW.id
     );
-  -- Check if goal reached 75%
   ELSIF progress_percent >= 75 AND (OLD.current_amount / NULLIF(OLD.target_amount, 0)) * 100 < 75 THEN
     PERFORM create_notification(
       NEW.user_id,
@@ -43,7 +40,6 @@ BEGIN
       'goal',
       NEW.id
     );
-  -- Check if goal reached 50%
   ELSIF progress_percent >= 50 AND (OLD.current_amount / NULLIF(OLD.target_amount, 0)) * 100 < 50 THEN
     PERFORM create_notification(
       NEW.user_id,
@@ -69,7 +65,7 @@ DECLARE
   currency_symbol TEXT;
 BEGIN
   -- Get user's currency (default to EUR if not set)
-  SELECT COALESCE((SELECT currency FROM profiles WHERE user_id = NEW.user_id), 'EUR') INTO currency_symbol;
+  SELECT COALESCE((SELECT currency FROM profiles WHERE id = NEW.user_id), 'EUR') INTO currency_symbol;
   
   -- Convert currency code to symbol
   currency_symbol := CASE currency_symbol
@@ -79,7 +75,6 @@ BEGIN
     ELSE '€'
   END;
   
-  -- Alert if balance drops below 100 (and was above before)
   IF NEW.balance < 100 AND OLD.balance >= 100 THEN
     PERFORM create_notification(
       NEW.user_id,
@@ -88,7 +83,6 @@ BEGIN
       'low_balance',
       NEW.id
     );
-  -- Alert if balance becomes negative
   ELSIF NEW.balance < 0 AND OLD.balance >= 0 THEN
     PERFORM create_notification(
       NEW.user_id,
@@ -114,7 +108,7 @@ DECLARE
   currency_symbol TEXT;
 BEGIN
   -- Get user's currency (default to EUR if not set)
-  SELECT COALESCE((SELECT currency FROM profiles WHERE user_id = NEW.user_id), 'EUR') INTO currency_symbol;
+  SELECT COALESCE((SELECT currency FROM profiles WHERE id = NEW.user_id), 'EUR') INTO currency_symbol;
   
   -- Convert currency code to symbol
   currency_symbol := CASE currency_symbol
@@ -124,7 +118,6 @@ BEGIN
     ELSE '€'
   END;
   
-  -- Alert if expense is greater than 500
   IF NEW.amount > 500 THEN
     PERFORM create_notification(
       NEW.user_id,

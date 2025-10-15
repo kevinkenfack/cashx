@@ -28,6 +28,7 @@ import Savings from "./pages/dashboard/Savings";
 import SavingsGoals from "./pages/dashboard/SavingsGoals";
 import Notifications from "./pages/dashboard/Notifications";
 import NotFound from "./pages/NotFound";
+import NotAuthorized from "./pages/NotAuthorized";
 
 const queryClient = new QueryClient();
 
@@ -79,6 +80,7 @@ const App = () => (
           </Route>
           
           {/* 404 catch-all */}
+          <Route path="/not-authorized" element={<NotAuthorized />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>

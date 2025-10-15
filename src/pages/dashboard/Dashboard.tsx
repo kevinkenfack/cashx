@@ -9,12 +9,15 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import SavingsGoalCard from "@/components/savings/SavingsGoalCard";
 import { Link } from "react-router-dom";
 import { Loader2 } from "lucide-react";
-import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from "recharts";
+import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip, LineChart, Line, XAxis, YAxis } from "recharts";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import ExpenseForm from "@/components/forms/ExpenseForm";
 import IncomeForm from "@/components/forms/IncomeForm";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 export default function Dashboard() {
+  const isMobile = useIsMobile();
   const [loading, setLoading] = useState(true);
   const [currency, setCurrency] = useState("EUR");
   const [expenseDialogOpen, setExpenseDialogOpen] = useState(false);
@@ -30,6 +33,7 @@ export default function Dashboard() {
   const [recentExpenses, setRecentExpenses] = useState<any[]>([]);
   const [accounts, setAccounts] = useState<any[]>([]);
   const [savingsGoals, setSavingsGoals] = useState<any[]>([]);
+  const [balanceTrend, setBalanceTrend] = useState<{ date: string; value: number }[]>([]);
 
   useEffect(() => {
     fetchDashboardData();
@@ -91,6 +95,40 @@ export default function Dashboard() {
         totalIncome,
         balance,
       });
+
+      // Calcul de la tendance du solde sur 30 jours (cumul des nets quotidiens)
+      const days = 30;
+      const today = new Date();
+      const startDate = new Date(today);
+      startDate.setDate(today.getDate() - (days - 1));
+
+      // Indexer les revenus/dépenses par jour (YYYY-MM-DD)
+      const formatYmd = (d: Date) => d.toISOString().slice(0, 10);
+      const incomeByDay = new Map<string, number>();
+      const expenseByDay = new Map<string, number>();
+
+      (incomeData || []).forEach((i) => {
+        const key = formatYmd(new Date(i.date));
+        incomeByDay.set(key, (incomeByDay.get(key) || 0) + Number(i.amount));
+      });
+
+      (expensesData || []).forEach((e) => {
+        const key = formatYmd(new Date(e.date));
+        expenseByDay.set(key, (expenseByDay.get(key) || 0) + Number(e.amount));
+      });
+
+      const series: { date: string; value: number }[] = [];
+      let cumulative = 0;
+      for (let i = 0; i < days; i++) {
+        const d = new Date(startDate);
+        d.setDate(startDate.getDate() + i);
+        const key = formatYmd(d);
+        const net = (incomeByDay.get(key) || 0) - (expenseByDay.get(key) || 0);
+        cumulative += net;
+        series.push({ date: key, value: cumulative });
+      }
+
+      setBalanceTrend(series);
 
       // Récupération des 10 derniers revenus
       const { data: recentIncomesData } = await supabase
@@ -225,6 +263,21 @@ export default function Dashboard() {
             <p className="text-sm text-muted-foreground mt-2">
               {kpis.balance >= 0 ? "Situation positive" : "Situation négative"}
             </p>
+            {balanceTrend.length > 1 && (
+              <div className="mt-4 h-16">
+                <ResponsiveContainer width="100%" height="100%">
+                  <LineChart data={balanceTrend} margin={{ top: 0, right: 6, bottom: 0, left: 6 }}>
+                    <XAxis dataKey="date" hide />
+                    <YAxis hide domain={["auto", "auto"]} />
+                    <Tooltip
+                      formatter={(v: number) => formatCurrency(v as number, currency)}
+                      labelFormatter={(l) => l}
+                    />
+                    <Line type="monotone" dataKey="value" stroke="hsl(var(--income))" strokeWidth={2} dot={false} />
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
+            )}
           </CardContent>
         </Card>
       </div>
@@ -238,7 +291,7 @@ export default function Dashboard() {
             <div className="overflow-x-auto">
               <Table>
                 <TableHeader>
-                  <TableRow>
+                  <TableRow className="border-income/20 bg-gradient-to-br from-income/5 to-income/10">
                     <TableHead className="whitespace-nowrap">Titre</TableHead>
                     <TableHead className="whitespace-nowrap">Date</TableHead>
                     <TableHead className="whitespace-nowrap">Compte</TableHead>
@@ -278,7 +331,7 @@ export default function Dashboard() {
             <div className="overflow-x-auto">
               <Table>
                 <TableHeader>
-                  <TableRow>
+                  <TableRow className="border-expense/20 bg-gradient-to-br from-expense/5 to-expense/10">
                     <TableHead className="whitespace-nowrap">Titre</TableHead>
                     <TableHead className="whitespace-nowrap">Date</TableHead>
                     <TableHead className="whitespace-nowrap">Compte</TableHead>
@@ -450,29 +503,73 @@ export default function Dashboard() {
         </Card>
       )}
 
-      <Dialog open={expenseDialogOpen} onOpenChange={setExpenseDialogOpen}>
-        <DialogContent className="max-w-3xl">
-          <DialogHeader>
-            <DialogTitle>Ajouter une dépense</DialogTitle>
-          </DialogHeader>
-          <ExpenseForm onSuccess={() => {
-            setExpenseDialogOpen(false);
-            fetchDashboardData();
-          }} />
-        </DialogContent>
-      </Dialog>
+      {isMobile ? (
+        <>
+          <Sheet open={expenseDialogOpen} onOpenChange={setExpenseDialogOpen}>
+            <SheetContent side="bottom" className="h-[90vh] rounded-t-3xl p-0">
+              <div className="flex flex-col h-full">
+                <div className="flex justify-center pt-3 pb-2">
+                  <div className="w-10 h-1 bg-gray-400 rounded-full"></div>
+                </div>
+                <div className="px-6 pb-4 flex-shrink-0">
+                  <h2 className="text-xl font-semibold">Ajouter une dépense</h2>
+                </div>
+                <div className="flex-1 overflow-y-auto px-6">
+                  <ExpenseForm onSuccess={() => {
+                    setExpenseDialogOpen(false);
+                    fetchDashboardData();
+                  }} />
+                </div>
+              </div>
+            </SheetContent>
+          </Sheet>
 
-      <Dialog open={incomeDialogOpen} onOpenChange={setIncomeDialogOpen}>
-        <DialogContent className="max-w-3xl">
-          <DialogHeader>
-            <DialogTitle>Ajouter un revenu</DialogTitle>
-          </DialogHeader>
-          <IncomeForm onSuccess={() => {
-            setIncomeDialogOpen(false);
-            fetchDashboardData();
-          }} />
-        </DialogContent>
-      </Dialog>
+          <Sheet open={incomeDialogOpen} onOpenChange={setIncomeDialogOpen}>
+            <SheetContent side="bottom" className="h-[90vh] rounded-t-3xl p-0">
+              <div className="flex flex-col h-full">
+                <div className="flex justify-center pt-3 pb-2">
+                  <div className="w-10 h-1 bg-gray-400 rounded-full"></div>
+                </div>
+                <div className="px-6 pb-4 flex-shrink-0">
+                  <h2 className="text-xl font-semibold">Ajouter un revenu</h2>
+                </div>
+                <div className="flex-1 overflow-y-auto px-6">
+                  <IncomeForm onSuccess={() => {
+                    setIncomeDialogOpen(false);
+                    fetchDashboardData();
+                  }} />
+                </div>
+              </div>
+            </SheetContent>
+          </Sheet>
+        </>
+      ) : (
+        <>
+          <Dialog open={expenseDialogOpen} onOpenChange={setExpenseDialogOpen}>
+            <DialogContent className="max-w-3xl">
+              <DialogHeader>
+                <DialogTitle>Ajouter une dépense</DialogTitle>
+              </DialogHeader>
+              <ExpenseForm onSuccess={() => {
+                setExpenseDialogOpen(false);
+                fetchDashboardData();
+              }} />
+            </DialogContent>
+          </Dialog>
+
+          <Dialog open={incomeDialogOpen} onOpenChange={setIncomeDialogOpen}>
+            <DialogContent className="max-w-3xl">
+              <DialogHeader>
+                <DialogTitle>Ajouter un revenu</DialogTitle>
+              </DialogHeader>
+              <IncomeForm onSuccess={() => {
+                setIncomeDialogOpen(false);
+                fetchDashboardData();
+              }} />
+            </DialogContent>
+          </Dialog>
+        </>
+      )}
     </div>
   );
 }

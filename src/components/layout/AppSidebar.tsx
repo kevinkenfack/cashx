@@ -327,27 +327,27 @@ export function AppSidebar() {
                       <SidebarMenuSub>
                         <SidebarMenuSubItem>
                           <SidebarMenuSubButton asChild isActive={isActive("/dashboard/reports/income-vs-expense")}>
-                            <NavLink to="/dashboard/reports/income-vs-expense" onClick={handleLinkClick} className="text-base">Income Vs Expense</NavLink>
+                            <NavLink to="/dashboard/reports/income-vs-expense" onClick={handleLinkClick} className="text-base">Revenues Vs Dépenses</NavLink>
                           </SidebarMenuSubButton>
                         </SidebarMenuSubItem>
                         <SidebarMenuSubItem>
                           <SidebarMenuSubButton asChild isActive={isActive("/dashboard/reports/income-calendar")}>
-                            <NavLink to="/dashboard/reports/income-calendar" onClick={handleLinkClick} className="text-base">Income Calendar</NavLink>
+                            <NavLink to="/dashboard/reports/income-calendar" onClick={handleLinkClick} className="text-base">Calendrier des revenus</NavLink>
                           </SidebarMenuSubButton>
                         </SidebarMenuSubItem>
                         <SidebarMenuSubItem>
                           <SidebarMenuSubButton asChild isActive={isActive("/dashboard/reports/expense-calendar")}>
-                            <NavLink to="/dashboard/reports/expense-calendar" onClick={handleLinkClick} className="text-base">Expense Calendar</NavLink>
+                            <NavLink to="/dashboard/reports/expense-calendar" onClick={handleLinkClick} className="text-base">Calendrier des depenses</NavLink>
                           </SidebarMenuSubButton>
                         </SidebarMenuSubItem>
                         <SidebarMenuSubItem>
                           <SidebarMenuSubButton asChild isActive={isActive("/dashboard/reports/income-reports")}>
-                            <NavLink to="/dashboard/reports/income-reports" onClick={handleLinkClick} className="text-base">Income Reports</NavLink>
+                            <NavLink to="/dashboard/reports/income-reports" onClick={handleLinkClick} className="text-base">Rapports des Revenus</NavLink>
                           </SidebarMenuSubButton>
                         </SidebarMenuSubItem>
                         <SidebarMenuSubItem>
                           <SidebarMenuSubButton asChild isActive={isActive("/dashboard/reports/expense-reports")}>
-                            <NavLink to="/dashboard/reports/expense-reports" onClick={handleLinkClick} className="text-base">Expense Reports</NavLink>
+                            <NavLink to="/dashboard/reports/expense-reports" onClick={handleLinkClick} className="text-base">Rapports des Depenses</NavLink>
                           </SidebarMenuSubButton>
                         </SidebarMenuSubItem>
                       </SidebarMenuSub>
@@ -364,7 +364,7 @@ export function AppSidebar() {
           <SidebarMenu>
             <SidebarMenuItem>
               <DropdownMenu>
-                <DropdownMenuTrigger className="w-full focus:outline-none">
+                <DropdownMenuTrigger asChild>
                   <SidebarMenuButton 
                     className="w-full !h-auto flex items-center gap-3 p-3 hover:bg-accent/80 transition-all duration-200 rounded-lg group relative overflow-hidden"
                   >

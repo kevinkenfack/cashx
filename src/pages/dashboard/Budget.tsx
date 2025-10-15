@@ -13,6 +13,8 @@ import { toast } from "sonner";
 import { Plus, Pencil, Trash2, TrendingUp } from "lucide-react";
 import { formatCurrency } from "@/lib/format";
 import { Progress } from "@/components/ui/progress";
+import { DeleteConfirmDialog } from "@/components/ui/delete-confirm-dialog";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 interface Budget {
   id: string;
@@ -33,6 +35,7 @@ interface Category {
 
 export default function Budget() {
   const navigate = useNavigate();
+  const isMobile = useIsMobile();
   const [budgets, setBudgets] = useState<Budget[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [expenses, setExpenses] = useState<any[]>([]);
@@ -40,6 +43,8 @@ export default function Budget() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingBudget, setEditingBudget] = useState<Budget | null>(null);
   const [userCurrency, setUserCurrency] = useState("EUR");
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
 
   // Form states
   const [categoryId, setCategoryId] = useState("");
@@ -83,7 +88,7 @@ export default function Budget() {
       .from("categories")
       .select("*")
       .eq("user_id", user.id)
-      .eq("type", "budget")
+      .eq("type", "expense")
       .order("name");
 
     if (error) {
@@ -206,12 +211,16 @@ export default function Budget() {
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm("Êtes-vous sûr de vouloir supprimer ce budget ?")) return;
+    setPendingDeleteId(id);
+    setDeleteDialogOpen(true);
+  };
 
+  const confirmDelete = async () => {
+    if (!pendingDeleteId) return;
     const { error } = await supabase
       .from("budgets")
       .delete()
-      .eq("id", id);
+      .eq("id", pendingDeleteId);
 
     if (error) {
       toast.error("Erreur lors de la suppression du budget");
@@ -219,6 +228,8 @@ export default function Budget() {
       toast.success("Budget supprimé avec succès !");
       fetchBudgets();
     }
+    setDeleteDialogOpen(false);
+    setPendingDeleteId(null);
   };
 
   const resetForm = () => {
@@ -319,71 +330,142 @@ export default function Budget() {
           </CardContent>
         </Card>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {budgets.map((budget) => {
-            const spent = calculateSpent(budget);
-            const percentage = (spent / budget.amount) * 100;
-            const isOverBudget = spent > budget.amount;
+        isMobile ? (
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {budgets.map((budget) => {
+              const spent = calculateSpent(budget);
+              const percentage = (spent / budget.amount) * 100;
+              const isOverBudget = spent > budget.amount;
 
-            return (
-              <Card key={budget.id} className="rounded-xl">
-                <CardHeader className="pb-3">
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <CardTitle className="text-lg">{budget.categories?.name}</CardTitle>
-                      <p className="text-sm text-muted-foreground">
+              return (
+                <Card key={budget.id} className="rounded-xl">
+                  <CardHeader className="pb-3">
+                    <div className="flex items-start justify-between">
+                      <div>
+                        <CardTitle className="text-lg">{budget.categories?.name}</CardTitle>
+                        <p className="text-sm text-muted-foreground">
+                          {new Date(budget.date).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}
+                        </p>
+                      </div>
+                      <div className="flex gap-1">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => handleEdit(budget)}
+                          className="h-8 w-8 p-0"
+                        >
+                          <Pencil className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => handleDelete(budget.id)}
+                          className="h-8 w-8 p-0 text-destructive"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </div>
+                  </CardHeader>
+                  <CardContent className="space-y-3">
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="text-muted-foreground">Dépensé</span>
+                      <span className={isOverBudget ? "text-destructive font-semibold" : "font-medium"}>
+                        {formatCurrency(spent, userCurrency)}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="text-muted-foreground">Budget</span>
+                      <span className="font-medium">{formatCurrency(budget.amount, userCurrency)}</span>
+                    </div>
+                    <Progress 
+                      value={Math.min(percentage, 100)} 
+                      className={isOverBudget ? "[&>*]:bg-destructive" : ""}
+                    />
+                    <div className="flex items-center justify-between text-xs">
+                      <span className={isOverBudget ? "text-destructive" : "text-muted-foreground"}>
+                        {percentage.toFixed(0)}% utilisé
+                      </span>
+                      <span className={isOverBudget ? "text-destructive font-medium" : "text-muted-foreground"}>
+                        {isOverBudget ? "Dépassé" : `Reste ${formatCurrency(budget.amount - spent, userCurrency)}`}
+                      </span>
+                    </div>
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Catégorie</TableHead>
+                  <TableHead>Mois</TableHead>
+                  <TableHead className="text-right">Dépensé</TableHead>
+                  <TableHead className="text-right">Budget</TableHead>
+                  <TableHead>Progression</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {budgets.map((budget) => {
+                  const spent = calculateSpent(budget);
+                  const percentage = (spent / budget.amount) * 100;
+                  const isOverBudget = spent > budget.amount;
+                  return (
+                    <TableRow key={budget.id}>
+                      <TableCell className="font-medium">{budget.categories?.name}</TableCell>
+                      <TableCell>
                         {new Date(budget.date).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}
-                      </p>
-                    </div>
-                    <div className="flex gap-1">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => handleEdit(budget)}
-                        className="h-8 w-8 p-0"
-                      >
-                        <Pencil className="h-4 w-4" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => handleDelete(budget.id)}
-                        className="h-8 w-8 p-0 text-destructive"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </div>
-                </CardHeader>
-                <CardContent className="space-y-3">
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="text-muted-foreground">Dépensé</span>
-                    <span className={isOverBudget ? "text-destructive font-semibold" : "font-medium"}>
-                      {formatCurrency(spent, userCurrency)}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="text-muted-foreground">Budget</span>
-                    <span className="font-medium">{formatCurrency(budget.amount, userCurrency)}</span>
-                  </div>
-                  <Progress 
-                    value={Math.min(percentage, 100)} 
-                    className={isOverBudget ? "[&>*]:bg-destructive" : ""}
-                  />
-                  <div className="flex items-center justify-between text-xs">
-                    <span className={isOverBudget ? "text-destructive" : "text-muted-foreground"}>
-                      {percentage.toFixed(0)}% utilisé
-                    </span>
-                    <span className={isOverBudget ? "text-destructive font-medium" : "text-muted-foreground"}>
-                      {isOverBudget ? "Dépassé" : `Reste ${formatCurrency(budget.amount - spent, userCurrency)}`}
-                    </span>
-                  </div>
-                </CardContent>
-              </Card>
-            );
-          })}
-        </div>
+                      </TableCell>
+                      <TableCell className={`text-right ${isOverBudget ? 'text-destructive font-semibold' : ''}`}>
+                        {formatCurrency(spent, userCurrency)}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        {formatCurrency(budget.amount, userCurrency)}
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex items-center gap-3 min-w-[160px]">
+                          <Progress value={Math.min(percentage, 100)} className={`flex-1 ${isOverBudget ? '[&>*]:bg-destructive' : ''}`} />
+                          <span className={`text-xs ${isOverBudget ? 'text-destructive font-medium' : 'text-muted-foreground'}`}>{Math.round(percentage)}%</span>
+                        </div>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <div className="flex justify-end gap-1">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => handleEdit(budget)}
+                            className="h-8 w-8 p-0"
+                          >
+                            <Pencil className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => handleDelete(budget.id)}
+                            className="h-8 w-8 p-0 text-destructive"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
+          </div>
+        )
       )}
+      <DeleteConfirmDialog
+        open={deleteDialogOpen}
+        onOpenChange={setDeleteDialogOpen}
+        onConfirm={confirmDelete}
+        title="Supprimer le budget ?"
+        description="Cette action est irréversible. Voulez-vous vraiment supprimer ce budget ?"
+      />
     </div>
   );
 }

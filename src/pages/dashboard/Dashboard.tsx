@@ -15,6 +15,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 import ExpenseForm from "@/components/forms/ExpenseForm";
 import IncomeForm from "@/components/forms/IncomeForm";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { Progress } from "@/components/ui/progress";
 
 export default function Dashboard() {
   const isMobile = useIsMobile();
@@ -37,6 +38,7 @@ export default function Dashboard() {
   const [incomeExpenseTrend, setIncomeExpenseTrend] = useState<{ date: string; income: number; expense: number; savings: number }[]>([]);
   const [totalSavings, setTotalSavings] = useState(0);
   const [totalSavingsGlobal, setTotalSavingsGlobal] = useState(0);
+  const [budgetsPreview, setBudgetsPreview] = useState<Array<{ id: string; name: string; date: string; amount: number; spent: number }>>([]);
 
   // Custom label to draw percentage on each pie slice
   const renderPercentLabel = ({ cx, cy, midAngle, innerRadius, outerRadius, percent }: any) => {
@@ -92,7 +94,7 @@ export default function Dashboard() {
       // Récupération des dépenses
       const { data: expensesData } = await supabase
         .from("expenses")
-        .select("amount, date")
+        .select("amount, date, category_id")
         .eq("user_id", user.id);
 
       // Calcul des KPIs
@@ -220,6 +222,36 @@ export default function Dashboard() {
 
       if (accountsData) {
         setAccounts(accountsData);
+      }
+
+      // Récupération des 3 budgets les plus récents et calcul de la progression
+      const { data: budgetsData } = await supabase
+        .from("budgets")
+        .select(`id, category_id, date, amount, categories ( name )`)
+        .eq("user_id", user.id)
+        .order("date", { ascending: false })
+        .limit(3);
+
+      if (budgetsData) {
+        const preview = budgetsData.map((b: any) => {
+          const budgetDate = new Date(b.date);
+          const month = budgetDate.getMonth();
+          const year = budgetDate.getFullYear();
+          const spent = (expensesData || [])
+            .filter((e: any) => {
+              const d = new Date(e.date);
+              return e.category_id === b.category_id && d.getMonth() === month && d.getFullYear() === year;
+            })
+            .reduce((sum: number, e: any) => sum + Number(e.amount), 0);
+          return {
+            id: b.id,
+            name: b.categories?.name || "-",
+            date: b.date,
+            amount: Number(b.amount),
+            spent,
+          };
+        });
+        setBudgetsPreview(preview);
       }
 
       // Récupération des objectifs d'épargne (3 premiers)
@@ -353,6 +385,8 @@ export default function Dashboard() {
           </CardContent>
         </Card>
       </div>
+
+      
 
       <div className="grid gap-4 md:grid-cols-2">
         <Card className="overflow-hidden">
@@ -610,6 +644,104 @@ export default function Dashboard() {
             )}
           </CardContent>
         </Card>
+
+      {/* Budgets (aperçu) — cartes sur mobile, tableau sur desktop */}
+      <Card className="rounded-xl">
+        <CardHeader className="flex flex-row items-center justify-between">
+          <CardTitle>Budgets</CardTitle>
+          <Link to="/dashboard/budget">
+            <Button variant="ghost" size="sm" className="gap-2">
+              Voir tous les budgets
+              <ArrowRight className="h-4 w-4" />
+            </Button>
+          </Link>
+        </CardHeader>
+        <CardContent>
+          {budgetsPreview.length === 0 ? (
+            <div className="py-8 text-center text-muted-foreground">Aucun budget disponible</div>
+          ) : (
+            isMobile ? (
+              <div className="grid gap-4">
+                {budgetsPreview.map((b) => {
+                  const percentage = b.amount > 0 ? Math.min((b.spent / b.amount) * 100, 100) : 0;
+                  const isOver = b.spent > b.amount;
+                  return (
+                    <Card key={b.id} className="rounded-xl">
+                      <CardHeader className="pb-3">
+                        <CardTitle className="text-base">{b.name}</CardTitle>
+                        <p className="text-sm text-muted-foreground">
+                          {new Date(b.date).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}
+                        </p>
+                      </CardHeader>
+                      <CardContent className="space-y-3">
+                        <div className="flex items-center justify-between text-sm">
+                          <span className="text-muted-foreground">Dépensé</span>
+                          <span className={isOver ? "text-destructive font-semibold" : "font-medium"}>
+                            {formatCurrency(b.spent, currency)}
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-between text-sm">
+                          <span className="text-muted-foreground">Budget</span>
+                          <span className="font-medium">{formatCurrency(b.amount, currency)}</span>
+                        </div>
+                        <Progress value={percentage} className={isOver ? "[&>*]:bg-destructive" : ""} />
+                        <div className="flex items-center justify-between text-xs">
+                          <span className={isOver ? "text-destructive" : "text-muted-foreground"}>
+                            {Math.round((b.spent / (b.amount || 1)) * 100)}% utilisé
+                          </span>
+                          <span className={isOver ? "text-destructive font-medium" : "text-muted-foreground"}>
+                            {isOver ? "Dépassé" : `Reste ${formatCurrency(b.amount - b.spent, currency)}`}
+                          </span>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Catégorie</TableHead>
+                      <TableHead>Mois</TableHead>
+                      <TableHead className="text-right">Dépensé</TableHead>
+                      <TableHead className="text-right">Budget</TableHead>
+                      <TableHead>Progression</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {budgetsPreview.map((b) => {
+                      const percentage = b.amount > 0 ? Math.min((b.spent / b.amount) * 100, 100) : 0;
+                      const isOver = b.spent > b.amount;
+                      return (
+                        <TableRow key={b.id}>
+                          <TableCell className="font-medium">{b.name}</TableCell>
+                          <TableCell>
+                            {new Date(b.date).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}
+                          </TableCell>
+                          <TableCell className={`text-right ${isOver ? 'text-destructive font-semibold' : ''}`}>
+                            {formatCurrency(b.spent, currency)}
+                          </TableCell>
+                          <TableCell className="text-right">
+                            {formatCurrency(b.amount, currency)}
+                          </TableCell>
+                          <TableCell>
+                            <div className="flex items-center gap-3 min-w-[160px]">
+                              <Progress value={percentage} className={`flex-1 ${isOver ? '[&>*]:bg-destructive' : ''}`} />
+                              <span className={`text-xs ${isOver ? 'text-destructive font-medium' : 'text-muted-foreground'}`}>{Math.round((b.spent / (b.amount || 1)) * 100)}%</span>
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
+              </div>
+            )
+          )}
+        </CardContent>
+      </Card>
 
       {/* Objectifs d'épargne */}
       {savingsGoals.length > 0 && (

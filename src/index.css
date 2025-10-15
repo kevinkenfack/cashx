@@ -140,6 +140,10 @@ All colors MUST be HSL.
     outline: none !important;
   }
 
+  a, button, [role="button"], input, label {
+    -webkit-tap-highlight-color: initial;
+  }
+
   .recharts-default-tooltip {
     box-shadow: none !important;
     background: hsl(var(--card)) !important;

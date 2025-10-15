@@ -18,7 +18,6 @@ import Profile from "./pages/dashboard/Profile";
 import Budget from "./pages/dashboard/Budget";
 import ExpenseCategories from "./pages/dashboard/ExpenseCategories";
 import IncomeCategories from "./pages/dashboard/IncomeCategories";
-import BudgetCategories from "./pages/dashboard/BudgetCategories";
 import IncomeVsExpense from "./pages/dashboard/IncomeVsExpense";
 import IncomeCalendar from "./pages/dashboard/IncomeCalendar";
 import ExpenseCalendar from "./pages/dashboard/ExpenseCalendar";
@@ -67,7 +66,6 @@ const App = () => (
             <Route path="budget" element={<Budget />} />
             <Route path="categories/expense" element={<ExpenseCategories />} />
             <Route path="categories/income" element={<IncomeCategories />} />
-            <Route path="categories/budget" element={<BudgetCategories />} />
             <Route path="reports/income-vs-expense" element={<IncomeVsExpense />} />
             <Route path="reports/income-calendar" element={<IncomeCalendar />} />
             <Route path="reports/expense-calendar" element={<ExpenseCalendar />} />

@@ -271,7 +271,7 @@ export function AppSidebar() {
               </Collapsible>
 
               {/* Catégories (Collapsible) */}
-              <Collapsible defaultOpen={isParentActive(["/dashboard/categories/expense", "/dashboard/categories/income", "/dashboard/categories/budget"])} className="group/collapsible">
+              <Collapsible defaultOpen={isParentActive(["/dashboard/categories/expense", "/dashboard/categories/income"])} className="group/collapsible">
                 <SidebarMenuItem>
                   <CollapsibleTrigger asChild>
                     <SidebarMenuButton>
@@ -297,11 +297,7 @@ export function AppSidebar() {
                             <NavLink to="/dashboard/categories/income" onClick={handleLinkClick} className="text-base">Catégorie de Revenu</NavLink>
                           </SidebarMenuSubButton>
                         </SidebarMenuSubItem>
-                        <SidebarMenuSubItem>
-                          <SidebarMenuSubButton asChild isActive={isActive("/dashboard/categories/budget")}>
-                            <NavLink to="/dashboard/categories/budget" onClick={handleLinkClick} className="text-base">Catégorie de Budget</NavLink>
-                          </SidebarMenuSubButton>
-                        </SidebarMenuSubItem>
+                        
                       </SidebarMenuSub>
                     </CollapsibleContent>
                   )}

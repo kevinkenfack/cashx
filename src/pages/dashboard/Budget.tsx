@@ -13,6 +13,7 @@ import { toast } from "sonner";
 import { Plus, Pencil, Trash2, TrendingUp } from "lucide-react";
 import { formatCurrency } from "@/lib/format";
 import { Progress } from "@/components/ui/progress";
+import { DeleteConfirmDialog } from "@/components/ui/delete-confirm-dialog";
 
 interface Budget {
   id: string;
@@ -40,6 +41,8 @@ export default function Budget() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingBudget, setEditingBudget] = useState<Budget | null>(null);
   const [userCurrency, setUserCurrency] = useState("EUR");
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
 
   // Form states
   const [categoryId, setCategoryId] = useState("");
@@ -83,7 +86,7 @@ export default function Budget() {
       .from("categories")
       .select("*")
       .eq("user_id", user.id)
-      .eq("type", "budget")
+      .eq("type", "expense")
       .order("name");
 
     if (error) {
@@ -206,12 +209,16 @@ export default function Budget() {
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm("Êtes-vous sûr de vouloir supprimer ce budget ?")) return;
+    setPendingDeleteId(id);
+    setDeleteDialogOpen(true);
+  };
 
+  const confirmDelete = async () => {
+    if (!pendingDeleteId) return;
     const { error } = await supabase
       .from("budgets")
       .delete()
-      .eq("id", id);
+      .eq("id", pendingDeleteId);
 
     if (error) {
       toast.error("Erreur lors de la suppression du budget");
@@ -219,6 +226,8 @@ export default function Budget() {
       toast.success("Budget supprimé avec succès !");
       fetchBudgets();
     }
+    setDeleteDialogOpen(false);
+    setPendingDeleteId(null);
   };
 
   const resetForm = () => {
@@ -384,6 +393,13 @@ export default function Budget() {
           })}
         </div>
       )}
+      <DeleteConfirmDialog
+        open={deleteDialogOpen}
+        onOpenChange={setDeleteDialogOpen}
+        onConfirm={confirmDelete}
+        title="Supprimer le budget ?"
+        description="Cette action est irréversible. Voulez-vous vraiment supprimer ce budget ?"
+      />
     </div>
   );
 }

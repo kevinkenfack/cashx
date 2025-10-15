@@ -10,6 +10,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { Plus, Pencil, Trash2 } from "lucide-react";
+import { DeleteConfirmDialog } from "@/components/ui/delete-confirm-dialog";
 
 interface Category {
   id: string;
@@ -25,6 +26,8 @@ export default function BudgetCategories() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
   const [name, setName] = useState("");
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
 
   useEffect(() => {
     checkAuth();
@@ -110,12 +113,16 @@ export default function BudgetCategories() {
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm("Êtes-vous sûr de vouloir supprimer cette catégorie ?")) return;
+    setPendingDeleteId(id);
+    setDeleteDialogOpen(true);
+  };
 
+  const confirmDelete = async () => {
+    if (!pendingDeleteId) return;
     const { error } = await supabase
       .from("categories")
       .delete()
-      .eq("id", id);
+      .eq("id", pendingDeleteId);
 
     if (error) {
       toast.error("Erreur lors de la suppression de la catégorie");
@@ -123,6 +130,8 @@ export default function BudgetCategories() {
       toast.success("Catégorie supprimée avec succès !");
       fetchCategories();
     }
+    setDeleteDialogOpen(false);
+    setPendingDeleteId(null);
   };
 
   const resetForm = () => {
@@ -236,6 +245,14 @@ export default function BudgetCategories() {
           )}
         </CardContent>
       </Card>
+
+      <DeleteConfirmDialog
+        open={deleteDialogOpen}
+        onOpenChange={setDeleteDialogOpen}
+        onConfirm={confirmDelete}
+        title="Supprimer la catégorie ?"
+        description="Cette action est irréversible. Voulez-vous vraiment supprimer cette catégorie ?"
+      />
     </div>
   );
 }

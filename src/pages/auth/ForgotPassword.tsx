@@ -56,7 +56,7 @@ export default function ForgotPassword() {
   if (emailSent) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-income/10 via-background to-expense/10 p-4">
-        <Card className="w-full max-w-md">
+        <Card className="w-full max-w-xl">
           <CardHeader className="space-y-1">
             <CardTitle className="text-2xl text-center">Email envoyé !</CardTitle>
             <CardDescription className="text-center">
@@ -78,7 +78,7 @@ export default function ForgotPassword() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-income/10 via-background to-expense/10 p-4">
-      <Card className="w-full max-w-md">
+      <Card className="w-full max-w-xl">
         <CardHeader className="space-y-1">
           <div className="flex items-center justify-center mb-4">
             <h1 className="text-4xl font-bold text-income">{siteConfig.name}</h1>

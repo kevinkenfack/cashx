@@ -30,14 +30,19 @@ export const siteConfig = {
   defaultAccounts: [
     { name: "Cash", balance: 0 },
     { name: "Account", balance: 0 },
-    { name: "Card", balance: 0 }
+    { name: "Card", balance: 0 },
+    { name: "Orange Money", balance: 0 },
+    { name: "MTN Mobile Money", balance: 0 },
+    { name: "Paypal", balance: 0 },
+    { name: "Binance", balance: 0 },
+
   ],
   
   // Types de catégories
   categoryTypes: {
     income: "income",
     expense: "expense",
-    budget: "budget"
+    budget: "budget",
   } as const,
 };
 

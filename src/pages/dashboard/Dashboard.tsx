@@ -9,7 +9,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import SavingsGoalCard from "@/components/savings/SavingsGoalCard";
 import { Link } from "react-router-dom";
 import { Loader2 } from "lucide-react";
-import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip, LineChart, Line, XAxis, YAxis } from "recharts";
+import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip, LineChart, Line, XAxis, YAxis, CartesianGrid, Area, BarChart, Bar } from "recharts";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import ExpenseForm from "@/components/forms/ExpenseForm";
@@ -34,6 +34,30 @@ export default function Dashboard() {
   const [accounts, setAccounts] = useState<any[]>([]);
   const [savingsGoals, setSavingsGoals] = useState<any[]>([]);
   const [balanceTrend, setBalanceTrend] = useState<{ date: string; value: number }[]>([]);
+  const [incomeExpenseTrend, setIncomeExpenseTrend] = useState<{ date: string; income: number; expense: number; savings: number }[]>([]);
+  const [totalSavings, setTotalSavings] = useState(0);
+  const [totalSavingsGlobal, setTotalSavingsGlobal] = useState(0);
+
+  // Custom label to draw percentage on each pie slice
+  const renderPercentLabel = ({ cx, cy, midAngle, innerRadius, outerRadius, percent }: any) => {
+    if (!percent || percent <= 0) return null;
+    const RADIAN = Math.PI / 180;
+    const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
+    const x = cx + radius * Math.cos(-midAngle * RADIAN);
+    const y = cy + radius * Math.sin(-midAngle * RADIAN);
+    return (
+      <text
+        x={x}
+        y={y}
+        fill="#ffffff"
+        textAnchor="middle"
+        dominantBaseline="central"
+        style={{ fontSize: isMobile ? 12 : 14, fontWeight: 700, filter: "drop-shadow(0 1px 1px rgba(0,0,0,0.5))" }}
+      >
+        {`${Math.round(percent * 100)}%`}
+      </text>
+    );
+  };
 
   useEffect(() => {
     fetchDashboardData();
@@ -102,10 +126,11 @@ export default function Dashboard() {
       const startDate = new Date(today);
       startDate.setDate(today.getDate() - (days - 1));
 
-      // Indexer les revenus/dépenses par jour (YYYY-MM-DD)
+      // Indexer les revenus/dépenses/épargne par jour (YYYY-MM-DD)
       const formatYmd = (d: Date) => d.toISOString().slice(0, 10);
       const incomeByDay = new Map<string, number>();
       const expenseByDay = new Map<string, number>();
+      const savingsByDay = new Map<string, number>();
 
       (incomeData || []).forEach((i) => {
         const key = formatYmd(new Date(i.date));
@@ -117,7 +142,32 @@ export default function Dashboard() {
         expenseByDay.set(key, (expenseByDay.get(key) || 0) + Number(e.amount));
       });
 
+      // Récupération des dépôts vers l'épargne (mouvements internes vers comptes d'épargne)
+      const { data: savingsTx } = await supabase
+        .from("savings_transactions")
+        .select("amount, date, type")
+        .eq("user_id", user.id);
+
+      (savingsTx || [])
+        .filter((t: any) => t.type === "deposit")
+        .forEach((t: any) => {
+          const key = formatYmd(new Date(t.date));
+          savingsByDay.set(key, (savingsByDay.get(key) || 0) + Number(t.amount));
+        });
+
+      // Ajouter aussi les contributions aux objectifs d'épargne (si utilisées)
+      const { data: savingsContrib } = await supabase
+        .from("savings_goal_contributions")
+        .select("amount, date")
+        .eq("user_id", user.id);
+
+      (savingsContrib || []).forEach((s: any) => {
+        const key = formatYmd(new Date(s.date));
+        savingsByDay.set(key, (savingsByDay.get(key) || 0) + Number(s.amount));
+      });
+
       const series: { date: string; value: number }[] = [];
+      const incomeExpenseSeries: { date: string; income: number; expense: number; savings: number }[] = [];
       let cumulative = 0;
       for (let i = 0; i < days; i++) {
         const d = new Date(startDate);
@@ -126,9 +176,16 @@ export default function Dashboard() {
         const net = (incomeByDay.get(key) || 0) - (expenseByDay.get(key) || 0);
         cumulative += net;
         series.push({ date: key, value: cumulative });
+        incomeExpenseSeries.push({
+          date: key,
+          income: incomeByDay.get(key) || 0,
+          expense: expenseByDay.get(key) || 0,
+          savings: savingsByDay.get(key) || 0,
+        });
       }
 
       setBalanceTrend(series);
+      setIncomeExpenseTrend(incomeExpenseSeries);
 
       // Récupération des 10 derniers revenus
       const { data: recentIncomesData } = await supabase
@@ -175,7 +232,19 @@ export default function Dashboard() {
 
       if (goalsData) {
         setSavingsGoals(goalsData);
+        const savingsSum = goalsData.reduce((sum, g: any) => sum + Number(g.current_amount || 0), 0);
+        setTotalSavings(savingsSum);
       }
+
+      // Calcul du total global d'épargne: soldes de tous les comptes d'épargne + montants actuels de tous les objectifs
+      const [allSavingsAccounts, allSavingsGoals] = await Promise.all([
+        supabase.from("savings_accounts").select("balance").eq("user_id", user.id),
+        supabase.from("savings_goals").select("current_amount").eq("user_id", user.id),
+      ]);
+
+      const totalAccounts = (allSavingsAccounts.data || []).reduce((sum: number, a: any) => sum + Number(a.balance || 0), 0);
+      const totalGoalsAll = (allSavingsGoals.data || []).reduce((sum: number, g: any) => sum + Number(g.current_amount || 0), 0);
+      setTotalSavingsGlobal(totalAccounts + totalGoalsAll);
     } catch (error) {
       console.error("Erreur lors du chargement des données:", error);
     } finally {
@@ -270,10 +339,13 @@ export default function Dashboard() {
                     <XAxis dataKey="date" hide />
                     <YAxis hide domain={["auto", "auto"]} />
                     <Tooltip
+                      cursor={{ stroke: "hsl(var(--income))", strokeOpacity: 0.15, strokeWidth: 2 }}
                       formatter={(v: number) => formatCurrency(v as number, currency)}
                       labelFormatter={(l) => l}
+                      wrapperStyle={{ outline: "none", boxShadow: "none" }}
+                      contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 8, color: "hsl(var(--foreground))" }}
                     />
-                    <Line type="monotone" dataKey="value" stroke="hsl(var(--income))" strokeWidth={2} dot={false} />
+                    <Line type="monotone" dataKey="value" stroke="hsl(var(--income))" strokeWidth={2} dot={false} activeDot={false} strokeLinecap="round" />
                   </LineChart>
                 </ResponsiveContainer>
               </div>
@@ -403,76 +475,141 @@ export default function Dashboard() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Dépenses vs Revenus (Total)</CardTitle>
+            <CardTitle>Dépenses vs Revenus vs Epargne (Total)</CardTitle>
           </CardHeader>
           <CardContent>
-            {kpis.totalIncome === 0 && kpis.totalExpenses === 0 ? (
+            {incomeExpenseTrend.length === 0 ? (
               <div className="flex h-[250px] items-center justify-center text-muted-foreground">
                 Aucune donnée disponible
               </div>
             ) : (
-              <ResponsiveContainer width="100%" height={250}>
-                <PieChart>
-                  <Pie
-                    data={[
-                      { name: "Revenus", value: kpis.totalIncome, color: "hsl(var(--income))" },
-                      { name: "Dépenses", value: kpis.totalExpenses, color: "hsl(var(--expense))" },
-                    ]}
-                    cx="50%"
-                    cy="50%"
-                    labelLine={false}
-                    label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
-                    outerRadius={80}
-                    fill="#8884d8"
-                    dataKey="value"
-                  >
-                    <Cell fill="hsl(var(--income))" />
-                    <Cell fill="hsl(var(--expense))" />
-                  </Pie>
-                  <Tooltip formatter={(value: number) => formatCurrency(value, currency)} />
-                  <Legend />
-                </PieChart>
-              </ResponsiveContainer>
+              <div className="h-[260px]">
+                <ResponsiveContainer width="100%" height="100%">
+                  <LineChart data={incomeExpenseTrend} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
+                    <defs>
+                      <linearGradient id="incomeGradient" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="hsl(var(--income))" stopOpacity={0.25} />
+                        <stop offset="100%" stopColor="hsl(var(--income))" stopOpacity={0.02} />
+                      </linearGradient>
+                      <linearGradient id="expenseGradient" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="hsl(var(--expense))" stopOpacity={0.25} />
+                        <stop offset="100%" stopColor="hsl(var(--expense))" stopOpacity={0.02} />
+                      </linearGradient>
+                    </defs>
+                    <XAxis
+                      dataKey="date"
+                      tick={{ fontSize: 10 }}
+                      tickFormatter={(d) => d.slice(5)}
+                      minTickGap={16}
+                    />
+                    <YAxis
+                      tick={{ fontSize: 10 }}
+                      tickFormatter={(v) => `${v >= 1000 ? `${Math.round(v/1000)}k` : v}`}
+                    />
+                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                    <Tooltip
+                      cursor={{ stroke: "hsl(var(--foreground))", strokeOpacity: 0.1, strokeWidth: 2 }}
+                      formatter={(v: number) => formatCurrency(v as number, currency)}
+                      labelFormatter={(l) => l}
+                      wrapperStyle={{ outline: "none", boxShadow: "none" }}
+                      contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 8, color: "hsl(var(--foreground))" }}
+                    />
+                    <Legend />
+                    <Area type="monotone" dataKey="income" stroke="none" fill="url(#incomeGradient)" />
+                    <Area type="monotone" dataKey="expense" stroke="none" fill="url(#expenseGradient)" />
+                  <Line
+                      type="monotone"
+                      name="Revenus"
+                      dataKey="income"
+                      stroke="hsl(var(--income))"
+                      strokeWidth={3}
+                      dot={false}
+                      activeDot={{ r: 3 }}
+                      strokeLinecap="round"
+                    />
+                    <Line
+                      type="monotone"
+                      name="Dépenses"
+                      dataKey="expense"
+                      stroke="hsl(var(--expense))"
+                      strokeWidth={3}
+                      dot={false}
+                      activeDot={{ r: 3 }}
+                      strokeLinecap="round"
+                    />
+                    <Line
+                      type="monotone"
+                      name="Épargne"
+                      dataKey="savings"
+                      stroke="hsl(var(--info))"
+                      strokeWidth={3}
+                      dot={false}
+                      activeDot={{ r: 3 }}
+                      strokeLinecap="round"
+                    />
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
             )}
           </CardContent>
         </Card>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Rapport du Mois en Cours</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {kpis.monthIncome === 0 && kpis.monthExpenses === 0 ? (
-            <div className="flex h-[300px] items-center justify-center text-muted-foreground">
-              Aucune donnée pour ce mois
-            </div>
-          ) : (
-            <ResponsiveContainer width="100%" height={300}>
-              <PieChart>
-                <Pie
-                  data={[
-                    { name: "Revenus du mois", value: kpis.monthIncome, color: "hsl(var(--income))" },
-                    { name: "Dépenses du mois", value: kpis.monthExpenses, color: "hsl(var(--expense))" },
-                  ]}
-                  cx="50%"
-                  cy="50%"
-                  labelLine={false}
-                  label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
-                  outerRadius={100}
-                  fill="#8884d8"
-                  dataKey="value"
-                >
-                  <Cell fill="hsl(var(--income))" />
-                  <Cell fill="hsl(var(--expense))" />
-                </Pie>
-                <Tooltip formatter={(value: number) => formatCurrency(value, currency)} />
-                <Legend />
-              </PieChart>
-            </ResponsiveContainer>
-          )}
-        </CardContent>
-      </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>Rapport du Mois en Cours</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {kpis.monthIncome === 0 && kpis.monthExpenses === 0 ? (
+              <div className="flex h-[300px] items-center justify-center text-muted-foreground">
+                Aucune donnée pour ce mois
+              </div>
+            ) : (
+              <div className="h-[300px]">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart
+                    data={[{ name: "Mois", revenus: kpis.monthIncome, depenses: kpis.monthExpenses, epargne: totalSavingsGlobal }]}
+                    margin={{ top: 12, right: 12, bottom: 0, left: 0 }}
+                    barCategoryGap={"0%"}
+                    barGap={0}
+                  >
+                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                    <XAxis dataKey="name" tick={{ fontSize: 12 }} />
+                    <YAxis tick={{ fontSize: 12 }} tickFormatter={(v) => `${v >= 1000 ? `${Math.round(v/1000)}k` : v}`}/>
+                    <Tooltip
+                      cursor={false}
+                      formatter={(v: number, n: string) => [
+                        formatCurrency(v as number, currency),
+                        n === "revenus" ? "Revenus" : n === "depenses" ? "Dépenses" : "Épargne"
+                      ]}
+                      wrapperStyle={{ outline: "none", boxShadow: "none" }}
+                      contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 8, color: "hsl(var(--foreground))" }}
+                    />
+                    <Legend content={() => (
+                      <div className="mt-2 flex items-center justify-center gap-6 text-sm">
+                        <div className="flex items-center gap-2">
+                          <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: "hsl(var(--income))" }} />
+                          <span>Revenus</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: "hsl(var(--expense))" }} />
+                          <span>Dépenses</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: "hsl(var(--info))" }} />
+                          <span>Épargne</span>
+                        </div>
+                      </div>
+                    )} />
+                    <Bar dataKey="revenus" name="Revenus" fill="hsl(var(--income))" radius={[6,6,0,0]} />
+                    <Bar dataKey="depenses" name="Dépenses" fill="hsl(var(--expense))" radius={[6,6,0,0]} />
+                    <Bar dataKey="epargne" name="Épargne" fill="hsl(var(--info))" radius={[6,6,0,0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            )}
+          </CardContent>
+        </Card>
 
       {/* Objectifs d'épargne */}
       {savingsGoals.length > 0 && (

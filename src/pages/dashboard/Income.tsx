@@ -2,13 +2,14 @@ import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { toast } from "sonner";
-import { Plus, Pencil, Trash2, Search } from "lucide-react";
+import { Plus, Pencil, Trash2, Search, Filter } from "lucide-react";
 import { formatCurrency, formatDate } from "@/lib/format";
 import IncomeForm from "@/components/forms/IncomeForm";
 import { DeleteConfirmDialog } from "@/components/ui/delete-confirm-dialog";
@@ -18,6 +19,8 @@ export default function Income() {
   const [incomes, setIncomes] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState<string>("all");
+  const [categories, setCategories] = useState<any[]>([]);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -49,8 +52,25 @@ export default function Income() {
     }
   };
 
+  const loadCategories = async () => {
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+      const { data } = await supabase
+        .from("categories")
+        .select("id, name")
+        .eq("user_id", user.id)
+        .eq("type", "income")
+        .order("name");
+      setCategories(data || []);
+    } catch (e) {
+      // ignore silently for filter list
+    }
+  };
+
   useEffect(() => {
     loadIncomes();
+    loadCategories();
   }, []);
 
   const handleEdit = (income: any) => {
@@ -93,9 +113,16 @@ export default function Income() {
     }
   };
 
-  const filteredIncomes = incomes.filter((income) =>
-    income.title.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const filteredIncomes = incomes.filter((income) => {
+    const matchesSearch = income.title.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesCategory =
+      categoryFilter === "all"
+        ? true
+        : categoryFilter === "uncategorized"
+          ? !income.category_id
+          : income.category_id === categoryFilter;
+    return matchesSearch && matchesCategory;
+  });
 
   const isMobile = useIsMobile();
 
@@ -168,6 +195,25 @@ export default function Income() {
             onChange={(e) => setSearchTerm(e.target.value)}
             className="max-w-sm"
           />
+         <div className="ml-auto">
+            <Select value={categoryFilter} onValueChange={setCategoryFilter}>
+              <SelectTrigger className="sm:w-[220px] max-sm:w-10 max-sm:px-2">
+                <div className="flex items-center gap-2">
+                  <Filter className="h-4 w-4" />
+                  <span className="max-sm:hidden">
+                    <SelectValue placeholder="Filtrer par catégorie" />
+                  </span>
+                </div>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Toutes les catégories</SelectItem>
+                <SelectItem value="uncategorized">Non catégorisé</SelectItem>
+                {categories.map((cat: any) => (
+                  <SelectItem key={cat.id} value={cat.id}>{cat.name}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
         </div>
 
         <div className="overflow-x-auto -mx-6 px-6">

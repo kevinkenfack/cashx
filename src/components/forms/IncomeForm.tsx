@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { DatePicker } from "@/components/ui/date-picker";
 import { toast } from "sonner";
+import { formatCurrency } from "@/lib/format";
 import { Loader2 } from "lucide-react";
 
 const incomeSchema = z.object({
@@ -35,6 +36,7 @@ export default function IncomeForm({ initialData, onSuccess }: IncomeFormProps) 
   const [selectedDate, setSelectedDate] = useState<Date>(
     initialData?.date ? new Date(initialData.date) : new Date()
   );
+  const [currency, setCurrency] = useState<string>("EUR");
 
   const {
     register,
@@ -61,13 +63,15 @@ export default function IncomeForm({ initialData, onSuccess }: IncomeFormProps) 
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
 
-      const [categoriesRes, accountsRes] = await Promise.all([
+      const [categoriesRes, accountsRes, profileRes] = await Promise.all([
         supabase.from("categories").select("*").eq("user_id", user.id).eq("type", "income"),
         supabase.from("accounts").select("*").eq("user_id", user.id),
+        supabase.from("profiles").select("currency").eq("id", user.id).single(),
       ]);
 
       if (categoriesRes.data) setCategories(categoriesRes.data);
       if (accountsRes.data) setAccounts(accountsRes.data);
+      if (profileRes.data?.currency) setCurrency(profileRes.data.currency);
     };
     loadData();
   }, []);
@@ -157,7 +161,7 @@ export default function IncomeForm({ initialData, onSuccess }: IncomeFormProps) 
         }
 
         toast.success("Revenu ajouté avec succès !", {
-          description: `${parseFloat(data.amount).toFixed(2)}€ ajouté à votre compte`,
+          description: `${formatCurrency(parseFloat(data.amount), currency)} ajouté à votre compte`,
         });
       }
 

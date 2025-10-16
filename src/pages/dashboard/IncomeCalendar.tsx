@@ -75,9 +75,16 @@ export default function IncomeCalendar() {
     setLoading(false);
   };
 
+  const toYmdLocal = (d: Date) => {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  };
+
   const getIncomesForDate = (date: Date) => {
-    const dateStr = date.toISOString().split('T')[0];
-    return incomes.filter(income => income.date === dateStr);
+    const dateStr = toYmdLocal(date);
+    return incomes.filter((income) => income.date === dateStr);
   };
 
   const selectedDateIncomes = selectedDate ? getIncomesForDate(selectedDate) : [];

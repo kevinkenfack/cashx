@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tu as été invité</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f7f7f8;font-family:Arial,Helvetica,sans-serif;">
+  <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f7f7f8;padding:24px 0;">
+    <tr>
+      <td align="center">
+        <table width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;background-color:#ffffff;border:1px solid #e5e7eb;border-radius:16px;padding:28px;">
+          <tr>
+            <td>
+              <!-- Logo/Brand -->
+              <table cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td style="width:44px;height:44px;background-color:#dcfce7;border-radius:50%;text-align:center;vertical-align:middle;font-size:24px;border:1px solid #bbf7d0;">
+                    💰
+                  </td>
+                  <td style="padding-left:12px;font-weight:bold;font-size:20px;color:#16a34a;">
+                    CashX
+                  </td>
+                </tr>
+              </table>
+
+              <!-- Title -->
+              <h1 style="font-size:22px;line-height:1.25;margin:24px 0 8px 0;color:#0f172a;">
+                Tu as été invité(e)
+              </h1>
+
+              <!-- Description -->
+              <p style="color:#475569;font-size:14px;margin:0 0 18px 0;">
+                Tu as été invité(e) à créer un compte sur <a href="{{ .SiteURL }}" style="color:#16a34a; font-weight: bold;">CashX</a>. Clique sur le lien ci-dessous pour accepter l'invitation :
+              </p>
+
+              <!-- Button -->
+              <table cellpadding="0" cellspacing="0" border="0" style="margin:18px 0;">
+                <tr>
+                  <td style="background-color:#16a34a;border-radius:10px;">
+                    <a href="{{ .ConfirmationURL }}" target="_blank" rel="noopener" style="display:inline-block;color:#ffffff;text-decoration:none;padding:12px 18px;font-weight:600;">
+                      Accepter l'invitation
+                    </a>
+                  </td>
+                </tr>
+              </table>
+
+              <!-- Divider -->
+              <hr style="height:1px;background-color:#e5e7eb;border:none;margin:20px 0;">
+
+              <!-- Link fallback -->
+              <p style="color:#475569;font-size:14px;margin:16px 0 8px 0;">
+                Si le bouton ne fonctionne pas, copie-colle ce lien dans ton navigateur :
+              </p>
+              <p style="font-size:12px;color:#475569;word-break:break-all;">
+                {{ .ConfirmationURL }}
+              </p>
+
+              <!-- Footer -->
+              <p style="color:#475569;font-size:12px;margin-top:22px;">
+                Si tu n'es pas à l'origine de cette demande, ignore simplement cet email.<br/>
+                © CashX — Gère tes finances avec sérénité.
+              </p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

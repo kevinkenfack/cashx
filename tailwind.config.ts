@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import scrollbar from 'tailwind-scrollbar'
 
 export default {
   darkMode: ["class"],
@@ -109,5 +110,8 @@ export default {
       },
     },
   },
-  plugins: [require("tailwindcss-animate")],
+  plugins: [
+    require("tailwindcss-animate"),
+    scrollbar({ nocompatible: true })
+  ],
 } satisfies Config;

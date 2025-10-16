@@ -22,6 +22,8 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [loadingMagic, setLoadingMagic] = useState(false);
+  const [mode, setMode] = useState<"password" | "magic">("password");
 
   // If user is already authenticated, redirect to dashboard
   useEffect(() => {
@@ -48,8 +50,41 @@ export default function Login() {
     };
   }, [navigate]);
 
+  const handleMagicLink = async () => {
+    // Validate email only
+    const emailValid = z.string().email().safeParse(email).success;
+    if (!emailValid) {
+      toast.error("Email invalide");
+      return;
+    }
+
+    setLoadingMagic(true);
+    try {
+      const { error } = await supabase.auth.signInWithOtp({
+        email,
+      });
+
+      if (error) {
+        toast.error(error.message);
+        return;
+      }
+
+      toast.success("Lien magique envoyé. Vérifie ta boîte mail.");
+    } catch (err) {
+      console.error("Erreur lors de l'envoi du lien magique:", err);
+      toast.error("Une erreur est survenue");
+    } finally {
+      setLoadingMagic(false);
+    }
+  };
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (mode === "magic") {
+      // Delegate to magic link flow
+      await handleMagicLink();
+      return;
+    }
     
     // Validation
     const result = loginSchema.safeParse({ email, password });
@@ -96,6 +131,17 @@ export default function Login() {
           <CardDescription className="text-center">
             Connectez-vous à votre compte pour gérer vos finances
           </CardDescription>
+          <div className="mt-3 flex justify-center">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setMode(mode === "password" ? "magic" : "password")}
+              disabled={loading || loadingMagic}
+            >
+              {mode === "password" ? "Utiliser un lien magique" : "Utiliser le mot de passe"}
+            </Button>
+          </div>
         </CardHeader>
         <form onSubmit={handleLogin}>
           <CardContent className="space-y-4">
@@ -111,39 +157,41 @@ export default function Login() {
                 disabled={loading}
               />
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="password">Mot de passe</Label>
-              <div className="relative">
-                <Input
-                  id="password"
-                  type={showPassword ? "text" : "password"}
-                  placeholder="••••••••"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                  disabled={loading}
-                  className="pr-10"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
-                  disabled={loading}
-                >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
+            {mode === "password" && (
+              <div className="space-y-2">
+                <Label htmlFor="password">Mot de passe</Label>
+                <div className="relative">
+                  <Input
+                    id="password"
+                    type={showPassword ? "text" : "password"}
+                    placeholder="••••••••"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required={mode === "password"}
+                    disabled={loading}
+                    className="pr-10"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                    disabled={loading}
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
               </div>
-            </div>
+            )}
             <div className="text-sm text-right">
               <Link to="/auth/forgot-password" className="text-income hover:underline">
                 Mot de passe oublié ?
               </Link>
             </div>
           </CardContent>
-          <CardFooter className="flex flex-col space-y-4">
-            <Button type="submit" className="w-full bg-income hover:bg-income/90" disabled={loading}>
-              {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Se connecter
+          <CardFooter className="flex flex-col space-y-3">
+            <Button type="submit" className="w-full bg-income hover:bg-income/90" disabled={loading || loadingMagic}>
+              {(loading || loadingMagic) && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {mode === "password" ? "Se connecter" : "Envoyer le lien magique"}
             </Button>
             <div className="text-sm text-center text-muted-foreground">
               Pas encore de compte ?{" "}

@@ -1,92 +1,71 @@
 <!doctype html>
-<html lang="fr" style="margin:0;padding:0;">
+<html lang="fr">
 <head>
   <meta charset="utf-8">
-  <meta name="color-scheme" content="light dark">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Confirme ton inscription</title>
-  <style>
-    :root {
-      --income: #16a34a; /* hsl(var(--income)) approx */
-      --expense: #ef4444; /* hsl(var(--expense)) approx */
-      --bg: #0b0b0c;
-      --card: #111114;
-      --text: #e8e8ea;
-      --muted: #a1a1aa;
-      --border: #222227;
-    }
-    @media (prefers-color-scheme: light) {
-      :root {
-        --bg: #f7f7f8;
-        --card: #ffffff;
-        --text: #0f172a;
-        --muted: #475569;
-        --border: #e5e7eb;
-      }
-    }
-    body {
-      margin:0;padding:0;background:linear-gradient(135deg, rgba(22,163,74,0.06), var(--bg), rgba(239,68,68,0.06));
-      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica Neue, Arial, "Apple Color Emoji", "Segoe UI Emoji";
-      color: var(--text);
-    }
-    .container { max-width:600px;margin:0 auto;padding:24px; }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 28px;
-      text-align: left;
-    }
-    .brand {
-      display:flex;align-items:center;gap:12px;margin-bottom:8px;
-    }
-    .badge {
-      width:44px;height:44px;border-radius:9999px;
-      background: rgba(22,163,74,0.12);
-      display:flex;align-items:center;justify-content:center;
-      border:1px solid rgba(22,163,74,0.25);
-    }
-    .title { font-size:22px;line-height:1.25;margin:12px 0 6px 0; }
-    .desc { color: var(--muted);font-size:14px;margin:0 0 18px 0; }
-    .cta {
-      display:inline-block;
-      background: var(--income);
-      color:#fff !important;
-      text-decoration:none;
-      padding:12px 18px;
-      border-radius:10px;
-      font-weight:600;
-    }
-    .link-fallback { font-size:12px;color:var(--muted);margin-top:16px;word-break:break-all; }
-    .footer { color:var(--muted);font-size:12px;margin-top:22px; }
-    .divider { height:1px;background:var(--border);margin:20px 0; }
-  </style>
 </head>
-<body>
-  <div class="container">
-    <div class="card">
-      <div class="brand">
-        <div class="badge">💰</div>
-        <div style="font-weight:800;font-size:20px;color:var(--income)">CashX</div>
-      </div>
+<body style="margin:0;padding:0;background-color:#f7f7f8;font-family:Arial,Helvetica,sans-serif;">
+  <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f7f7f8;padding:24px 0;">
+    <tr>
+      <td align="center">
+        <table width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;background-color:#ffffff;border:1px solid #e5e7eb;border-radius:16px;padding:28px;">
+          <tr>
+            <td>
+              <!-- Logo/Brand -->
+              <table cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td style="width:44px;height:44px;background-color:#dcfce7;border-radius:50%;text-align:center;vertical-align:middle;font-size:24px;border:1px solid #bbf7d0;">
+                    💰
+                  </td>
+                  <td style="padding-left:12px;font-weight:bold;font-size:20px;color:#16a34a;">
+                    CashX
+                  </td>
+                </tr>
+              </table>
 
-      <h1 class="title">Confirme ton inscription</h1>
-      <p class="desc">Bonjour{{ if .Email }} {{ .Email }}{{ end }}, bienvenue sur CashX. Clique sur le bouton ci‑dessous pour activer ton compte.</p>
+              <!-- Title -->
+              <h1 style="font-size:22px;line-height:1.25;margin:24px 0 8px 0;color:#0f172a;">
+                Confirme ton inscription
+              </h1>
 
-      <p style="margin:18px 0;">
-        <a class="cta" href="{{ .ConfirmationURL }}" target="_blank" rel="noopener">Confirmer mon compte</a>
-      </p>
+              <!-- Description -->
+              <p style="color:#475569;font-size:14px;margin:0 0 18px 0;">
+                Bonjour{{ if .Email }} {{ .Email }}{{ end }}, bienvenue sur CashX. Clique sur le bouton ci-dessous pour activer ton compte.
+              </p>
 
-      <div class="divider"></div>
+              <!-- Button -->
+              <table cellpadding="0" cellspacing="0" border="0" style="margin:18px 0;">
+                <tr>
+                  <td style="background-color:#16a34a;border-radius:10px;">
+                    <a href="{{ .ConfirmationURL }}" target="_blank" rel="noopener" style="display:inline-block;color:#ffffff;text-decoration:none;padding:12px 18px;font-weight:600;">
+                      Confirmer mon compte
+                    </a>
+                  </td>
+                </tr>
+              </table>
 
-      <p class="desc" style="margin-top:0;">Si le bouton ne fonctionne pas, copie-colle ce lien dans ton navigateur:</p>
-      <p class="link-fallback">{{ .ConfirmationURL }}</p>
+              <!-- Divider -->
+              <hr style="height:1px;background-color:#e5e7eb;border:none;margin:20px 0;">
 
-      <p class="footer">
-        Si tu n’es pas à l’origine de cette demande, ignore simplement cet email.<br/>
-        © CashX — Gère tes finances avec sérénité.
-      </p>
-    </div>
-  </div>
+              <!-- Link fallback -->
+              <p style="color:#475569;font-size:14px;margin:16px 0 8px 0;">
+                Si le bouton ne fonctionne pas, copie-colle ce lien dans ton navigateur:
+              </p>
+              <p style="font-size:12px;color:#475569;word-break:break-all;">
+                {{ .ConfirmationURL }}
+              </p>
+
+              <!-- Footer -->
+              <p style="color:#475569;font-size:12px;margin-top:22px;">
+                Si tu n'es pas à l'origine de cette demande, ignore simplement cet email.<br/>
+                © CashX — Gère tes finances avec sérénité.
+              </p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
 </body>
 </html>

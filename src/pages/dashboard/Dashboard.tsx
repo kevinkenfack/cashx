@@ -9,6 +9,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import SavingsGoalCard from "@/components/savings/SavingsGoalCard";
 import { Link } from "react-router-dom";
 import { Loader2 } from "lucide-react";
+import DashboardSkeleton from "@/components/dashboard/DashboardSkeleton";
 import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip, LineChart, Line, XAxis, YAxis, CartesianGrid, Area, BarChart, Bar } from "recharts";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -285,11 +286,7 @@ export default function Dashboard() {
   };
 
   if (loading) {
-    return (
-      <div className="flex h-full items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-income" />
-      </div>
-    );
+    return <DashboardSkeleton />;
   }
 
   return (
@@ -651,7 +648,7 @@ export default function Dashboard() {
           <CardTitle>Budgets</CardTitle>
           <Link to="/dashboard/budget">
             <Button variant="ghost" size="sm" className="gap-2">
-              Voir tous les budgets
+              Voir tous
               <ArrowRight className="h-4 w-4" />
             </Button>
           </Link>
@@ -756,18 +753,56 @@ export default function Dashboard() {
             </Link>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {savingsGoals.map((goal) => (
-                <SavingsGoalCard
-                  key={goal.id}
-                  name={goal.name}
-                  targetAmount={goal.target_amount}
-                  currentAmount={goal.current_amount}
-                  deadline={goal.deadline}
-                  currency={currency}
-                />
-              ))}
-            </div>
+            {isMobile ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {savingsGoals.map((goal) => (
+                  <SavingsGoalCard
+                    key={goal.id}
+                    name={goal.name}
+                    targetAmount={goal.target_amount}
+                    currentAmount={goal.current_amount}
+                    deadline={goal.deadline}
+                    currency={currency}
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Objectif</TableHead>
+                      <TableHead>Échéance</TableHead>
+                      <TableHead className="text-right">Actuel</TableHead>
+                      <TableHead className="text-right">Cible</TableHead>
+                      <TableHead>Progression</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {savingsGoals.map((goal) => {
+                      const target = Number(goal.target_amount) || 0;
+                      const current = Number(goal.current_amount) || 0;
+                      const percent = target > 0 ? Math.min((current / target) * 100, 100) : 0;
+                      const deadline = goal.deadline ? new Date(goal.deadline).toLocaleDateString('fr-FR', { year: 'numeric', month: 'long', day: 'numeric' }) : '-';
+                      return (
+                        <TableRow key={goal.id}>
+                          <TableCell className="font-medium">{goal.name}</TableCell>
+                          <TableCell>{deadline}</TableCell>
+                          <TableCell className="text-right">{formatCurrency(current, currency)}</TableCell>
+                          <TableCell className="text-right">{formatCurrency(target, currency)}</TableCell>
+                          <TableCell>
+                            <div className="flex items-center gap-3 min-w-[160px]">
+                              <Progress value={percent} className="flex-1" />
+                              <span className="text-xs text-muted-foreground">{Math.round(percent)}%</span>
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
+              </div>
+            )}
           </CardContent>
         </Card>
       )}

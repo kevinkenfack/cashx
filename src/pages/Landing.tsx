@@ -2,10 +2,29 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Link } from "react-router-dom";
 import { ArrowRight, Shield, TrendingUp, PieChart } from "lucide-react";
+import { siteConfig } from "@/config/site";
 
 export default function Landing() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-background to-muted/20">
+      {/* Navbar */}
+      <header className="sticky top-0 z-40 w-full border-b bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+        <div className="container mx-auto h-16 px-4 md:px-6 flex items-center justify-between">
+          <Link to="/" className="flex items-center gap-2">
+            <div className="text-2xl font-bold text-income">{siteConfig.name}</div>
+          </Link>
+          <nav className="flex items-center gap-3">
+            <Link to="/auth/login">
+              <Button variant="ghost">Se connecter</Button>
+            </Link>
+            <Link to="/auth/register">
+              <Button className="gap-2">
+                Commencer <ArrowRight className="w-4 h-4" />
+              </Button>
+            </Link>
+          </nav>
+        </div>
+      </header>
       {/* Hero Section */}
       <section className="container mx-auto px-4 py-16 md:py-24">
         <div className="text-center space-y-6 max-w-3xl mx-auto">

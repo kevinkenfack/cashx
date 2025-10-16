@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/layout/AppSidebar";
 import { Navbar } from "@/components/layout/Navbar";
-import { Loader2 } from "lucide-react";
+import LayoutSkeleton from "@/components/layout/LayoutSkeleton";
 import type { User, Session } from "@supabase/supabase-js";
 
 export default function DashboardLayout() {
@@ -66,11 +66,7 @@ export default function DashboardLayout() {
   };
 
   if (loading) {
-    return (
-      <div className="flex h-screen items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-income" />
-      </div>
-    );
+    return <LayoutSkeleton />;
   }
 
   if (!user || !profile) {

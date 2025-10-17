@@ -25,24 +25,33 @@ export default function Income() {
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [selectedIncome, setSelectedIncome] = useState<any>(null);
+  const [currencyCode, setCurrencyCode] = useState<string>("EUR");
 
   const loadIncomes = async () => {
     try {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
 
-      const { data, error } = await supabase
-        .from("income")
-        .select(`
-          *,
-          categories (name),
-          accounts (name)
-        `)
-        .eq("user_id", user.id)
-        .order("date", { ascending: false });
+      const [incomesRes, profileRes] = await Promise.all([
+        supabase
+          .from("income")
+          .select(`
+            *,
+            categories (name),
+            accounts (name)
+          `)
+          .eq("user_id", user.id)
+          .order("date", { ascending: false }),
+        supabase
+          .from("profiles")
+          .select("currency")
+          .eq("id", user.id)
+          .single(),
+      ]);
 
-      if (error) throw error;
-      setIncomes(data || []);
+      if (incomesRes.error) throw incomesRes.error;
+      setIncomes(incomesRes.data || []);
+      if (profileRes.data?.currency) setCurrencyCode(profileRes.data.currency);
     } catch (error: any) {
       toast.error("Erreur lors du chargement", {
         description: error.message,
@@ -259,7 +268,7 @@ export default function Income() {
                       {income.description || "-"}
                     </TableCell>
                     <TableCell className="text-right font-semibold text-income whitespace-nowrap">
-                      {formatCurrency(income.amount)}
+                      {formatCurrency(income.amount, currencyCode)}
                     </TableCell>
                     <TableCell className="text-right whitespace-nowrap">
                       <div className="flex justify-end gap-2">

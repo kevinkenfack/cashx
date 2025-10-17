@@ -6,6 +6,8 @@ import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { Calendar } from "@/components/ui/calendar";
 import { formatCurrency } from "@/lib/format";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Filter } from "lucide-react";
 
 interface Expense {
   id: string;
@@ -23,6 +25,7 @@ export default function ExpenseCalendar() {
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [userCurrency, setUserCurrency] = useState("EUR");
+  const [rangeFilter, setRangeFilter] = useState<string>("this_month");
 
   useEffect(() => {
     checkAuth();
@@ -84,17 +87,116 @@ export default function ExpenseCalendar() {
 
   const getExpensesForDate = (date: Date) => {
     const dateStr = toYmdLocal(date);
-    return expenses.filter((expense) => expense.date === dateStr);
+    return filteredExpenses.filter((expense) => expense.date === dateStr);
   };
+
+  const now = new Date();
+  const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+  const startOfLastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+  const endOfLastMonth = new Date(now.getFullYear(), now.getMonth(), 0);
+  const daysAgo = (n: number) => {
+    const d = new Date();
+    d.setDate(d.getDate() - n);
+    return d;
+  };
+
+  const filteredExpenses = expenses.filter((e) => {
+    const d = new Date(e.date + "T00:00:00");
+    switch (rangeFilter) {
+      case "this_month":
+        return d >= startOfMonth && d <= now;
+      case "last_month":
+        return d >= startOfLastMonth && d <= endOfLastMonth;
+      case "last_3_months": {
+        const threeMonthsAgo = new Date(now.getFullYear(), now.getMonth() - 2, 1);
+        return d >= threeMonthsAgo && d <= now;
+      }
+      case "last_6_months": {
+        const sixMonthsAgo = new Date(now.getFullYear(), now.getMonth() - 5, 1);
+        return d >= sixMonthsAgo && d <= now;
+      }
+      case "last_7_days":
+        return d >= daysAgo(7) && d <= now;
+      case "last_30_days":
+        return d >= daysAgo(30) && d <= now;
+      case "all":
+      default:
+        return true;
+    }
+  });
+
+  // Determine active range for coherence with calendar/list
+  const { rangeStart, rangeEnd } = (() => {
+    switch (rangeFilter) {
+      case "this_month":
+        return { rangeStart: new Date(now.getFullYear(), now.getMonth(), 1), rangeEnd: now };
+      case "last_month":
+        return { rangeStart: new Date(now.getFullYear(), now.getMonth() - 1, 1), rangeEnd: new Date(now.getFullYear(), now.getMonth(), 0) };
+      case "last_3_months":
+        return { rangeStart: new Date(now.getFullYear(), now.getMonth() - 2, 1), rangeEnd: now };
+      case "last_6_months":
+        return { rangeStart: new Date(now.getFullYear(), now.getMonth() - 5, 1), rangeEnd: now };
+      case "last_7_days":
+        return { rangeStart: daysAgo(7), rangeEnd: now };
+      case "last_30_days":
+        return { rangeStart: daysAgo(30), rangeEnd: now };
+      case "all":
+      default:
+        return { rangeStart: new Date(1970, 0, 1), rangeEnd: now };
+    }
+  })();
+
+  // When filter changes, keep selection meaningful
+  useEffect(() => {
+    const toDate = (ymd: string) => new Date(ymd + "T00:00:00");
+    const inRange = filteredExpenses
+      .map(e => e.date)
+      .filter(Boolean)
+      .sort(); // ascending
+
+    const outOfRange = selectedDate < rangeStart || selectedDate > rangeEnd;
+    const noDataForSelected = getExpensesForDate(selectedDate).length === 0;
+
+    if (outOfRange || noDataForSelected) {
+      const latest = inRange.length ? inRange[inRange.length - 1] : null;
+      if (latest) {
+        setSelectedDate(toDate(latest));
+      } else {
+        setSelectedDate(rangeEnd);
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rangeFilter, expenses]);
 
   const selectedDateExpenses = selectedDate ? getExpensesForDate(selectedDate) : [];
   const totalForDate = selectedDateExpenses.reduce((sum, expense) => sum + Number(expense.amount), 0);
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold">Calendrier des Dépenses</h1>
-        <p className="text-muted-foreground">Consultez vos dépenses par date</p>
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <div>
+          <h1 className="text-3xl font-bold">Calendrier des Dépenses</h1>
+          <p className="text-muted-foreground">Consultez vos dépenses par date</p>
+        </div>
+        <div className="w-full sm:w-auto">
+          <Select value={rangeFilter} onValueChange={setRangeFilter}>
+            <SelectTrigger className="sm:w-[260px]">
+              <div className="flex items-center gap-2">
+                <Filter className="h-4 w-4" />
+                <SelectValue placeholder="Plage de dates" />
+              </div>
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="this_month">Ce mois</SelectItem>
+              <SelectItem value="last_month">Mois dernier</SelectItem>
+              <SelectItem value="last_7_days">7 derniers jours</SelectItem>
+              <SelectItem value="last_30_days">30 derniers jours</SelectItem>
+              <SelectItem value="last_3_months">3 derniers mois</SelectItem>
+              <SelectItem value="last_6_months">6 derniers mois</SelectItem>
+              <SelectItem value="all">Tout</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
       </div>
 
       {loading ? (
@@ -115,6 +217,8 @@ export default function ExpenseCalendar() {
                 selected={selectedDate}
                 onSelect={(date) => date && setSelectedDate(date)}
                 className="rounded-xl border"
+                defaultMonth={selectedDate}
+                disabled={[{ before: rangeStart }, { after: rangeEnd }]}
               />
             </CardContent>
           </Card>

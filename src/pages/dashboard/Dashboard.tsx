@@ -609,9 +609,9 @@ export default function Dashboard() {
                     <YAxis tick={{ fontSize: 12 }} tickFormatter={(v) => `${v >= 1000 ? `${Math.round(v/1000)}k` : v}`}/>
                     <Tooltip
                       cursor={false}
-                      formatter={(v: number, n: string) => [
+                      formatter={(v: number, n: string, item: any) => [
                         formatCurrency(v as number, currency),
-                        n === "revenus" ? "Revenus" : n === "depenses" ? "Dépenses" : "Épargne"
+                        item?.name ?? n
                       ]}
                       wrapperStyle={{ outline: "none", boxShadow: "none" }}
                       contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 8, color: "hsl(var(--foreground))" }}

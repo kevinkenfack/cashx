@@ -5,10 +5,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
 import { Plus, Pencil, Trash2, Wallet } from "lucide-react";
 import { formatCurrency } from "@/lib/format";
 import { DeleteConfirmDialog } from "@/components/ui/delete-confirm-dialog";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function Accounts() {
   const [accounts, setAccounts] = useState<any[]>([]);
@@ -18,26 +20,101 @@ export default function Accounts() {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [accountName, setAccountName] = useState("");
   const [selectedAccount, setSelectedAccount] = useState<any>(null);
+  const [transferDialogOpen, setTransferDialogOpen] = useState(false);
+  const [transferSourceId, setTransferSourceId] = useState("");
+  const [transferDestId, setTransferDestId] = useState("");
+  const [transferAmount, setTransferAmount] = useState("");
+  const [currencyCode, setCurrencyCode] = useState<string>("EUR");
+  const [currencyLoaded, setCurrencyLoaded] = useState<boolean>(false);
 
   const loadAccounts = async () => {
     try {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
 
-      const { data, error } = await supabase
-        .from("accounts")
-        .select("*")
-        .eq("user_id", user.id)
-        .order("created_at", { ascending: true });
-
-      if (error) throw error;
-      setAccounts(data || []);
+      const [accountsRes, profileRes] = await Promise.all([
+        supabase
+          .from("accounts")
+          .select("*")
+          .eq("user_id", user.id)
+          .order("created_at", { ascending: true }),
+        supabase
+          .from("profiles")
+          .select("currency")
+          .eq("id", user.id)
+          .single(),
+      ]);
+      if (accountsRes.error) throw accountsRes.error;
+      setAccounts(accountsRes.data || []);
+      if (profileRes.data?.currency) setCurrencyCode(profileRes.data.currency);
+      setCurrencyLoaded(true);
     } catch (error: any) {
       toast.error("Erreur lors du chargement", {
         description: error.message,
       });
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleTransfer = async () => {
+    try {
+      const amount = parseFloat(transferAmount || "0");
+      if (!transferSourceId || !transferDestId) {
+        toast.error("Sélectionnez les deux comptes");
+        return;
+      }
+      if (transferSourceId === transferDestId) {
+        toast.error("Les comptes doivent être différents");
+        return;
+      }
+      if (!amount || amount <= 0) {
+        toast.error("Montant invalide");
+        return;
+      }
+
+      // Fetch current balances for both accounts
+      const { data: balances, error: fetchErr } = await supabase
+        .from("accounts")
+        .select("id,balance")
+        .in("id", [transferSourceId, transferDestId]);
+      if (fetchErr) throw fetchErr;
+
+      const src = balances?.find((a: any) => a.id === transferSourceId);
+      const dst = balances?.find((a: any) => a.id === transferDestId);
+      if (!src || !dst) {
+        toast.error("Comptes introuvables");
+        return;
+      }
+      if (Number(src.balance) < amount) {
+        toast.error("Solde insuffisant sur le compte source");
+        return;
+      }
+
+      // Update source (debit)
+      const { error: debitErr } = await supabase
+        .from("accounts")
+        .update({ balance: Number(src.balance) - amount })
+        .eq("id", transferSourceId);
+      if (debitErr) throw debitErr;
+
+      // Update destination (credit)
+      const { error: creditErr } = await supabase
+        .from("accounts")
+        .update({ balance: Number(dst.balance) + amount })
+        .eq("id", transferDestId);
+      if (creditErr) throw creditErr;
+
+      toast.success("Transfert effectué avec succès");
+      setTransferDialogOpen(false);
+      setTransferSourceId("");
+      setTransferDestId("");
+      setTransferAmount("");
+      loadAccounts();
+    } catch (error: any) {
+      toast.error("Erreur lors du transfert", {
+        description: error.message,
+      });
     }
   };
 
@@ -137,13 +214,68 @@ export default function Accounts() {
           </p>
         </div>
 
-        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-          <DialogTrigger asChild>
-            <Button>
-              <Plus className="mr-2 h-4 w-4" />
-              Nouveau compte
-            </Button>
-          </DialogTrigger>
+        <div className="flex gap-2">
+          <Dialog open={transferDialogOpen} onOpenChange={setTransferDialogOpen}>
+            <DialogTrigger asChild>
+              <Button variant="outline">Transférer des fonds</Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Transférer des fonds</DialogTitle>
+              </DialogHeader>
+              <div className="space-y-4 py-4">
+                <div className="space-y-2">
+                  <Label>Depuis le compte</Label>
+                  <Select value={transferSourceId} onValueChange={setTransferSourceId}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Sélectionner" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {accounts.map((a) => (
+                        <SelectItem key={a.id} value={a.id}>
+                          {a.name} ({formatCurrency(a.balance, currencyCode)})
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <Label>Vers le compte</Label>
+                  <Select value={transferDestId} onValueChange={setTransferDestId}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Sélectionner" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {accounts.map((a) => (
+                        <SelectItem key={a.id} value={a.id}>
+                          {a.name} ({formatCurrency(a.balance)})
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <Label>Montant</Label>
+                  <Input
+                    type="number"
+                    step="0.01"
+                    placeholder="20000"
+                    value={transferAmount}
+                    onChange={(e) => setTransferAmount(e.target.value)}
+                  />
+                </div>
+                <Button className="w-full" onClick={handleTransfer}>Transférer</Button>
+              </div>
+            </DialogContent>
+          </Dialog>
+
+          <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+            <DialogTrigger asChild>
+              <Button>
+                <Plus className="mr-2 h-4 w-4" />
+                Nouveau compte
+              </Button>
+            </DialogTrigger>
           <DialogContent>
             <DialogHeader>
               <DialogTitle>Créer un nouveau compte</DialogTitle>
@@ -163,14 +295,21 @@ export default function Accounts() {
               </Button>
             </div>
           </DialogContent>
-        </Dialog>
+          </Dialog>
+        </div>
       </div>
 
       <Card className="p-6 bg-gradient-to-br from-primary/10 to-primary/5">
         <div className="flex items-center justify-between">
           <div>
             <p className="text-sm text-muted-foreground">Solde Total</p>
-            <p className="text-4xl font-bold mt-1">{formatCurrency(totalBalance)}</p>
+            <p className="text-4xl font-bold mt-1">
+              {currencyLoaded ? (
+                formatCurrency(totalBalance, currencyCode)
+              ) : (
+                <Skeleton className="h-7 w-40" />
+              )}
+            </p>
           </div>
           <Wallet className="h-12 w-12 text-primary opacity-50" />
         </div>
@@ -214,7 +353,11 @@ export default function Accounts() {
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold">
-                  {formatCurrency(account.balance)}
+                  {currencyLoaded ? (
+                    formatCurrency(account.balance, currencyCode)
+                  ) : (
+                    <Skeleton className="h-6 w-32" />
+                  )}
                 </div>
                 <p className="text-xs text-muted-foreground mt-1">
                   Solde disponible

@@ -25,24 +25,33 @@ export default function Expenses() {
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [selectedExpense, setSelectedExpense] = useState<any>(null);
+  const [currencyCode, setCurrencyCode] = useState<string>("EUR");
 
   const loadExpenses = async () => {
     try {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
 
-      const { data, error } = await supabase
-        .from("expenses")
-        .select(`
-          *,
-          categories (name),
-          accounts (name)
-        `)
-        .eq("user_id", user.id)
-        .order("date", { ascending: false });
+      const [expensesRes, profileRes] = await Promise.all([
+        supabase
+          .from("expenses")
+          .select(`
+            *,
+            categories (name),
+            accounts (name)
+          `)
+          .eq("user_id", user.id)
+          .order("date", { ascending: false }),
+        supabase
+          .from("profiles")
+          .select("currency")
+          .eq("id", user.id)
+          .single(),
+      ]);
 
-      if (error) throw error;
-      setExpenses(data || []);
+      if (expensesRes.error) throw expensesRes.error;
+      setExpenses(expensesRes.data || []);
+      if (profileRes.data?.currency) setCurrencyCode(profileRes.data.currency);
     } catch (error: any) {
       toast.error("Erreur lors du chargement", {
         description: error.message,
@@ -258,7 +267,7 @@ export default function Expenses() {
                       {expense.description || "-"}
                     </TableCell>
                     <TableCell className="text-right font-semibold text-expense whitespace-nowrap">
-                      {formatCurrency(expense.amount)}
+                      {formatCurrency(expense.amount, currencyCode)}
                     </TableCell>
                     <TableCell className="text-right whitespace-nowrap">
                       <div className="flex justify-end gap-2">

@@ -30,6 +30,8 @@ import SavingsGoals from "./pages/dashboard/SavingsGoals";
 import Notifications from "./pages/dashboard/Notifications";
 import NotFound from "./pages/NotFound";
 import NotAuthorized from "./pages/NotAuthorized";
+import AdminDashboard from "./pages/dashboard/AdminDashboard";
+import AdminRoute from "./components/auth/AdminRoute";
 
 const queryClient = new QueryClient();
 
@@ -71,6 +73,7 @@ const App = () => (
           {/* Dashboard routes */}
           <Route path="/dashboard" element={<DashboardLayout />}>
             <Route index element={<Dashboard />} />
+            <Route path="admin" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
             <Route path="transaction" element={<Transaction />} />
             <Route path="income" element={<Income />} />
             <Route path="expenses" element={<Expenses />} />

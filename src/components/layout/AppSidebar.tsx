@@ -11,6 +11,7 @@ import {
   PiggyBank,
   Target,
   Bell,
+  Shield,
 } from "lucide-react";
 import { NavLink, useLocation } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -52,6 +53,7 @@ export function AppSidebar() {
   const [profile, setProfile] = useState<any>(null);
   const [userEmail, setUserEmail] = useState<string>("");
   const [unreadNotifications, setUnreadNotifications] = useState(0);
+  const [isAdmin, setIsAdmin] = useState(false);
 
   const handleLinkClick = () => {
     if (isMobile) {
@@ -80,6 +82,11 @@ export function AppSidebar() {
       if (profileData) {
         setProfile(profileData);
       }
+      const { data: roles } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", user.id);
+      setIsAdmin((roles || []).some((r: any) => r.role === "admin"));
     } catch (error) {
       console.error("Error loading profile:", error);
     }
@@ -404,6 +411,27 @@ export function AppSidebar() {
                       Profil
                     </NavLink>
                   </DropdownMenuItem>
+                  {isAdmin && (
+                  <DropdownMenuItem asChild>
+                    <NavLink
+                      to="/dashboard/admin"
+                      onClick={handleLinkClick}
+                      className="cursor-pointer text-base py-3 flex items-center gap-3 group"
+                    >
+                      {/* Bordure gauche verte */}
+                      <div className="absolute left-0 top-0 bottom-0 w-1 bg-income" />
+                      
+                      {/* Icône */}
+                      <Shield className="h-5 w-5 text-income ml-1 group-hover:scale-105 transition-transform" />
+                      
+                      {/* Texte et badge */}
+                      <span className="font-semibold text-income">Administration</span>
+                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-income/20 text-income font-bold uppercase">
+                        Admin
+                      </span>
+                    </NavLink>
+                  </DropdownMenuItem>
+                )}
                   <DropdownMenuSeparator />
                   <DropdownMenuItem 
                     onClick={handleLogout} 

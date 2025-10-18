@@ -1,10 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, cloneElement, ReactElement } from "react";
 import { Navigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import DashboardSkeleton from "@/components/dashboard/DashboardSkeleton";
 
 export default function AdminRoute({ children }: { children: JSX.Element }) {
   const [loading, setLoading] = useState(true);
   const [authorized, setAuthorized] = useState(false);
+  const [pageReady, setPageReady] = useState(false);
 
   useEffect(() => {
     let mounted = true;
@@ -33,16 +35,30 @@ export default function AdminRoute({ children }: { children: JSX.Element }) {
   }, []);
 
   if (loading) {
-    return (
-      <div className="min-h-[50vh] flex items-center justify-center text-muted-foreground">
-        Vérification des droits…
-      </div>
-    );
+    return <DashboardSkeleton />;
   }
 
   if (!authorized) {
     return <Navigate to="/not-authorized" replace />;
   }
 
-  return children;
+  // Inject onReady to child to signal when its data is fully loaded
+  const childWithReady = cloneElement(children as ReactElement, {
+    onReady: () => setPageReady(true),
+  });
+
+  return (
+    <div className="relative">
+      {/* Render the page so it can load its data */}
+      <div className={pageReady ? "" : "opacity-0 pointer-events-none select-none"}>
+        {childWithReady}
+      </div>
+      {/* Overlay skeleton until the page reports ready */}
+      {!pageReady && (
+        <div className="absolute inset-0 z-10">
+          <DashboardSkeleton />
+        </div>
+      )}
+    </div>
+  );
 }

@@ -15,6 +15,7 @@ dist-ssr
 *.production
 supabase/.temp
 vite.config.ts.timestamp-1760689012710-2d2e6f037e095.mjs
+vite.config.ts.timestamp-1760766494948-893535d400206.mjs
 
 # Editor directories and files
 .vscode/*

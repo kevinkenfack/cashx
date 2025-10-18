@@ -11,7 +11,7 @@ interface UserRoleRow {
   role: "admin" | "user" | string;
 }
 
-export default function AdminDashboard() {
+export default function AdminDashboard({ onReady }: { onReady?: () => void }) {
   const [loading, setLoading] = useState(true);
   const [rows, setRows] = useState<UserRoleRow[]>([]);
   const [profilesMap, setProfilesMap] = useState<Record<string, { name: string }>>({});
@@ -46,6 +46,8 @@ export default function AdminDashboard() {
         // ignore; keep empty state
       } finally {
         if (mounted) setLoading(false);
+        // notify parent (AdminRoute) that page finished its initial load
+        onReady && onReady();
       }
     };
     load();

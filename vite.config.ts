@@ -26,7 +26,7 @@ export default defineConfig(({ mode }) => ({
         short_name: "CashX",
         description: "Application complète de gestion des finances personnelles. Suivez vos revenus, dépenses, budgets et comptes en toute simplicité.",
         theme_color: "#10b77f",
-        background_color: "#ffffff",
+        background_color: "#F8FAFC",
         display: "standalone",
         start_url: "/",
         scope: "/",

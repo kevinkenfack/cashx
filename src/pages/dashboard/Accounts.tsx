@@ -251,7 +251,7 @@ export default function Accounts() {
                     <SelectContent>
                       {accounts.map((a) => (
                         <SelectItem key={a.id} value={a.id}>
-                          {a.name} ({formatCurrency(a.balance)})
+                          {a.name} ({formatCurrency(a.balance, currencyCode)})
                         </SelectItem>
                       ))}
                     </SelectContent>

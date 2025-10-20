@@ -11,12 +11,9 @@ export default function Landing() {
       <header className="sticky top-0 z-40 w-full border-b bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container mx-auto h-16 px-4 md:px-6 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2">
-            <div className="text-2xl font-bold text-income">{siteConfig.name}</div>
+            <div className="text-2xl font-bold text-income"><img src={siteConfig.logo} className="h-10" /></div>
           </Link>
           <nav className="flex items-center gap-3">
-            <Link to="/auth/login">
-              <Button variant="ghost">Se connecter</Button>
-            </Link>
             <Link to="/auth/register">
               <Button className="gap-2">
                 Commencer <ArrowRight className="w-4 h-4" />

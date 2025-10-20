@@ -3,6 +3,7 @@ export const siteConfig = {
   name: "CashX",
   description: "Gestion complète de vos finances personnelles",
   url: "https://cashxpro.vercel.app",
+  logo:"/logo.png",
   
   // Configuration des devises supportées
   currencies: [

@@ -68,7 +68,7 @@ export function Navbar({ user }: NavbarProps) {
         <SidebarTrigger className="mr-4" />
         
         <div className="flex items-center gap-2">
-          <div className="text-2xl font-bold text-income">{siteConfig.name}</div>
+          <div className="text-2xl font-bold text-income"><img src={siteConfig.logo} className="h-7" /></div>
         </div>
 
         <div className="ml-auto flex items-center gap-4">

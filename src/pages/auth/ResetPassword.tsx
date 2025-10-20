@@ -73,7 +73,7 @@ export default function ResetPassword() {
       <Card className="w-full max-w-xl">
         <CardHeader className="space-y-1">
           <div className="flex items-center justify-center mb-4">
-            <h1 className="text-4xl font-bold text-income">{siteConfig.name}</h1>
+            <h1 className="text-4xl font-bold text-income"><img src={siteConfig.logo} className="h-10" /></h1>
           </div>
           <CardTitle className="text-2xl text-center">Réinitialiser le mot de passe</CardTitle>
           <CardDescription className="text-center">

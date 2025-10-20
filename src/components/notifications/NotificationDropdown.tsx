@@ -52,6 +52,25 @@ export function NotificationDropdown() {
     }
   };
 
+  const markAllAsRead = async () => {
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+
+      const { error } = await supabase
+        .from("notifications")
+        .update({ is_read: true })
+        .eq("user_id", user.id)
+        .eq("is_read", false);
+
+      if (error) throw error;
+
+      await loadNotifications();
+    } catch (error) {
+      console.error("Error marking all as read:", error);
+    }
+  };
+
   const markAsRead = async (notificationId: string) => {
     try {
       const { error } = await supabase
@@ -93,8 +112,13 @@ export function NotificationDropdown() {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-80 p-0">
-        <div className="p-4 border-b">
+        <div className="p-3 border-b flex items-center justify-between gap-2">
           <h3 className="font-semibold text-base">Notifications</h3>
+          {unreadCount > 0 && (
+            <Button variant="ghost" className="h-7 px-2 text-xs" onClick={markAllAsRead}>
+              Tout marquer comme lu
+            </Button>
+          )}
         </div>
         
         <ScrollArea className="h-[400px]">

@@ -15,6 +15,55 @@ import ExpenseForm from "@/components/forms/ExpenseForm";
 import { DeleteConfirmDialog } from "@/components/ui/delete-confirm-dialog";
 import { useIsMobile } from "@/hooks/use-mobile";
 
+// Determine a stable color class for a category name
+const categoryColors = [
+  "bg-emerald-500",
+  "bg-blue-500",
+  "bg-amber-500",
+  "bg-rose-500",
+  "bg-violet-500",
+  "bg-teal-500",
+  "bg-lime-500",
+  "bg-fuchsia-500",
+  "bg-cyan-500",
+  "bg-orange-500",
+];
+
+// Matching subtle background tints
+const categoryBgTints = [
+  "bg-emerald-500/10",
+  "bg-blue-500/10",
+  "bg-amber-500/10",
+  "bg-rose-500/10",
+  "bg-violet-500/10",
+  "bg-teal-500/10",
+  "bg-lime-500/10",
+  "bg-fuchsia-500/10",
+  "bg-cyan-500/10",
+  "bg-orange-500/10",
+];
+
+function hashString(input: string) {
+  let hash = 0;
+  for (let i = 0; i < input.length; i++) {
+    hash = (hash << 5) - hash + input.charCodeAt(i);
+    hash |= 0;
+  }
+  return Math.abs(hash);
+}
+
+function getCategoryDotClass(name?: string) {
+  if (!name) return "bg-muted";
+  const idx = hashString(name) % categoryColors.length;
+  return categoryColors[idx];
+}
+
+function getCategoryBgClass(name?: string) {
+  if (!name) return "";
+  const idx = hashString(name) % categoryBgTints.length;
+  return categoryBgTints[idx];
+}
+
 export default function Expenses() {
   const [expenses, setExpenses] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -261,7 +310,16 @@ export default function Expenses() {
                     <TableCell className="whitespace-nowrap">{formatDate(expense.date)}</TableCell>
                     <TableCell className="whitespace-nowrap">
                       {expense.categories?.name ? (
-                        <Badge variant="expense">{expense.categories.name}</Badge>
+                        <Badge
+                          variant="outline"
+                          className={`gap-1.5 ${getCategoryBgClass(expense.categories.name)}`}
+                        >
+                          <span
+                            className={`size-1.5 rounded-full ${getCategoryDotClass(expense.categories.name)}`}
+                            aria-hidden="true"
+                          />
+                          {expense.categories.name}
+                        </Badge>
                       ) : (
                         <span className="text-muted-foreground text-sm">Non catégorisé</span>
                       )}

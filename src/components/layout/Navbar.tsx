@@ -68,14 +68,12 @@ export function Navbar({ user }: NavbarProps) {
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="flex h-16 items-center px-4 md:px-6">
         <SidebarTrigger className="mr-4" />
-        
-        <div className="flex items-center gap-2">
-         <div className="text-2xl font-bold text-income"><img src={siteConfig.logo} className="h-7" /></div>
+        <div className="flex items-center">
+          <CommandMenu isAdmin={isAdmin} triggerClassName="w-[100px] sm:w-56 md:w-80 lg:w-[420px] justify-between" />
         </div>
 
         <div className="ml-auto flex items-center gap-4">
           <OnboardingDialog />
-          <CommandMenu isAdmin={isAdmin} />
           <NotificationDropdown />
           
           <DropdownMenu>

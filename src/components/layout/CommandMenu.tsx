@@ -31,9 +31,10 @@ import {
 
 interface CommandMenuProps {
   isAdmin?: boolean;
+  triggerClassName?: string;
 }
 
-export default function CommandMenu({ isAdmin }: CommandMenuProps) {
+export default function CommandMenu({ isAdmin, triggerClassName }: CommandMenuProps) {
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
 
@@ -58,12 +59,12 @@ export default function CommandMenu({ isAdmin }: CommandMenuProps) {
       <Button
         variant="outline"
         size="sm"
-        className="h-9 gap-2"
+        className={`h-9 gap-2 ${triggerClassName || ""}`}
         onClick={() => setOpen(true)}
       >
         <SearchIcon className="h-4 w-4 text-muted-foreground" />
         <span className="hidden md:inline text-muted-foreground">Search</span>
-        <kbd className="ml-2 hidden md:inline-flex h-5 items-center rounded border bg-background px-1 text-[10px] text-muted-foreground">⌘K</kbd>
+        <kbd className="ml-1 md:ml-2 inline-flex h-5 items-center rounded border bg-background px-1 text-[10px] text-muted-foreground">⌘K</kbd>
       </Button>
 
       <CommandDialog open={open} onOpenChange={setOpen}>

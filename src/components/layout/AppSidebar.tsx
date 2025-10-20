@@ -141,6 +141,13 @@ export function AppSidebar() {
   return (
     <Sidebar collapsible="icon">
       <SidebarContent className="app-sidebar-scroll overflow-y-auto">
+        <div className="flex items-center justify-start p-3 w-full">
+          {isCollapsed ? (
+            <img src="/favicon.png" alt="logo" className="h-6 w-6" />
+          ) : (
+            <img src="/logo.png" alt="logo" className="h-7" />
+          )}
+        </div>
         <SidebarGroup>
           <SidebarGroupLabel>Menu Principal</SidebarGroupLabel>
           <SidebarGroupContent>

@@ -153,7 +153,11 @@ export default function Expenses() {
                 Ajouter une dépense
               </Button>
             </SheetTrigger>
-            <SheetContent side="bottom" className="h-[90vh] rounded-t-3xl p-0">
+            <SheetContent
+              side="bottom"
+              className="h-[90vh] rounded-t-3xl p-0"
+              onOpenAutoFocus={(e) => e.preventDefault()}
+            >
               <div className="flex flex-col h-full">
                 <div className="flex justify-center pt-3 pb-2">
                   <div className="w-10 h-1 bg-gray-400 rounded-full"></div>
@@ -300,7 +304,11 @@ export default function Expenses() {
 
       {isMobile ? (
         <Sheet open={editDialogOpen} onOpenChange={setEditDialogOpen}>
-          <SheetContent side="bottom" className="h-[90vh] rounded-t-3xl p-0">
+          <SheetContent
+            side="bottom"
+            className="h-[90vh] rounded-t-3xl p-0"
+            onOpenAutoFocus={(e) => e.preventDefault()}
+          >
             <div className="flex flex-col h-full">
               <div className="flex justify-center pt-3 pb-2">
                 <div className="w-10 h-1 bg-gray-400 rounded-full"></div>

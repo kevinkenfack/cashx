@@ -153,7 +153,11 @@ export default function Income() {
                 Ajouter un revenu
               </Button>
             </SheetTrigger>
-            <SheetContent side="bottom" className="h-[90vh] rounded-t-3xl p-0">
+            <SheetContent
+              side="bottom"
+              className="h-[90vh] rounded-t-3xl p-0"
+              onOpenAutoFocus={(e) => e.preventDefault()}
+            >
               <div className="flex flex-col h-full">
                 <div className="flex justify-center pt-3 pb-2">
                   <div className="w-10 h-1 bg-gray-400 rounded-full"></div>
@@ -204,7 +208,7 @@ export default function Income() {
             onChange={(e) => setSearchTerm(e.target.value)}
             className="max-w-sm"
           />
-         <div className="ml-auto">
+          <div className="ml-auto">
             <Select value={categoryFilter} onValueChange={setCategoryFilter}>
               <SelectTrigger className="sm:w-[220px] max-sm:w-10 max-sm:px-2">
                 <div className="flex items-center gap-2">
@@ -301,7 +305,11 @@ export default function Income() {
 
       {isMobile ? (
         <Sheet open={editDialogOpen} onOpenChange={setEditDialogOpen}>
-          <SheetContent side="bottom" className="h-[90vh] rounded-t-3xl p-0">
+          <SheetContent
+            side="bottom"
+            className="h-[90vh] rounded-t-3xl p-0"
+            onOpenAutoFocus={(e) => e.preventDefault()}
+          >
             <div className="flex flex-col h-full">
               <div className="flex justify-center pt-3 pb-2">
                 <div className="w-10 h-1 bg-gray-400 rounded-full"></div>

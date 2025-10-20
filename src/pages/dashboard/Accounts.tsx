@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
-import { Plus, Pencil, Trash2, Wallet } from "lucide-react";
+import { Plus, Pencil, Trash2, Wallet, ArrowLeftRight } from "lucide-react";
 import { formatCurrency } from "@/lib/format";
 import { DeleteConfirmDialog } from "@/components/ui/delete-confirm-dialog";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -217,7 +217,10 @@ export default function Accounts() {
         <div className="flex gap-2">
           <Dialog open={transferDialogOpen} onOpenChange={setTransferDialogOpen}>
             <DialogTrigger asChild>
-              <Button variant="outline">Transférer des fonds</Button>
+              <Button variant="outline">
+                <ArrowLeftRight className="mr-2 h-4 w-4" />
+                Transfert
+              </Button>
             </DialogTrigger>
             <DialogContent>
               <DialogHeader>

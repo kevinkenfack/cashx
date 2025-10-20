@@ -15,6 +15,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { siteConfig } from "@/config/site";
 import { NotificationDropdown } from "@/components/notifications/NotificationDropdown";
+import CommandMenu from "@/components/layout/CommandMenu";
+import OnboardingDialog from "@/components/layout/OnboardingDialog";
 
 interface NavbarProps {
   user: {
@@ -68,10 +70,12 @@ export function Navbar({ user }: NavbarProps) {
         <SidebarTrigger className="mr-4" />
         
         <div className="flex items-center gap-2">
-          <div className="text-2xl font-bold text-income"><img src={siteConfig.logo} className="h-7" /></div>
+         <div className="text-2xl font-bold text-income"><img src={siteConfig.logo} className="h-7" /></div>
         </div>
 
         <div className="ml-auto flex items-center gap-4">
+          <OnboardingDialog />
+          <CommandMenu isAdmin={isAdmin} />
           <NotificationDropdown />
           
           <DropdownMenu>

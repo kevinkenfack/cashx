@@ -26,6 +26,7 @@ export default function IncomeCalendar() {
   const [incomes, setIncomes] = useState<Income[]>([]);
   const [userCurrency, setUserCurrency] = useState("EUR");
   const [rangeFilter, setRangeFilter] = useState<string>("this_month");
+  const [viewMode, setViewMode] = useState<"range" | "date">("range");
 
   useEffect(() => {
     checkAuth();
@@ -169,7 +170,8 @@ export default function IncomeCalendar() {
   }, [rangeFilter, incomes]);
 
   const selectedDateIncomes = selectedDate ? getIncomesForDate(selectedDate) : [];
-  const totalForDate = selectedDateIncomes.reduce((sum, income) => sum + Number(income.amount), 0);
+  const displayedIncomes = viewMode === "date" ? selectedDateIncomes : filteredIncomes;
+  const totalDisplayed = displayedIncomes.reduce((sum, income) => sum + Number(income.amount), 0);
 
   return (
     <div className="space-y-6">
@@ -179,7 +181,7 @@ export default function IncomeCalendar() {
           <p className="text-muted-foreground">Consultez vos revenus par date</p>
         </div>
         <div className="w-full sm:w-auto">
-          <Select value={rangeFilter} onValueChange={setRangeFilter}>
+          <Select value={rangeFilter} onValueChange={(v) => { setRangeFilter(v); setViewMode("range"); }}>
             <SelectTrigger className="sm:w-[260px]">
               <div className="flex items-center gap-2">
                 <Filter className="h-4 w-4" />
@@ -215,7 +217,12 @@ export default function IncomeCalendar() {
               <Calendar
                 mode="single"
                 selected={selectedDate}
-                onSelect={(date) => date && setSelectedDate(date)}
+                onSelect={(date) => {
+                  if (date) {
+                    setSelectedDate(date);
+                    setViewMode("date");
+                  }
+                }}
                 className="rounded-xl border"
               />
             </CardContent>
@@ -224,24 +231,36 @@ export default function IncomeCalendar() {
           <Card className="rounded-xl">
             <CardHeader>
               <CardTitle>
-                Revenus du {selectedDate?.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}
+                {viewMode === "date" ? (
+                  <>Revenus du {selectedDate?.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}</>
+                ) : (
+                  <>
+                    {rangeFilter === 'this_month' && 'Revenus de ce mois'}
+                    {rangeFilter === 'last_month' && 'Revenus du mois dernier'}
+                    {rangeFilter === 'last_7_days' && 'Revenus des 7 derniers jours'}
+                    {rangeFilter === 'last_30_days' && 'Revenus des 30 derniers jours'}
+                    {rangeFilter === 'last_3_months' && 'Revenus des 3 derniers mois'}
+                    {rangeFilter === 'last_6_months' && 'Revenus des 6 derniers mois'}
+                    {rangeFilter === 'all' && 'Tous les revenus'}
+                  </>
+                )}
               </CardTitle>
             </CardHeader>
             <CardContent>
-              {selectedDateIncomes.length === 0 ? (
+              {displayedIncomes.length === 0 ? (
                 <p className="text-center text-muted-foreground py-8">
-                  Aucun revenu pour cette date
+                  {viewMode === 'date' ? 'Aucun revenu pour cette date' : 'Aucun revenu pour cette plage'}
                 </p>
               ) : (
                 <div className="space-y-4">
                   <div className="rounded-xl bg-income/10 p-4">
-                    <div className="text-sm text-muted-foreground">Total du jour</div>
+                    <div className="text-sm text-muted-foreground">Total {viewMode === 'date' ? 'du jour' : 'de la plage'}</div>
                     <div className="text-2xl font-bold text-income">
-                      {formatCurrency(totalForDate, userCurrency)}
+                      {formatCurrency(totalDisplayed, userCurrency)}
                     </div>
                   </div>
                   <div className="space-y-2">
-                    {selectedDateIncomes.map((income) => (
+                    {displayedIncomes.map((income) => (
                       <div key={income.id} className="rounded-xl border p-4">
                         <div className="flex items-start justify-between">
                           <div>

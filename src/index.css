@@ -140,9 +140,11 @@ All colors MUST be HSL.
     outline: none !important;
   }
 
+  /*  feedback visuel sur mobile
   a, button, [role="button"], input, label {
     -webkit-tap-highlight-color: initial;
   }
+*/
 
   .recharts-default-tooltip {
     box-shadow: none !important;

@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { toast } from "sonner";
+import { Link } from "react-router-dom";
 import { siteConfig } from "@/config/site";
 import { Loader2 } from "lucide-react";
 import { z } from "zod";
@@ -73,7 +74,11 @@ export default function ResetPassword() {
       <Card className="w-full max-w-xl">
         <CardHeader className="space-y-1">
           <div className="flex items-center justify-center mb-4">
-            <h1 className="text-4xl font-bold text-income"><img src={siteConfig.logo} className="h-10" /></h1>
+            <Link to="/">
+            <h1 className="text-4xl font-bold text-income">
+              <img src={siteConfig.logo} className="h-10" />
+            </h1>
+            </Link>
           </div>
           <CardTitle className="text-2xl text-center">Réinitialiser le mot de passe</CardTitle>
           <CardDescription className="text-center">

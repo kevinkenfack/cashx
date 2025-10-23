@@ -12,6 +12,7 @@ import {
   Target,
   Bell,
   Shield,
+  Link,
 } from "lucide-react";
 import { NavLink, useLocation } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -143,9 +144,13 @@ export function AppSidebar() {
       <SidebarContent className="app-sidebar-scroll overflow-y-auto">
         <div className="flex items-center justify-start p-3 w-full">
           {isCollapsed ? (
+            <Link to="/dashboard">
             <img src="/favicon.png" alt="logo" className="h-6 w-6" />
+            </Link>
           ) : (
+            <Link to="/dashboard">
             <img src="/logo.png" alt="logo" className="h-7" />
+            </Link>
           )}
         </div>
         <SidebarGroup>

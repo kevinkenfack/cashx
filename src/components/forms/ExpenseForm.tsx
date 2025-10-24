@@ -57,6 +57,13 @@ export default function ExpenseForm({ initialData, onSuccess }: ExpenseFormProps
       : undefined,
   });
 
+  // Synchroniser la date avec initialData
+  useEffect(() => {
+    if (initialData?.date) {
+      setSelectedDate(new Date(initialData.date));
+    }
+  }, [initialData]);
+
   // Charger les catégories et comptes
   useEffect(() => {
     const loadData = async () => {

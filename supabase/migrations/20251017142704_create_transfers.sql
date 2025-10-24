@@ -20,20 +20,15 @@ create index if not exists transfers_to_idx on public.transfers(to_account_id);
 -- Row Level Security (RLS)
 alter table public.transfers enable row level security;
 
--- Policies: users can CRUD only their own rows
-create policy if not exists "transfers_select_own"
-  on public.transfers for select
-  using (auth.uid() = user_id);
+-- Transfers policies (following project naming convention)
+CREATE POLICY "Users can view own transfers" ON public.transfers
+  FOR SELECT USING (auth.uid() = user_id);
 
-create policy if not exists "transfers_insert_own"
-  on public.transfers for insert
-  with check (auth.uid() = user_id);
+CREATE POLICY "Users can create own transfers" ON public.transfers
+  FOR INSERT WITH CHECK (auth.uid() = user_id);
 
-create policy if not exists "transfers_update_own"
-  on public.transfers for update
-  using (auth.uid() = user_id)
-  with check (auth.uid() = user_id);
+CREATE POLICY "Users can update own transfers" ON public.transfers
+  FOR UPDATE USING (auth.uid() = user_id);
 
-create policy if not exists "transfers_delete_own"
-  on public.transfers for delete
-  using (auth.uid() = user_id);
+CREATE POLICY "Users can delete own transfers" ON public.transfers
+  FOR DELETE USING (auth.uid() = user_id);

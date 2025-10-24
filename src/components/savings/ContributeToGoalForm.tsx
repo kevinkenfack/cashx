@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { formatCurrency } from "@/lib/format";
 import {
   Form,
   FormControl,
@@ -44,6 +45,7 @@ export default function ContributeToGoalForm({
 }: ContributeToGoalFormProps) {
   const [loading, setLoading] = useState(false);
   const [goals, setGoals] = useState<SavingsGoal[]>([]);
+  const [currency, setCurrency] = useState<string>("EUR");
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -64,12 +66,13 @@ export default function ContributeToGoalForm({
       } = await supabase.auth.getUser();
       if (!user) return;
 
-      const { data } = await supabase
-        .from("savings_goals")
-        .select("*")
-        .eq("user_id", user.id);
+      const [goalsResult, profileResult] = await Promise.all([
+        supabase.from("savings_goals").select("*").eq("user_id", user.id),
+        supabase.from("profiles").select("currency").eq("id", user.id).single(),
+      ]);
 
-      if (data) setGoals(data);
+      if (goalsResult.data) setGoals(goalsResult.data);
+      if (profileResult.data?.currency) setCurrency(profileResult.data.currency);
     } catch (error) {
       console.error("Error loading goals:", error);
     }
@@ -144,8 +147,8 @@ export default function ContributeToGoalForm({
                 <SelectContent>
                   {goals.map((goal) => (
                     <SelectItem key={goal.id} value={goal.id}>
-                      {goal.name} ({goal.current_amount.toFixed(0)}/
-                      {goal.target_amount.toFixed(0)})
+                      {goal.name} ({formatCurrency(goal.current_amount, currency)}/
+                      {formatCurrency(goal.target_amount, currency)})
                     </SelectItem>
                   ))}
                 </SelectContent>

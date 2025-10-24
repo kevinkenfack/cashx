@@ -9,7 +9,8 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { toast } from "sonner";
-import { Plus, Pencil, Trash2, Search, Filter } from "lucide-react";
+import { Plus, Pencil, Trash2, Search, Filter, Eye } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
 import { formatCurrency, formatDate } from "@/lib/format";
 import ExpenseForm from "@/components/forms/ExpenseForm";
 import { DeleteConfirmDialog } from "@/components/ui/delete-confirm-dialog";
@@ -74,6 +75,7 @@ export default function Expenses() {
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [selectedExpense, setSelectedExpense] = useState<any>(null);
+  const [viewDialogOpen, setViewDialogOpen] = useState(false);
   const [currencyCode, setCurrencyCode] = useState<string>("EUR");
 
   const loadExpenses = async () => {
@@ -277,7 +279,7 @@ export default function Expenses() {
             </Select>
           </div>
         </div>
-        <div className="overflow-x-auto -mx-6 px-6">
+        <div className="overflow-x-auto -mx-6 px-6 table-scroll">
           <Table>
             <TableHeader>
               <TableRow>
@@ -292,11 +294,34 @@ export default function Expenses() {
             </TableHeader>
             <TableBody>
               {loading ? (
-                <TableRow>
-                  <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
-                    Chargement...
-                  </TableCell>
-                </TableRow>
+                [...Array(5)].map((_, i) => (
+                  <TableRow key={i}>
+                    <TableCell className="whitespace-nowrap">
+                      <Skeleton className="h-4 w-32" />
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap">
+                      <Skeleton className="h-4 w-24" />
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap">
+                      <Skeleton className="h-6 w-28" />
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap">
+                      <Skeleton className="h-4 w-24" />
+                    </TableCell>
+                    <TableCell>
+                      <Skeleton className="h-4 w-40" />
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <Skeleton className="h-4 w-20 ml-auto" />
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <div className="flex justify-end gap-2">
+                        <Skeleton className="h-8 w-8" />
+                        <Skeleton className="h-8 w-8" />
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))
               ) : filteredExpenses.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
@@ -333,6 +358,16 @@ export default function Expenses() {
                     </TableCell>
                     <TableCell className="text-right whitespace-nowrap">
                       <div className="flex justify-end gap-2">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => {
+                            setSelectedExpense(expense);
+                            setViewDialogOpen(true);
+                          }}
+                        >
+                          <Eye className="h-4 w-4" />
+                        </Button>
                         <Button
                           variant="ghost"
                           size="icon"
@@ -412,6 +447,122 @@ export default function Expenses() {
         title="Supprimer cette dépense ?"
         description="Cette action est irréversible. La dépense sera définitivement supprimée."
       />
+
+      {/* View Details Dialog/Sheet */}
+      {isMobile ? (
+        <Sheet open={viewDialogOpen} onOpenChange={setViewDialogOpen}>
+          <SheetContent
+            side="bottom"
+            className="h-auto max-h-[85vh] rounded-t-3xl p-0"
+            onOpenAutoFocus={(e) => e.preventDefault()}
+          >
+            <div className="flex flex-col">
+              <div className="flex justify-center pt-3 pb-2">
+                <div className="w-10 h-1 bg-gray-400 rounded-full"></div>
+              </div>
+              <div className="px-6 pb-4 flex-shrink-0">
+                <h2 className="text-xl font-semibold">Détails de la dépense</h2>
+              </div>
+              <div className="px-6 pb-6">
+                {selectedExpense && (
+                  <div className="space-y-4">
+                    <div className="space-y-2">
+                      <p className="text-sm text-muted-foreground">Titre</p>
+                      <p className="text-lg font-semibold">{selectedExpense.title}</p>
+                    </div>
+                    <div className="space-y-2">
+                      <p className="text-sm text-muted-foreground">Montant</p>
+                      <p className="text-2xl font-bold text-expense">{formatCurrency(selectedExpense.amount, currencyCode)}</p>
+                    </div>
+                    <div className="space-y-2">
+                      <p className="text-sm text-muted-foreground">Date</p>
+                      <p className="text-base">{formatDate(selectedExpense.date)}</p>
+                    </div>
+                    <div className="space-y-2">
+                      <p className="text-sm text-muted-foreground">Catégorie</p>
+                      {selectedExpense.categories?.name ? (
+                        <Badge
+                          variant="outline"
+                          className={`gap-1.5 ${getCategoryBgClass(selectedExpense.categories.name)}`}
+                        >
+                          <span
+                            className={`size-1.5 rounded-full ${getCategoryDotClass(selectedExpense.categories.name)}`}
+                            aria-hidden="true"
+                          />
+                          {selectedExpense.categories.name}
+                        </Badge>
+                      ) : (
+                        <p className="text-base text-muted-foreground">Non catégorisé</p>
+                      )}
+                    </div>
+                    <div className="space-y-2">
+                      <p className="text-sm text-muted-foreground">Compte</p>
+                      <p className="text-base">{selectedExpense.accounts?.name}</p>
+                    </div>
+                    {selectedExpense.description && (
+                      <div className="space-y-2">
+                        <p className="text-sm text-muted-foreground">Description</p>
+                        <p className="text-base">{selectedExpense.description}</p>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+          </SheetContent>
+        </Sheet>
+      ) : (
+        <Dialog open={viewDialogOpen} onOpenChange={setViewDialogOpen}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Détails de la dépense</DialogTitle>
+            </DialogHeader>
+            {selectedExpense && (
+              <div className="space-y-4 py-4">
+                <div className="space-y-2">
+                  <p className="text-sm text-muted-foreground">Titre</p>
+                  <p className="text-lg font-semibold">{selectedExpense.title}</p>
+                </div>
+                <div className="space-y-2">
+                  <p className="text-sm text-muted-foreground">Montant</p>
+                  <p className="text-2xl font-bold text-expense">{formatCurrency(selectedExpense.amount, currencyCode)}</p>
+                </div>
+                <div className="space-y-2">
+                  <p className="text-sm text-muted-foreground">Date</p>
+                  <p className="text-base">{formatDate(selectedExpense.date)}</p>
+                </div>
+                <div className="space-y-2">
+                  <p className="text-sm text-muted-foreground">Catégorie</p>
+                  {selectedExpense.categories?.name ? (
+                    <Badge
+                      variant="outline"
+                      className={`gap-1.5 ${getCategoryBgClass(selectedExpense.categories.name)}`}
+                    >
+                      <span
+                        className={`size-1.5 rounded-full ${getCategoryDotClass(selectedExpense.categories.name)}`}
+                        aria-hidden="true"
+                      />
+                      {selectedExpense.categories.name}
+                    </Badge>
+                  ) : (
+                    <p className="text-base text-muted-foreground">Non catégorisé</p>
+                  )}
+                </div>
+                <div className="space-y-2">
+                  <p className="text-sm text-muted-foreground">Compte</p>
+                  <p className="text-base">{selectedExpense.accounts?.name}</p>
+                </div>
+                {selectedExpense.description && (
+                  <div className="space-y-2">
+                    <p className="text-sm text-muted-foreground">Description</p>
+                    <p className="text-base">{selectedExpense.description}</p>
+                  </div>
+                )}
+              </div>
+            )}
+          </DialogContent>
+        </Dialog>
+      )}
     </div>
   );
 }

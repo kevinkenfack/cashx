@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { formatCurrency } from "@/lib/format";
 import {
   Form,
   FormControl,
@@ -45,6 +46,7 @@ export default function TransferToSavingsForm({
   const [loading, setLoading] = useState(false);
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [savingsAccounts, setSavingsAccounts] = useState<Account[]>([]);
+  const [currency, setCurrency] = useState<string>("EUR");
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -66,13 +68,15 @@ export default function TransferToSavingsForm({
       } = await supabase.auth.getUser();
       if (!user) return;
 
-      const [accountsResult, savingsResult] = await Promise.all([
+      const [accountsResult, savingsResult, profileResult] = await Promise.all([
         supabase.from("accounts").select("*").eq("user_id", user.id),
         supabase.from("savings_accounts").select("*").eq("user_id", user.id),
+        supabase.from("profiles").select("currency").eq("id", user.id).single(),
       ]);
 
       if (accountsResult.data) setAccounts(accountsResult.data);
       if (savingsResult.data) setSavingsAccounts(savingsResult.data);
+      if (profileResult.data?.currency) setCurrency(profileResult.data.currency);
     } catch (error) {
       console.error("Error loading accounts:", error);
     }
@@ -161,7 +165,7 @@ export default function TransferToSavingsForm({
                 <SelectContent>
                   {accounts.map((account) => (
                     <SelectItem key={account.id} value={account.id}>
-                      {account.name} ({account.balance.toFixed(2)})
+                      {account.name} ({formatCurrency(account.balance, currency)})
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -186,7 +190,7 @@ export default function TransferToSavingsForm({
                 <SelectContent>
                   {savingsAccounts.map((account) => (
                     <SelectItem key={account.id} value={account.id}>
-                      {account.name} ({account.balance.toFixed(2)})
+                      {account.name} ({formatCurrency(account.balance, currency)})
                     </SelectItem>
                   ))}
                 </SelectContent>

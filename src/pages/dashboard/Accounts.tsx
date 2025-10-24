@@ -5,12 +5,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
-import { Plus, Pencil, Trash2, Wallet, ArrowLeftRight } from "lucide-react";
+import { Plus, Pencil, Trash2, Wallet, ArrowLeftRight, History, Loader2 } from "lucide-react";
 import { formatCurrency } from "@/lib/format";
 import { DeleteConfirmDialog } from "@/components/ui/delete-confirm-dialog";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 export default function Accounts() {
   const [accounts, setAccounts] = useState<any[]>([]);
@@ -26,6 +28,12 @@ export default function Accounts() {
   const [transferAmount, setTransferAmount] = useState("");
   const [currencyCode, setCurrencyCode] = useState<string>("EUR");
   const [currencyLoaded, setCurrencyLoaded] = useState<boolean>(false);
+  const [historyDialogOpen, setHistoryDialogOpen] = useState(false);
+  const [transfers, setTransfers] = useState<any[]>([]);
+  const [historyLoading, setHistoryLoading] = useState(false);
+  const [transferring, setTransferring] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const isMobile = useIsMobile();
 
   const loadAccounts = async () => {
     try {
@@ -58,6 +66,8 @@ export default function Accounts() {
   };
 
   const handleTransfer = async () => {
+    if (transferring) return;
+    setTransferring(true);
     try {
       const amount = parseFloat(transferAmount || "0");
       if (!transferSourceId || !transferDestId) {
@@ -105,6 +115,21 @@ export default function Accounts() {
         .eq("id", transferDestId);
       if (creditErr) throw creditErr;
 
+      // Save transfer to history
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) {
+        const { error: transferErr } = await supabase
+          .from("transfers")
+          .insert({
+            user_id: user.id,
+            from_account_id: transferSourceId,
+            to_account_id: transferDestId,
+            amount: amount,
+            note: null
+          });
+        if (transferErr) console.error("Failed to save transfer history:", transferErr);
+      }
+
       toast.success("Transfert effectué avec succès");
       setTransferDialogOpen(false);
       setTransferSourceId("");
@@ -115,6 +140,39 @@ export default function Accounts() {
       toast.error("Erreur lors du transfert", {
         description: error.message,
       });
+    } finally {
+      setTransferring(false);
+    }
+  };
+
+  const loadTransferHistory = async () => {
+    setHistoryLoading(true);
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+
+      const { data, error } = await supabase
+        .from("transfers")
+        .select(`
+          id,
+          amount,
+          note,
+          created_at,
+          from_account:from_account_id(id, name),
+          to_account:to_account_id(id, name)
+        `)
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false })
+        .limit(50);
+
+      if (error) throw error;
+      setTransfers(data || []);
+    } catch (error: any) {
+      toast.error("Erreur lors du chargement de l'historique", {
+        description: error.message,
+      });
+    } finally {
+      setHistoryLoading(false);
     }
   };
 
@@ -128,6 +186,8 @@ export default function Accounts() {
       return;
     }
 
+    if (creating) return;
+    setCreating(true);
     try {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
@@ -148,6 +208,8 @@ export default function Accounts() {
       toast.error("Impossible de créer le compte", {
         description: error.message,
       });
+    } finally {
+      setCreating(false);
     }
   };
 
@@ -214,69 +276,356 @@ export default function Accounts() {
           </p>
         </div>
 
-        <div className="flex gap-2">
-          <Dialog open={transferDialogOpen} onOpenChange={setTransferDialogOpen}>
-            <DialogTrigger asChild>
-              <Button variant="outline">
-                <ArrowLeftRight className="mr-2 h-4 w-4" />
-                Transfert
-              </Button>
-            </DialogTrigger>
-            <DialogContent>
-              <DialogHeader>
-                <DialogTitle>Transférer des fonds</DialogTitle>
-              </DialogHeader>
-              <div className="space-y-4 py-4">
-                <div className="space-y-2">
-                  <Label>Depuis le compte</Label>
-                  <Select value={transferSourceId} onValueChange={setTransferSourceId}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Sélectionner" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {accounts.map((a) => (
-                        <SelectItem key={a.id} value={a.id}>
-                          {a.name} ({formatCurrency(a.balance, currencyCode)})
-                        </SelectItem>
+        <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+          {/* Première ligne mobile: Historique + Transfert */}
+          <div className="flex gap-2 w-full sm:w-auto sm:contents">
+            {/* Historique des transferts */}
+            {isMobile ? (
+              <Sheet open={historyDialogOpen} onOpenChange={setHistoryDialogOpen}>
+                <SheetTrigger asChild>
+                  <Button variant="outline" onClick={loadTransferHistory} className="flex-1 sm:flex-none sm:w-auto">
+                    <History className="mr-2 h-4 w-4" />
+                    Historique
+                  </Button>
+                </SheetTrigger>
+              <SheetContent
+                side="bottom"
+                className="h-auto max-h-[85vh] rounded-t-3xl p-0"
+                onOpenAutoFocus={(e) => e.preventDefault()}
+              >
+                <div className="flex flex-col">
+                  <div className="flex justify-center pt-3 pb-2">
+                    <div className="w-10 h-1 bg-gray-400 rounded-full"></div>
+                  </div>
+                  <div className="px-6 pb-4 flex-shrink-0">
+                    <h2 className="text-xl font-semibold">Historique des transferts</h2>
+                  </div>
+                  <div className="px-6 pb-6 max-h-[65vh] overflow-y-auto scrollbar-thin scrollbar-track-transparent scrollbar-thumb-gray-300 hover:scrollbar-thumb-gray-400 dark:scrollbar-thumb-gray-600 dark:hover:scrollbar-thumb-gray-500">
+                    <div className="space-y-4 py-4">
+                      {historyLoading ? (
+                        <div className="space-y-3">
+                          {[1, 2, 3].map((i) => (
+                            <Card key={i} className="p-4">
+                              <div className="flex items-center justify-between">
+                                <div className="flex-1 space-y-2">
+                                  <div className="flex items-center gap-2">
+                                    <Skeleton className="h-4 w-24" />
+                                    <Skeleton className="h-4 w-4" />
+                                    <Skeleton className="h-4 w-24" />
+                                  </div>
+                                  <Skeleton className="h-3 w-40" />
+                                </div>
+                                <Skeleton className="h-6 w-20" />
+                              </div>
+                            </Card>
+                          ))}
+                        </div>
+                      ) : transfers.length === 0 ? (
+                        <p className="text-center text-muted-foreground py-8">
+                          Aucun transfert enregistré
+                        </p>
+                      ) : (
+                        <div className="space-y-3">
+                          {transfers.map((transfer: any) => (
+                            <Card key={transfer.id} className="p-4">
+                              <div className="flex items-center justify-between">
+                                <div className="flex-1">
+                                  <div className="flex items-center gap-2 text-sm">
+                                    <span className="font-medium">{transfer.from_account?.name || "Compte supprimé"}</span>
+                                    <ArrowLeftRight className="h-4 w-4 text-muted-foreground" />
+                                    <span className="font-medium">{transfer.to_account?.name || "Compte supprimé"}</span>
+                                  </div>
+                                  <p className="text-xs text-muted-foreground mt-1">
+                                    {new Date(transfer.created_at).toLocaleDateString('fr-FR', {
+                                      day: 'numeric',
+                                      month: 'long',
+                                      year: 'numeric',
+                                      hour: '2-digit',
+                                      minute: '2-digit'
+                                    })}
+                                  </p>
+                                  {transfer.note && (
+                                    <p className="text-xs text-muted-foreground mt-1 italic">{transfer.note}</p>
+                                  )}
+                                </div>
+                                <div className="text-right">
+                                  <p className="text-lg font-bold">
+                                    {formatCurrency(transfer.amount, currencyCode)}
+                                  </p>
+                                </div>
+                              </div>
+                            </Card>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </SheetContent>
+            </Sheet>
+          ) : (
+            <Dialog open={historyDialogOpen} onOpenChange={setHistoryDialogOpen}>
+              <DialogTrigger asChild>
+                <Button variant="outline" onClick={loadTransferHistory} className="flex-1 sm:flex-none sm:w-auto">
+                  <History className="mr-2 h-4 w-4" />
+                  Historique
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="max-w-3xl max-h-[80vh]">
+                <DialogHeader>
+                  <DialogTitle>Historique des transferts</DialogTitle>
+                </DialogHeader>
+                <div className="space-y-4 py-4 max-h-[60vh] overflow-y-auto scrollbar-thin scrollbar-track-transparent scrollbar-thumb-gray-300 hover:scrollbar-thumb-gray-400 dark:scrollbar-thumb-gray-600 dark:hover:scrollbar-thumb-gray-500">
+                  {historyLoading ? (
+                    <div className="space-y-3">
+                      {[1, 2, 3, 4].map((i) => (
+                        <Card key={i} className="p-4">
+                          <div className="flex items-center justify-between">
+                            <div className="flex-1 space-y-2">
+                              <div className="flex items-center gap-2">
+                                <Skeleton className="h-4 w-24" />
+                                <Skeleton className="h-4 w-4" />
+                                <Skeleton className="h-4 w-24" />
+                              </div>
+                              <Skeleton className="h-3 w-40" />
+                            </div>
+                            <Skeleton className="h-6 w-20" />
+                          </div>
+                        </Card>
                       ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="space-y-2">
-                  <Label>Vers le compte</Label>
-                  <Select value={transferDestId} onValueChange={setTransferDestId}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Sélectionner" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {accounts.map((a) => (
-                        <SelectItem key={a.id} value={a.id}>
-                          {a.name} ({formatCurrency(a.balance, currencyCode)})
-                        </SelectItem>
+                    </div>
+                  ) : transfers.length === 0 ? (
+                    <p className="text-center text-muted-foreground py-8">
+                      Aucun transfert enregistré
+                    </p>
+                  ) : (
+                    <div className="space-y-3">
+                      {transfers.map((transfer: any) => (
+                        <Card key={transfer.id} className="p-4">
+                          <div className="flex items-center justify-between">
+                            <div className="flex-1">
+                              <div className="flex items-center gap-2 text-sm">
+                                <span className="font-medium">{transfer.from_account?.name || "Compte supprimé"}</span>
+                                <ArrowLeftRight className="h-4 w-4 text-muted-foreground" />
+                                <span className="font-medium">{transfer.to_account?.name || "Compte supprimé"}</span>
+                              </div>
+                              <p className="text-xs text-muted-foreground mt-1">
+                                {new Date(transfer.created_at).toLocaleDateString('fr-FR', {
+                                  day: 'numeric',
+                                  month: 'long',
+                                  year: 'numeric',
+                                  hour: '2-digit',
+                                  minute: '2-digit'
+                                })}
+                              </p>
+                              {transfer.note && (
+                                <p className="text-xs text-muted-foreground mt-1 italic">{transfer.note}</p>
+                              )}
+                            </div>
+                            <div className="text-right">
+                              <p className="text-lg font-bold">
+                                {formatCurrency(transfer.amount, currencyCode)}
+                              </p>
+                            </div>
+                          </div>
+                        </Card>
                       ))}
-                    </SelectContent>
-                  </Select>
+                    </div>
+                  )}
                 </div>
-                <div className="space-y-2">
-                  <Label>Montant</Label>
-                  <Input
-                    type="number"
-                    step="0.01"
-                    placeholder="20000"
-                    value={transferAmount}
-                    onChange={(e) => setTransferAmount(e.target.value)}
-                  />
-                </div>
-                <Button className="w-full" onClick={handleTransfer}>Transférer</Button>
-              </div>
-            </DialogContent>
-          </Dialog>
+              </DialogContent>
+            </Dialog>
+          )}
 
+            {/* Dialog de transfert */}
+            {isMobile ? (
+              <Sheet open={transferDialogOpen} onOpenChange={setTransferDialogOpen}>
+                <SheetTrigger asChild>
+                  <Button variant="outline" className="flex-1 sm:flex-none sm:w-auto">
+                    <ArrowLeftRight className="mr-2 h-4 w-4" />
+                    Transfert
+                  </Button>
+                </SheetTrigger>
+              <SheetContent
+                side="bottom"
+                className="h-auto max-h-[85vh] rounded-t-3xl p-0"
+                onOpenAutoFocus={(e) => e.preventDefault()}
+              >
+                <div className="flex flex-col">
+                  <div className="flex justify-center pt-3 pb-2">
+                    <div className="w-10 h-1 bg-gray-400 rounded-full"></div>
+                  </div>
+                  <div className="px-6 pb-4 flex-shrink-0">
+                    <h2 className="text-xl font-semibold">Transférer des fonds</h2>
+                  </div>
+                  <div className="px-6 pb-6">
+                    {loading ? (
+                      <div className="space-y-4 py-4">
+                        <div className="space-y-2">
+                          <Skeleton className="h-4 w-32" />
+                          <Skeleton className="h-10 w-full" />
+                        </div>
+                        <div className="space-y-2">
+                          <Skeleton className="h-4 w-32" />
+                          <Skeleton className="h-10 w-full" />
+                        </div>
+                        <div className="space-y-2">
+                          <Skeleton className="h-4 w-20" />
+                          <Skeleton className="h-10 w-full" />
+                        </div>
+                        <Skeleton className="h-10 w-full" />
+                      </div>
+                    ) : (
+                    <div className="space-y-4 py-4">
+                      <div className="space-y-2">
+                        <Label>Depuis le compte</Label>
+                        <Select value={transferSourceId} onValueChange={setTransferSourceId}>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Sélectionner" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {accounts.map((a) => (
+                              <SelectItem key={a.id} value={a.id}>
+                                {a.name} ({formatCurrency(a.balance, currencyCode)})
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-2">
+                        <Label>Vers le compte</Label>
+                        <Select value={transferDestId} onValueChange={setTransferDestId}>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Sélectionner" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {accounts.map((a) => (
+                              <SelectItem key={a.id} value={a.id}>
+                                {a.name} ({formatCurrency(a.balance, currencyCode)})
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-2">
+                        <Label>Montant</Label>
+                        <Input
+                          type="number"
+                          step="0.01"
+                          placeholder="20000"
+                          value={transferAmount}
+                          onChange={(e) => setTransferAmount(e.target.value)}
+                        />
+                      </div>
+                      <Button className="w-full" onClick={handleTransfer} disabled={transferring}>
+                        {transferring ? (
+                          <>
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            Transfert en cours...
+                          </>
+                        ) : (
+                          "Transférer"
+                        )}
+                      </Button>
+                    </div>
+                    )}
+                  </div>
+                </div>
+              </SheetContent>
+            </Sheet>
+          ) : (
+            <Dialog open={transferDialogOpen} onOpenChange={setTransferDialogOpen}>
+              <DialogTrigger asChild>
+                <Button variant="outline" className="flex-1 sm:flex-none sm:w-auto">
+                  <ArrowLeftRight className="mr-2 h-4 w-4" />
+                  Transfert
+                </Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Transférer des fonds</DialogTitle>
+                </DialogHeader>
+                {loading ? (
+                  <div className="space-y-4 py-4">
+                    <div className="space-y-2">
+                      <Skeleton className="h-4 w-32" />
+                      <Skeleton className="h-10 w-full" />
+                    </div>
+                    <div className="space-y-2">
+                      <Skeleton className="h-4 w-32" />
+                      <Skeleton className="h-10 w-full" />
+                    </div>
+                    <div className="space-y-2">
+                      <Skeleton className="h-4 w-20" />
+                      <Skeleton className="h-10 w-full" />
+                    </div>
+                    <Skeleton className="h-10 w-full" />
+                  </div>
+                ) : (
+                <div className="space-y-4 py-4">
+                  <div className="space-y-2">
+                    <Label>Depuis le compte</Label>
+                    <Select value={transferSourceId} onValueChange={setTransferSourceId}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Sélectionner" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {accounts.map((a) => (
+                          <SelectItem key={a.id} value={a.id}>
+                            {a.name} ({formatCurrency(a.balance, currencyCode)})
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Vers le compte</Label>
+                    <Select value={transferDestId} onValueChange={setTransferDestId}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Sélectionner" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {accounts.map((a) => (
+                          <SelectItem key={a.id} value={a.id}>
+                            {a.name} ({formatCurrency(a.balance, currencyCode)})
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Montant</Label>
+                    <Input
+                      type="number"
+                      step="0.01"
+                      placeholder="20000"
+                      value={transferAmount}
+                      onChange={(e) => setTransferAmount(e.target.value)}
+                    />
+                  </div>
+                  <Button className="w-full" onClick={handleTransfer} disabled={transferring}>
+                    {transferring ? (
+                      <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        Transfert en cours...
+                      </>
+                    ) : (
+                      "Transférer"
+                    )}
+                  </Button>
+                </div>
+                )}
+              </DialogContent>
+            </Dialog>
+          )}
+          </div>
+
+          {/* Deuxième ligne: Créer un compte */}
           <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
             <DialogTrigger asChild>
-              <Button>
+              <Button className="w-full sm:w-auto">
                 <Plus className="mr-2 h-4 w-4" />
-                Nouveau compte
+                Créer un compte
               </Button>
             </DialogTrigger>
           <DialogContent>
@@ -293,8 +642,15 @@ export default function Accounts() {
                   onChange={(e) => setAccountName(e.target.value)}
                 />
               </div>
-              <Button onClick={handleAddAccount} className="w-full">
-                Créer le compte
+              <Button onClick={handleAddAccount} className="w-full" disabled={creating}>
+                {creating ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Création en cours...
+                  </>
+                ) : (
+                  "Créer le compte"
+                )}
               </Button>
             </div>
           </DialogContent>

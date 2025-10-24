@@ -328,8 +328,8 @@ export default function Accounts() {
                         <div className="space-y-3">
                           {transfers.map((transfer: any) => (
                             <Card key={transfer.id} className="p-4">
-                              <div className="flex items-center justify-between">
-                                <div className="flex-1">
+                              <div className="flex flex-col gap-3">
+                                <div>
                                   <div className="flex items-center gap-2 text-sm">
                                     <span className="font-medium">{transfer.from_account?.name || "Compte supprimé"}</span>
                                     <ArrowLeftRight className="h-4 w-4 text-muted-foreground" />
@@ -348,8 +348,9 @@ export default function Accounts() {
                                     <p className="text-xs text-muted-foreground mt-1 italic">{transfer.note}</p>
                                   )}
                                 </div>
-                                <div className="text-right">
-                                  <p className="text-lg font-bold">
+                                <div className="flex items-center justify-between pt-2 border-t border-border/50">
+                                  <span className="text-sm text-muted-foreground">Montant</span>
+                                  <p className="text-xl font-bold text-primary">
                                     {formatCurrency(transfer.amount, currencyCode)}
                                   </p>
                                 </div>

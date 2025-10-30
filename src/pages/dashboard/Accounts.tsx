@@ -927,27 +927,70 @@ export default function Accounts() {
         )}
       </div>
 
-      <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Modifier le compte</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4 py-4">
-            <div className="space-y-2">
-              <Label htmlFor="edit-account-name">Nom du compte</Label>
-              <Input
-                id="edit-account-name"
-                placeholder="Ex: Carte Visa, Épargne..."
-                value={accountName}
-                onChange={(e) => setAccountName(e.target.value)}
-              />
+      {isMobile ? (
+        <Sheet open={editDialogOpen} onOpenChange={setEditDialogOpen}>
+          <SheetContent
+            side="bottom"
+            className="h-auto max-h-[85vh] rounded-t-3xl p-0"
+            onOpenAutoFocus={(e) => e.preventDefault()}
+          >
+            <div className="flex flex-col">
+              <div className="flex justify-center pt-3 pb-2">
+                <div className="w-10 h-1 bg-gray-400 rounded-full"></div>
+              </div>
+              <div className="px-6 pb-4 flex-shrink-0">
+                <h2 className="text-xl font-semibold">Modifier le compte</h2>
+              </div>
+              <div className="px-6 pb-6">
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="edit-account-name">Nom du compte</Label>
+                    <Input
+                      id="edit-account-name"
+                      placeholder="Ex: Carte Visa, Épargne..."
+                      value={accountName}
+                      onChange={(e) => setAccountName(e.target.value)}
+                      className="rounded-xl"
+                    />
+                  </div>
+                  <Button 
+                    onClick={handleUpdateAccount} 
+                    className="w-full rounded-xl"
+                  >
+                    Enregistrer
+                  </Button>
+                </div>
+              </div>
             </div>
-            <Button onClick={handleUpdateAccount} className="w-full">
-              Enregistrer
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
+          </SheetContent>
+        </Sheet>
+      ) : (
+        <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
+          <DialogContent className="rounded-xl">
+            <DialogHeader>
+              <DialogTitle>Modifier le compte</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4 py-4">
+              <div className="space-y-2">
+                <Label htmlFor="edit-account-name">Nom du compte</Label>
+                <Input
+                  id="edit-account-name"
+                  placeholder="Ex: Carte Visa, Épargne..."
+                  value={accountName}
+                  onChange={(e) => setAccountName(e.target.value)}
+                  className="rounded-xl"
+                />
+              </div>
+              <Button 
+                onClick={handleUpdateAccount} 
+                className="w-full rounded-xl"
+              >
+                Enregistrer
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
 
       <DeleteConfirmDialog
         open={deleteDialogOpen}

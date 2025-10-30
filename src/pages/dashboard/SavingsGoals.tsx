@@ -9,7 +9,10 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useIsMobile } from "@/hooks/use-mobile";
 import CreateGoalForm from "@/components/savings/CreateGoalForm";
 import ContributeToGoalForm from "@/components/savings/ContributeToGoalForm";
 import SavingsGoalCard from "@/components/savings/SavingsGoalCard";
@@ -33,6 +36,7 @@ export default function SavingsGoals() {
   const [contributeDialogOpen, setContributeDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [goalToDelete, setGoalToDelete] = useState<string | null>(null);
+  const isMobile = useIsMobile();
 
   useEffect(() => {
     loadData();
@@ -87,14 +91,6 @@ export default function SavingsGoals() {
   const activeGoals = goals.filter((g) => g.current_amount < g.target_amount);
   const completedGoals = goals.filter((g) => g.current_amount >= g.target_amount);
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="h-8 w-8 animate-spin" />
-      </div>
-    );
-  }
-
   return (
     <div className="space-y-6">
       <div>
@@ -105,45 +101,111 @@ export default function SavingsGoals() {
       </div>
 
       <div className="flex flex-col sm:flex-row gap-3">
-        <Dialog open={goalDialogOpen} onOpenChange={setGoalDialogOpen}>
-          <DialogTrigger asChild>
-            <Button className="w-full sm:w-auto">
-              <Plus className="mr-2 h-4 w-4" />
-              Nouvel objectif
-            </Button>
-          </DialogTrigger>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Créer un objectif d'épargne</DialogTitle>
-            </DialogHeader>
-            <CreateGoalForm
-              onSuccess={() => {
-                setGoalDialogOpen(false);
-                loadData();
-              }}
-            />
-          </DialogContent>
-        </Dialog>
+        {isMobile ? (
+          <Sheet open={goalDialogOpen} onOpenChange={setGoalDialogOpen}>
+            <SheetTrigger asChild>
+              <Button className="w-full sm:w-auto">
+                <Plus className="mr-2 h-4 w-4" />
+                Nouvel objectif
+              </Button>
+            </SheetTrigger>
+            <SheetContent
+              side="bottom"
+              className="h-auto max-h-[85vh] rounded-t-3xl p-0"
+              onOpenAutoFocus={(e) => e.preventDefault()}
+            >
+              <div className="flex flex-col">
+                <div className="flex justify-center pt-3 pb-2">
+                  <div className="w-10 h-1 bg-gray-400 rounded-full"></div>
+                </div>
+                <div className="px-6 pb-4 flex-shrink-0">
+                  <h2 className="text-xl font-semibold">Créer un objectif d'épargne</h2>
+                </div>
+                <div className="px-6 pb-6">
+                  <CreateGoalForm
+                    onSuccess={() => {
+                      setGoalDialogOpen(false);
+                      loadData();
+                    }}
+                  />
+                </div>
+              </div>
+            </SheetContent>
+          </Sheet>
+        ) : (
+          <Dialog open={goalDialogOpen} onOpenChange={setGoalDialogOpen}>
+            <DialogTrigger asChild>
+              <Button className="w-full sm:w-auto">
+                <Plus className="mr-2 h-4 w-4" />
+                Nouvel objectif
+              </Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Créer un objectif d'épargne</DialogTitle>
+              </DialogHeader>
+              <CreateGoalForm
+                onSuccess={() => {
+                  setGoalDialogOpen(false);
+                  loadData();
+                }}
+              />
+            </DialogContent>
+          </Dialog>
+        )}
 
-        <Dialog open={contributeDialogOpen} onOpenChange={setContributeDialogOpen}>
-          <DialogTrigger asChild>
-            <Button variant="outline" className="w-full sm:w-auto">
-              <TrendingUp className="mr-2 h-4 w-4" />
-              Ajouter une contribution
-            </Button>
-          </DialogTrigger>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Contribuer à un objectif</DialogTitle>
-            </DialogHeader>
-            <ContributeToGoalForm
-              onSuccess={() => {
-                setContributeDialogOpen(false);
-                loadData();
-              }}
-            />
-          </DialogContent>
-        </Dialog>
+        {isMobile ? (
+          <Sheet open={contributeDialogOpen} onOpenChange={setContributeDialogOpen}>
+            <SheetTrigger asChild>
+              <Button variant="outline" className="w-full sm:w-auto">
+                <TrendingUp className="mr-2 h-4 w-4" />
+                Ajouter une contribution
+              </Button>
+            </SheetTrigger>
+            <SheetContent
+              side="bottom"
+              className="h-auto max-h-[85vh] rounded-t-3xl p-0"
+              onOpenAutoFocus={(e) => e.preventDefault()}
+            >
+              <div className="flex flex-col">
+                <div className="flex justify-center pt-3 pb-2">
+                  <div className="w-10 h-1 bg-gray-400 rounded-full"></div>
+                </div>
+                <div className="px-6 pb-4 flex-shrink-0">
+                  <h2 className="text-xl font-semibold">Contribuer à un objectif</h2>
+                </div>
+                <div className="px-6 pb-6">
+                  <ContributeToGoalForm
+                    onSuccess={() => {
+                      setContributeDialogOpen(false);
+                      loadData();
+                    }}
+                  />
+                </div>
+              </div>
+            </SheetContent>
+          </Sheet>
+        ) : (
+          <Dialog open={contributeDialogOpen} onOpenChange={setContributeDialogOpen}>
+            <DialogTrigger asChild>
+              <Button variant="outline" className="w-full sm:w-auto">
+                <TrendingUp className="mr-2 h-4 w-4" />
+                Ajouter une contribution
+              </Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Contribuer à un objectif</DialogTitle>
+              </DialogHeader>
+              <ContributeToGoalForm
+                onSuccess={() => {
+                  setContributeDialogOpen(false);
+                  loadData();
+                }}
+              />
+            </DialogContent>
+          </Dialog>
+        )}
       </div>
 
       <Tabs defaultValue="active" className="w-full">
@@ -154,30 +216,27 @@ export default function SavingsGoals() {
 
         <TabsContent value="active" className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {activeGoals.map((goal) => (
-              <div key={goal.id} className="relative">
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="absolute top-2 right-2 z-10"
-                  onClick={() => {
-                    setGoalToDelete(goal.id);
-                    setDeleteDialogOpen(true);
-                  }}
-                >
-                  <Trash2 className="h-4 w-4 text-destructive" />
-                </Button>
-                <SavingsGoalCard
-                  name={goal.name}
-                  targetAmount={goal.target_amount}
-                  currentAmount={goal.current_amount}
-                  deadline={goal.deadline}
-                  currency={currency}
-                />
-              </div>
-            ))}
-
-            {activeGoals.length === 0 && (
+            {loading ? (
+              [...Array(3)].map((_, i) => (
+                <Card key={i}>
+                  <CardContent className="p-6 space-y-4">
+                    <div className="flex items-start justify-between">
+                      <Skeleton className="h-6 w-32" />
+                      <Skeleton className="h-8 w-8" />
+                    </div>
+                    <div className="space-y-2">
+                      <Skeleton className="h-8 w-28" />
+                      <Skeleton className="h-4 w-24" />
+                    </div>
+                    <Skeleton className="h-2 w-full" />
+                    <div className="flex items-center justify-between">
+                      <Skeleton className="h-4 w-20" />
+                      <Skeleton className="h-4 w-24" />
+                    </div>
+                  </CardContent>
+                </Card>
+              ))
+            ) : activeGoals.length === 0 ? (
               <Card className="col-span-full">
                 <CardContent className="flex flex-col items-center justify-center py-10">
                   <Target className="h-12 w-12 text-muted-foreground mb-4" />
@@ -186,13 +245,8 @@ export default function SavingsGoals() {
                   </p>
                 </CardContent>
               </Card>
-            )}
-          </div>
-        </TabsContent>
-
-        <TabsContent value="completed" className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {completedGoals.map((goal) => (
+            ) : (
+              activeGoals.map((goal) => (
               <div key={goal.id} className="relative">
                 <Button
                   variant="ghost"
@@ -213,9 +267,34 @@ export default function SavingsGoals() {
                   currency={currency}
                 />
               </div>
-            ))}
+              ))
+            )}
+          </div>
+        </TabsContent>
 
-            {completedGoals.length === 0 && (
+        <TabsContent value="completed" className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {loading ? (
+              [...Array(3)].map((_, i) => (
+                <Card key={i}>
+                  <CardContent className="p-6 space-y-4">
+                    <div className="flex items-start justify-between">
+                      <Skeleton className="h-6 w-32" />
+                      <Skeleton className="h-8 w-8" />
+                    </div>
+                    <div className="space-y-2">
+                      <Skeleton className="h-8 w-28" />
+                      <Skeleton className="h-4 w-24" />
+                    </div>
+                    <Skeleton className="h-2 w-full" />
+                    <div className="flex items-center justify-between">
+                      <Skeleton className="h-4 w-20" />
+                      <Skeleton className="h-4 w-24" />
+                    </div>
+                  </CardContent>
+                </Card>
+              ))
+            ) : completedGoals.length === 0 ? (
               <Card className="col-span-full">
                 <CardContent className="flex flex-col items-center justify-center py-10">
                   <Target className="h-12 w-12 text-muted-foreground mb-4" />
@@ -224,6 +303,29 @@ export default function SavingsGoals() {
                   </p>
                 </CardContent>
               </Card>
+            ) : (
+              completedGoals.map((goal) => (
+              <div key={goal.id} className="relative">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="absolute top-2 right-2 z-10"
+                  onClick={() => {
+                    setGoalToDelete(goal.id);
+                    setDeleteDialogOpen(true);
+                  }}
+                >
+                  <Trash2 className="h-4 w-4 text-destructive" />
+                </Button>
+                <SavingsGoalCard
+                  name={goal.name}
+                  targetAmount={goal.target_amount}
+                  currentAmount={goal.current_amount}
+                  deadline={goal.deadline}
+                  currency={currency}
+                />
+              </div>
+              ))
             )}
           </div>
         </TabsContent>

@@ -7,8 +7,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { Plus, Pencil, Trash2 } from "lucide-react";
 import { DeleteConfirmDialog } from "@/components/ui/delete-confirm-dialog";
 
@@ -21,6 +23,7 @@ interface Category {
 
 export default function ExpenseCategories() {
   const navigate = useNavigate();
+  const isMobile = useIsMobile();
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -147,23 +150,33 @@ export default function ExpenseCategories() {
           <h1 className="text-3xl font-bold">Catégories de Dépenses</h1>
           <p className="text-muted-foreground">Gérez vos catégories de dépenses</p>
         </div>
-        <Dialog open={isDialogOpen} onOpenChange={(open) => {
-          setIsDialogOpen(open);
-          if (!open) resetForm();
-        }}>
-          <DialogTrigger asChild>
-            <Button className="rounded-xl bg-expense hover:bg-expense/90 w-full sm:w-auto">
-              <Plus className="mr-2 h-4 w-4" />
-              Nouvelle Catégorie
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="rounded-xl">
-            <DialogHeader>
-              <DialogTitle>
-                {editingCategory ? "Modifier la catégorie" : "Créer une catégorie"}
-              </DialogTitle>
-            </DialogHeader>
-            <form onSubmit={handleSubmit} className="space-y-4">
+        {isMobile ? (
+          <Sheet open={isDialogOpen} onOpenChange={(open) => {
+            setIsDialogOpen(open);
+            if (!open) resetForm();
+          }}>
+            <SheetTrigger asChild>
+              <Button className="rounded-xl bg-expense hover:bg-expense/90 w-full sm:w-auto">
+                <Plus className="mr-2 h-4 w-4" />
+                Nouvelle Catégorie
+              </Button>
+            </SheetTrigger>
+            <SheetContent
+              side="bottom"
+              className="h-auto max-h-[85vh] rounded-t-3xl p-0"
+              onOpenAutoFocus={(e) => e.preventDefault()}
+            >
+              <div className="flex flex-col">
+                <div className="flex justify-center pt-3 pb-2">
+                  <div className="w-10 h-1 bg-gray-400 rounded-full"></div>
+                </div>
+                <div className="px-6 pb-4 flex-shrink-0">
+                  <h2 className="text-xl font-semibold">
+                    {editingCategory ? "Modifier la catégorie" : "Créer une catégorie"}
+                  </h2>
+                </div>
+                <div className="px-6 pb-6">
+                  <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="name" className="text-expense">Nom de la catégorie *</Label>
                 <Input
@@ -177,17 +190,62 @@ export default function ExpenseCategories() {
                 />
               </div>
 
-              <div className="flex justify-end gap-2">
-                <Button type="button" variant="outline" onClick={resetForm} className="rounded-xl">
-                  Annuler
-                </Button>
-                <Button type="submit" className="rounded-xl bg-expense hover:bg-expense/90">
-                  {editingCategory ? "Modifier" : "Créer"}
-                </Button>
+                    <div className="flex justify-end gap-2">
+                      <Button type="button" variant="outline" onClick={resetForm} className="rounded-xl">
+                        Annuler
+                      </Button>
+                      <Button type="submit" className="rounded-xl bg-expense hover:bg-expense/90">
+                        {editingCategory ? "Modifier" : "Créer"}
+                      </Button>
+                    </div>
+                  </form>
+                </div>
               </div>
-            </form>
-          </DialogContent>
-        </Dialog>
+            </SheetContent>
+          </Sheet>
+        ) : (
+          <Dialog open={isDialogOpen} onOpenChange={(open) => {
+            setIsDialogOpen(open);
+            if (!open) resetForm();
+          }}>
+            <DialogTrigger asChild>
+              <Button className="rounded-xl bg-expense hover:bg-expense/90 w-full sm:w-auto">
+                <Plus className="mr-2 h-4 w-4" />
+                Nouvelle Catégorie
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="rounded-xl">
+              <DialogHeader>
+                <DialogTitle>
+                  {editingCategory ? "Modifier la catégorie" : "Créer une catégorie"}
+                </DialogTitle>
+              </DialogHeader>
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="name" className="text-expense">Nom de la catégorie *</Label>
+                  <Input
+                    id="name"
+                    type="text"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Ex: Alimentation, Transport..."
+                    className="rounded-xl"
+                    required
+                  />
+                </div>
+
+                <div className="flex justify-end gap-2">
+                  <Button type="button" variant="outline" onClick={resetForm} className="rounded-xl">
+                    Annuler
+                  </Button>
+                  <Button type="submit" className="rounded-xl bg-expense hover:bg-expense/90">
+                    {editingCategory ? "Modifier" : "Créer"}
+                  </Button>
+                </div>
+              </form>
+            </DialogContent>
+          </Dialog>
+        )}
       </div>
 
       <Card className="rounded-xl">

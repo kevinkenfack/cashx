@@ -8,8 +8,10 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { DatePicker } from "@/components/ui/date-picker";
 import { toast } from "sonner";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Plus, Pencil, Trash2, TrendingUp } from "lucide-react";
 import { formatCurrency } from "@/lib/format";
 import { Progress } from "@/components/ui/progress";
@@ -247,23 +249,33 @@ export default function Budget() {
           <h1 className="text-3xl font-bold">Budget</h1>
           <p className="text-muted-foreground">Gérez vos budgets mensuels</p>
         </div>
-        <Dialog open={isDialogOpen} onOpenChange={(open) => {
-          setIsDialogOpen(open);
-          if (!open) resetForm();
-        }}>
-          <DialogTrigger asChild>
-            <Button className="rounded-xl w-full sm:w-auto">
-              <Plus className="mr-2 h-4 w-4" />
-              Nouveau Budget
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="rounded-xl">
-            <DialogHeader>
-              <DialogTitle>
-                {editingBudget ? "Modifier le budget" : "Créer un budget"}
-              </DialogTitle>
-            </DialogHeader>
-            <form onSubmit={handleSubmit} className="space-y-4">
+        {isMobile ? (
+          <Sheet open={isDialogOpen} onOpenChange={(open) => {
+            setIsDialogOpen(open);
+            if (!open) resetForm();
+          }}>
+            <SheetTrigger asChild>
+              <Button className="rounded-xl w-full sm:w-auto">
+                <Plus className="mr-2 h-4 w-4" />
+                Nouveau Budget
+              </Button>
+            </SheetTrigger>
+            <SheetContent
+              side="bottom"
+              className="h-auto max-h-[85vh] rounded-t-3xl p-0"
+              onOpenAutoFocus={(e) => e.preventDefault()}
+            >
+              <div className="flex flex-col">
+                <div className="flex justify-center pt-3 pb-2">
+                  <div className="w-10 h-1 bg-gray-400 rounded-full"></div>
+                </div>
+                <div className="px-6 pb-4 flex-shrink-0">
+                  <h2 className="text-xl font-semibold">
+                    {editingBudget ? "Modifier le budget" : "Créer un budget"}
+                  </h2>
+                </div>
+                <div className="px-6 pb-6">
+                  <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="category">Catégorie *</Label>
                 <Select value={categoryId} onValueChange={setCategoryId} required>
@@ -304,25 +316,147 @@ export default function Budget() {
                 />
               </div>
 
-              <div className="flex justify-end gap-2">
-                <Button type="button" variant="outline" onClick={resetForm} className="rounded-xl">
-                  Annuler
-                </Button>
-                <Button type="submit" className="rounded-xl">
-                  {editingBudget ? "Modifier" : "Créer"}
-                </Button>
+                    <div className="flex justify-end gap-2">
+                      <Button type="button" variant="outline" onClick={resetForm} className="rounded-xl">
+                        Annuler
+                      </Button>
+                      <Button type="submit" className="rounded-xl">
+                        {editingBudget ? "Modifier" : "Créer"}
+                      </Button>
+                    </div>
+                  </form>
+                </div>
               </div>
-            </form>
-          </DialogContent>
-        </Dialog>
+            </SheetContent>
+          </Sheet>
+        ) : (
+          <Dialog open={isDialogOpen} onOpenChange={(open) => {
+            setIsDialogOpen(open);
+            if (!open) resetForm();
+          }}>
+            <DialogTrigger asChild>
+              <Button className="rounded-xl w-full sm:w-auto">
+                <Plus className="mr-2 h-4 w-4" />
+                Nouveau Budget
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="rounded-xl">
+              <DialogHeader>
+                <DialogTitle>
+                  {editingBudget ? "Modifier le budget" : "Créer un budget"}
+                </DialogTitle>
+              </DialogHeader>
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="category">Catégorie *</Label>
+                  <Select value={categoryId} onValueChange={setCategoryId} required>
+                    <SelectTrigger className="rounded-xl">
+                      <SelectValue placeholder="Sélectionner une catégorie" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {categories.map((category) => (
+                        <SelectItem key={category.id} value={category.id}>
+                          {category.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="date">Date (Mois) *</Label>
+                  <DatePicker
+                    id="date"
+                    date={selectedDate}
+                    onDateChange={(date) => date && setSelectedDate(date)}
+                    placeholder="Sélectionner une date"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="amount">Montant *</Label>
+                  <Input
+                    id="amount"
+                    type="number"
+                    step="0.01"
+                    value={amount}
+                    onChange={(e) => setAmount(e.target.value)}
+                    placeholder="0.00"
+                    className="rounded-xl"
+                    required
+                  />
+                </div>
+
+                <div className="flex justify-end gap-2">
+                  <Button type="button" variant="outline" onClick={resetForm} className="rounded-xl">
+                    Annuler
+                  </Button>
+                  <Button type="submit" className="rounded-xl">
+                    {editingBudget ? "Modifier" : "Créer"}
+                  </Button>
+                </div>
+              </form>
+            </DialogContent>
+          </Dialog>
+        )}
       </div>
 
       {loading ? (
-        <Card className="rounded-xl">
-          <CardContent className="py-8">
-            <p className="text-center text-muted-foreground">Chargement...</p>
-          </CardContent>
-        </Card>
+        isMobile ? (
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {[1, 2, 3].map((i) => (
+              <Card key={i} className="rounded-xl">
+                <CardHeader className="pb-3">
+                  <div className="flex items-start justify-between">
+                    <div className="space-y-2 flex-1">
+                      <Skeleton className="h-6 w-32" />
+                      <Skeleton className="h-4 w-24" />
+                    </div>
+                    <div className="flex gap-1">
+                      <Skeleton className="h-8 w-8" />
+                      <Skeleton className="h-8 w-8" />
+                    </div>
+                  </div>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <Skeleton className="h-4 w-16" />
+                    <Skeleton className="h-4 w-20" />
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <Skeleton className="h-4 w-16" />
+                    <Skeleton className="h-4 w-20" />
+                  </div>
+                  <Skeleton className="h-2 w-full" />
+                  <div className="flex items-center justify-between">
+                    <Skeleton className="h-3 w-20" />
+                    <Skeleton className="h-3 w-24" />
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        ) : (
+          <Card className="rounded-xl">
+            <CardContent className="py-8">
+              <div className="space-y-4">
+                {[1, 2, 3].map((i) => (
+                  <div key={i} className="flex items-center gap-4">
+                    <Skeleton className="h-4 w-32" />
+                    <Skeleton className="h-4 w-24" />
+                    <Skeleton className="h-4 w-20" />
+                    <Skeleton className="h-4 w-20" />
+                    <Skeleton className="h-2 w-40 flex-1" />
+                    <div className="flex gap-1">
+                      <Skeleton className="h-8 w-8" />
+                      <Skeleton className="h-8 w-8" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        )
       ) : budgets.length === 0 ? (
         <Card className="rounded-xl">
           <CardContent className="py-8">

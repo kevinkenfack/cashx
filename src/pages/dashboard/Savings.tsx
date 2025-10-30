@@ -9,7 +9,10 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useIsMobile } from "@/hooks/use-mobile";
 import CreateSavingsAccountForm from "@/components/savings/CreateSavingsAccountForm";
 import TransferToSavingsForm from "@/components/savings/TransferToSavingsForm";
 import { formatCurrency } from "@/lib/format";
@@ -49,6 +52,7 @@ export default function Savings() {
   const [transferDialogOpen, setTransferDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [selectedAccountId, setSelectedAccountId] = useState<string | null>(null);
+  const isMobile = useIsMobile();
 
   useEffect(() => {
     loadData();
@@ -107,14 +111,6 @@ export default function Savings() {
 
   const totalSavings = savingsAccounts.reduce((sum, acc) => sum + Number(acc.balance), 0);
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="h-8 w-8 animate-spin" />
-      </div>
-    );
-  }
-
   return (
     <div className="space-y-6">
       <div>
@@ -132,7 +128,11 @@ export default function Savings() {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="text-3xl font-bold">{formatCurrency(totalSavings, currency)}</p>
+          {loading ? (
+            <Skeleton className="h-10 w-40" />
+          ) : (
+            <p className="text-3xl font-bold">{formatCurrency(totalSavings, currency)}</p>
+          )}
         </CardContent>
       </Card>
 
@@ -144,49 +144,137 @@ export default function Savings() {
 
         <TabsContent value="accounts" className="space-y-4">
           <div className="flex flex-col sm:flex-row gap-3">
-            <Dialog open={accountDialogOpen} onOpenChange={setAccountDialogOpen}>
-              <DialogTrigger asChild>
-                <Button className="w-full sm:w-auto">
-                  <Plus className="mr-2 h-4 w-4" />
-                  Nouveau compte
-                </Button>
-              </DialogTrigger>
-              <DialogContent>
-                <DialogHeader>
-                  <DialogTitle>Créer un compte d'épargne</DialogTitle>
-                </DialogHeader>
-                <CreateSavingsAccountForm
-                  onSuccess={() => {
-                    setAccountDialogOpen(false);
-                    loadData();
-                  }}
-                />
-              </DialogContent>
-            </Dialog>
+            {isMobile ? (
+              <Sheet open={accountDialogOpen} onOpenChange={setAccountDialogOpen}>
+                <SheetTrigger asChild>
+                  <Button className="w-full sm:w-auto">
+                    <Plus className="mr-2 h-4 w-4" />
+                    Nouveau compte
+                  </Button>
+                </SheetTrigger>
+                <SheetContent
+                  side="bottom"
+                  className="h-auto max-h-[85vh] rounded-t-3xl p-0"
+                  onOpenAutoFocus={(e) => e.preventDefault()}
+                >
+                  <div className="flex flex-col">
+                    <div className="flex justify-center pt-3 pb-2">
+                      <div className="w-10 h-1 bg-gray-400 rounded-full"></div>
+                    </div>
+                    <div className="px-6 pb-4 flex-shrink-0">
+                      <h2 className="text-xl font-semibold">Créer un compte d'épargne</h2>
+                    </div>
+                    <div className="px-6 pb-6">
+                      <CreateSavingsAccountForm
+                        onSuccess={() => {
+                          setAccountDialogOpen(false);
+                          loadData();
+                        }}
+                      />
+                    </div>
+                  </div>
+                </SheetContent>
+              </Sheet>
+            ) : (
+              <Dialog open={accountDialogOpen} onOpenChange={setAccountDialogOpen}>
+                <DialogTrigger asChild>
+                  <Button className="w-full sm:w-auto">
+                    <Plus className="mr-2 h-4 w-4" />
+                    Nouveau compte
+                  </Button>
+                </DialogTrigger>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>Créer un compte d'épargne</DialogTitle>
+                  </DialogHeader>
+                  <CreateSavingsAccountForm
+                    onSuccess={() => {
+                      setAccountDialogOpen(false);
+                      loadData();
+                    }}
+                  />
+                </DialogContent>
+              </Dialog>
+            )}
 
-            <Dialog open={transferDialogOpen} onOpenChange={setTransferDialogOpen}>
-              <DialogTrigger asChild>
-                <Button variant="outline" className="w-full sm:w-auto">
-                  <ArrowDownToLine className="mr-2 h-4 w-4" />
-                  Transférer vers l'épargne
-                </Button>
-              </DialogTrigger>
-              <DialogContent>
-                <DialogHeader>
-                  <DialogTitle>Transférer vers l'épargne</DialogTitle>
-                </DialogHeader>
-                <TransferToSavingsForm
-                  onSuccess={() => {
-                    setTransferDialogOpen(false);
-                    loadData();
-                  }}
-                />
-              </DialogContent>
-            </Dialog>
+            {isMobile ? (
+              <Sheet open={transferDialogOpen} onOpenChange={setTransferDialogOpen}>
+                <SheetTrigger asChild>
+                  <Button variant="outline" className="w-full sm:w-auto">
+                    <ArrowDownToLine className="mr-2 h-4 w-4" />
+                    Transférer vers l'épargne
+                  </Button>
+                </SheetTrigger>
+                <SheetContent
+                  side="bottom"
+                  className="h-auto max-h-[85vh] rounded-t-3xl p-0"
+                  onOpenAutoFocus={(e) => e.preventDefault()}
+                >
+                  <div className="flex flex-col">
+                    <div className="flex justify-center pt-3 pb-2">
+                      <div className="w-10 h-1 bg-gray-400 rounded-full"></div>
+                    </div>
+                    <div className="px-6 pb-4 flex-shrink-0">
+                      <h2 className="text-xl font-semibold">Transférer vers l'épargne</h2>
+                    </div>
+                    <div className="px-6 pb-6">
+                      <TransferToSavingsForm
+                        onSuccess={() => {
+                          setTransferDialogOpen(false);
+                          loadData();
+                        }}
+                      />
+                    </div>
+                  </div>
+                </SheetContent>
+              </Sheet>
+            ) : (
+              <Dialog open={transferDialogOpen} onOpenChange={setTransferDialogOpen}>
+                <DialogTrigger asChild>
+                  <Button variant="outline" className="w-full sm:w-auto">
+                    <ArrowDownToLine className="mr-2 h-4 w-4" />
+                    Transférer vers l'épargne
+                  </Button>
+                </DialogTrigger>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>Transférer vers l'épargne</DialogTitle>
+                  </DialogHeader>
+                  <TransferToSavingsForm
+                    onSuccess={() => {
+                      setTransferDialogOpen(false);
+                      loadData();
+                    }}
+                  />
+                </DialogContent>
+              </Dialog>
+            )}
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {savingsAccounts.map((account) => (
+            {loading ? (
+              [...Array(3)].map((_, i) => (
+                <Card key={i}>
+                  <CardHeader className="flex flex-row items-center justify-between pb-2">
+                    <Skeleton className="h-6 w-32" />
+                    <Skeleton className="h-8 w-8" />
+                  </CardHeader>
+                  <CardContent>
+                    <Skeleton className="h-8 w-28" />
+                  </CardContent>
+                </Card>
+              ))
+            ) : savingsAccounts.length === 0 ? (
+              <Card className="col-span-full">
+                <CardContent className="flex flex-col items-center justify-center py-10">
+                  <PiggyBank className="h-12 w-12 text-muted-foreground mb-4" />
+                  <p className="text-muted-foreground">
+                    Aucun compte d'épargne pour le moment
+                  </p>
+                </CardContent>
+              </Card>
+            ) : (
+              savingsAccounts.map((account) => (
               <Card key={account.id}>
                 <CardHeader className="flex flex-row items-center justify-between pb-2">
                   <CardTitle className="text-lg">{account.name}</CardTitle>
@@ -207,17 +295,7 @@ export default function Savings() {
                   </p>
                 </CardContent>
               </Card>
-            ))}
-
-            {savingsAccounts.length === 0 && (
-              <Card className="col-span-full">
-                <CardContent className="flex flex-col items-center justify-center py-10">
-                  <PiggyBank className="h-12 w-12 text-muted-foreground mb-4" />
-                  <p className="text-muted-foreground">
-                    Aucun compte d'épargne pour le moment
-                  </p>
-                </CardContent>
-              </Card>
+              ))
             )}
           </div>
         </TabsContent>

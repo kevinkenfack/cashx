@@ -622,40 +622,88 @@ export default function Accounts() {
           </div>
 
           {/* Deuxième ligne: Créer un compte */}
-          <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-            <DialogTrigger asChild>
-              <Button className="w-full sm:w-auto">
-                <Plus className="mr-2 h-4 w-4" />
-                Créer un compte
-              </Button>
-            </DialogTrigger>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Créer un nouveau compte</DialogTitle>
-            </DialogHeader>
-            <div className="space-y-4 py-4">
-              <div className="space-y-2">
-                <Label htmlFor="account-name">Nom du compte</Label>
-                <Input
-                  id="account-name"
-                  placeholder="Ex: Carte Visa, Épargne..."
-                  value={accountName}
-                  onChange={(e) => setAccountName(e.target.value)}
-                />
-              </div>
-              <Button onClick={handleAddAccount} className="w-full" disabled={creating}>
-                {creating ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Création en cours...
-                  </>
-                ) : (
-                  "Créer le compte"
-                )}
-              </Button>
-            </div>
-          </DialogContent>
-          </Dialog>
+          {isMobile ? (
+            <Sheet open={dialogOpen} onOpenChange={setDialogOpen}>
+              <SheetTrigger asChild>
+                <Button className="w-full sm:w-auto">
+                  <Plus className="mr-2 h-4 w-4" />
+                  Créer un compte
+                </Button>
+              </SheetTrigger>
+              <SheetContent
+                side="bottom"
+                className="h-auto max-h-[85vh] rounded-t-3xl p-0"
+                onOpenAutoFocus={(e) => e.preventDefault()}
+              >
+                <div className="flex flex-col">
+                  <div className="flex justify-center pt-3 pb-2">
+                    <div className="w-10 h-1 bg-gray-400 rounded-full"></div>
+                  </div>
+                  <div className="px-6 pb-4 flex-shrink-0">
+                    <h2 className="text-xl font-semibold">Créer un nouveau compte</h2>
+                  </div>
+                  <div className="px-6 pb-6">
+                    <div className="space-y-4 py-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="account-name">Nom du compte</Label>
+                        <Input
+                          id="account-name"
+                          placeholder="Ex: Carte Visa, Épargne..."
+                          value={accountName}
+                          onChange={(e) => setAccountName(e.target.value)}
+                        />
+                      </div>
+                      <Button onClick={handleAddAccount} className="w-full" disabled={creating}>
+                        {creating ? (
+                          <>
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            Création en cours...
+                          </>
+                        ) : (
+                          "Créer le compte"
+                        )}
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              </SheetContent>
+            </Sheet>
+          ) : (
+            <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+              <DialogTrigger asChild>
+                <Button className="w-full sm:w-auto">
+                  <Plus className="mr-2 h-4 w-4" />
+                  Créer un compte
+                </Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Créer un nouveau compte</DialogTitle>
+                </DialogHeader>
+                <div className="space-y-4 py-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="account-name">Nom du compte</Label>
+                    <Input
+                      id="account-name"
+                      placeholder="Ex: Carte Visa, Épargne..."
+                      value={accountName}
+                      onChange={(e) => setAccountName(e.target.value)}
+                    />
+                  </div>
+                  <Button onClick={handleAddAccount} className="w-full" disabled={creating}>
+                    {creating ? (
+                      <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        Création en cours...
+                      </>
+                    ) : (
+                      "Créer le compte"
+                    )}
+                  </Button>
+                </div>
+              </DialogContent>
+            </Dialog>
+          )}
         </div>
       </div>
 
@@ -677,9 +725,21 @@ export default function Accounts() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {loading ? (
-          <Card className="p-6">
-            <p className="text-center text-muted-foreground">Chargement...</p>
-          </Card>
+          [...Array(3)].map((_, i) => (
+            <Card key={i}>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <Skeleton className="h-6 w-32" />
+                <div className="flex gap-1">
+                  <Skeleton className="h-8 w-8" />
+                  <Skeleton className="h-8 w-8" />
+                </div>
+              </CardHeader>
+              <CardContent>
+                <Skeleton className="h-8 w-40 mb-2" />
+                <Skeleton className="h-4 w-28" />
+              </CardContent>
+            </Card>
+          ))
         ) : accounts.length === 0 ? (
           <Card className="p-6 col-span-full">
             <p className="text-center text-muted-foreground">

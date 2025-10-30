@@ -20,7 +20,7 @@ export default defineConfig(({ mode }) => ({
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,jsx,json,jpg,jpeg,webp}']
       },
-      includeAssets: ['favicon.png', 'logo_192.png', 'logo_512.png'],
+      includeAssets: ['favicon.png', 'logo_192.png', 'logo_512.png', '1.png', '2.png', '3.png'],
       manifest: {
         name: "CashX",
         short_name: "CashX",
@@ -43,6 +43,26 @@ export default defineConfig(({ mode }) => ({
             type: "image/png",
             purpose: "maskable any"
           },
+        ],
+        screenshots: [
+          {
+            src: "/screenshoot/1.png",
+            sizes: "1080x1920",
+            type: "image/png",
+            form_factor: "narrow"
+          },
+          {
+            src: "/screenshoot/2.png",
+            sizes: "1080x1920",
+            type: "image/png",
+            form_factor: "narrow"
+          },
+          {
+            src: "/screenshoot/3.png",
+            sizes: "1080x1920",
+            type: "image/png",
+            form_factor: "narrow"
+          }
         ],
       }
     }),

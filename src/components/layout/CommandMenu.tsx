@@ -11,7 +11,10 @@ import {
   CommandSeparator,
   CommandShortcut,
 } from "@/components/ui/command";
+import { Command } from "@/components/ui/command";
 import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent } from "@/components/ui/sheet";
+import { useIsMobile } from "@/hooks/use-mobile";
 import {
   Search as SearchIcon,
   LayoutDashboard,
@@ -37,6 +40,7 @@ interface CommandMenuProps {
 export default function CommandMenu({ isAdmin, triggerClassName }: CommandMenuProps) {
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
+  const isMobile = useIsMobile();
 
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
@@ -67,12 +71,24 @@ export default function CommandMenu({ isAdmin, triggerClassName }: CommandMenuPr
         <kbd className="ml-1 md:ml-2 inline-flex h-5 items-center rounded border bg-background px-1 text-[10px] text-muted-foreground">⌘K</kbd>
       </Button>
 
-      <CommandDialog open={open} onOpenChange={setOpen}>
-        <CommandInput placeholder="Tapez une commande ou recherchez..." />
-        <CommandList>
-          <CommandEmpty>Aucun résultat.</CommandEmpty>
+      {isMobile ? (
+        <Sheet open={open} onOpenChange={setOpen}>
+          <SheetContent
+            side="bottom"
+            className="h-[60vh] rounded-t-3xl p-0"
+            onOpenAutoFocus={(e) => e.preventDefault()}
+          >
+            <div className="flex flex-col h-full">
+              <div className="flex justify-center pt-3 pb-2">
+                <div className="w-10 h-1 bg-gray-400 rounded-full"></div>
+              </div>
+              <div className="flex-1 overflow-hidden">
+                <Command className="h-full">
+                  <CommandInput placeholder="Tapez une commande ou recherchez..." className="border-b" />
+                  <CommandList className="max-h-none">
+                    <CommandEmpty>Aucun résultat.</CommandEmpty>
 
-          <CommandGroup heading="Navigation">
+                    <CommandGroup heading="Navigation">
             <CommandItem onSelect={() => go("/dashboard")}>
               <LayoutDashboard className="mr-2 h-4 w-4 opacity-70" />
               <span>Tableau de bord</span>
@@ -172,9 +188,123 @@ export default function CommandMenu({ isAdmin, triggerClassName }: CommandMenuPr
                 </CommandShortcut>
               </CommandItem>
             )}
-          </CommandGroup>
-        </CommandList>
-      </CommandDialog>
+                    </CommandGroup>
+                  </CommandList>
+                </Command>
+              </div>
+            </div>
+          </SheetContent>
+        </Sheet>
+      ) : (
+        <CommandDialog open={open} onOpenChange={setOpen}>
+          <CommandInput placeholder="Tapez une commande ou recherchez..." />
+          <CommandList>
+            <CommandEmpty>Aucun résultat.</CommandEmpty>
+
+            <CommandGroup heading="Navigation">
+              <CommandItem onSelect={() => go("/dashboard")}>
+                <LayoutDashboard className="mr-2 h-4 w-4 opacity-70" />
+                <span>Tableau de bord</span>
+                <CommandShortcut>↵</CommandShortcut>
+              </CommandItem>
+              <CommandItem onSelect={() => go("/dashboard/transaction")}>
+                <ArrowLeftRight className="mr-2 h-4 w-4 opacity-70" />
+                <span>Transaction</span>
+                <CommandShortcut>↵</CommandShortcut>
+              </CommandItem>
+              <CommandItem onSelect={() => go("/dashboard/notifications")}>
+                <Bell className="mr-2 h-4 w-4 opacity-70" />
+                <span>Notifications</span>
+                <CommandShortcut>↵</CommandShortcut>
+              </CommandItem>
+            </CommandGroup>
+
+            <CommandSeparator />
+
+            <CommandGroup heading="Money">
+              <CommandItem onSelect={() => go("/dashboard/income")}>
+                <Wallet className="mr-2 h-4 w-4 opacity-70" />
+                <span>Revenus</span>
+              </CommandItem>
+              <CommandItem onSelect={() => go("/dashboard/expenses")}>
+                <Wallet className="mr-2 h-4 w-4 opacity-70" />
+                <span>Dépenses</span>
+              </CommandItem>
+            </CommandGroup>
+
+            <CommandGroup heading="Gestion">
+              <CommandItem onSelect={() => go("/dashboard/accounts")}>
+                <CreditCard className="mr-2 h-4 w-4 opacity-70" />
+                <span>Comptes</span>
+              </CommandItem>
+              <CommandItem onSelect={() => go("/dashboard/budget")}>
+                <TrendingUp className="mr-2 h-4 w-4 opacity-70" />
+                <span>Budget</span>
+              </CommandItem>
+              <CommandItem onSelect={() => go("/dashboard/savings")}>
+                <PiggyBank className="mr-2 h-4 w-4 opacity-70" />
+                <span>Comptes d'épargne</span>
+              </CommandItem>
+              <CommandItem onSelect={() => go("/dashboard/savings-goals")}>
+                <Target className="mr-2 h-4 w-4 opacity-70" />
+                <span>Objectifs d'épargne</span>
+              </CommandItem>
+            </CommandGroup>
+
+            <CommandGroup heading="Catégories">
+              <CommandItem onSelect={() => go("/dashboard/categories/expense")}>
+                <Tag className="mr-2 h-4 w-4 opacity-70" />
+                <span>Catégorie de Dépense</span>
+              </CommandItem>
+              <CommandItem onSelect={() => go("/dashboard/categories/income")}>
+                <Tag className="mr-2 h-4 w-4 opacity-70" />
+                <span>Catégorie de Revenu</span>
+              </CommandItem>
+            </CommandGroup>
+
+            <CommandGroup heading="Rapports">
+              <CommandItem onSelect={() => go("/dashboard/reports/income-vs-expense")}>
+                <FileText className="mr-2 h-4 w-4 opacity-70" />
+                <span>Revenus Vs Dépenses</span>
+              </CommandItem>
+              <CommandItem onSelect={() => go("/dashboard/reports/income-calendar")}>
+                <FileText className="mr-2 h-4 w-4 opacity-70" />
+                <span>Calendrier des revenus</span>
+              </CommandItem>
+              <CommandItem onSelect={() => go("/dashboard/reports/expense-calendar")}>
+                <FileText className="mr-2 h-4 w-4 opacity-70" />
+                <span>Calendrier des dépenses</span>
+              </CommandItem>
+              <CommandItem onSelect={() => go("/dashboard/reports/income-reports")}>
+                <FileText className="mr-2 h-4 w-4 opacity-70" />
+                <span>Rapports des Revenus</span>
+              </CommandItem>
+              <CommandItem onSelect={() => go("/dashboard/reports/expense-reports")}>
+                <FileText className="mr-2 h-4 w-4 opacity-70" />
+                <span>Rapports des Dépenses</span>
+              </CommandItem>
+            </CommandGroup>
+
+            <CommandSeparator />
+
+            <CommandGroup heading="Compte">
+              <CommandItem onSelect={() => go("/dashboard/profile")}>
+                <UserIcon className="mr-2 h-4 w-4 opacity-70" />
+                <span>Profil</span>
+              </CommandItem>
+              {isAdmin && (
+                <CommandItem onSelect={() => go("/dashboard/admin")}>
+                  <Shield className="mr-2 h-4 w-4 text-income" />
+                  <span>Administration</span>
+                  <CommandShortcut>
+                    <ArrowUpRight className="h-3 w-3" />
+                  </CommandShortcut>
+                </CommandItem>
+              )}
+            </CommandGroup>
+          </CommandList>
+        </CommandDialog>
+      )}
     </>
   );
 }

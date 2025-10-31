@@ -14,10 +14,11 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useIsMobile } from "@/hooks/use-mobile";
 import CreateGoalForm from "@/components/savings/CreateGoalForm";
+import EditGoalForm from "@/components/savings/EditGoalForm";
 import ContributeToGoalForm from "@/components/savings/ContributeToGoalForm";
 import SavingsGoalCard from "@/components/savings/SavingsGoalCard";
 import { DeleteConfirmDialog } from "@/components/ui/delete-confirm-dialog";
-import { Loader2, Target, Plus, TrendingUp, Trash2 } from "lucide-react";
+import { Loader2, Target, Plus, TrendingUp, Trash2, Pencil, XCircle } from "lucide-react";
 import { toast } from "sonner";
 
 interface SavingsGoal {
@@ -35,7 +36,9 @@ export default function SavingsGoals() {
   const [goalDialogOpen, setGoalDialogOpen] = useState(false);
   const [contributeDialogOpen, setContributeDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [goalToDelete, setGoalToDelete] = useState<string | null>(null);
+  const [goalToEdit, setGoalToEdit] = useState<SavingsGoal | null>(null);
   const isMobile = useIsMobile();
 
   useEffect(() => {
@@ -88,7 +91,22 @@ export default function SavingsGoals() {
     }
   };
 
-  const activeGoals = goals.filter((g) => g.current_amount < g.target_amount);
+  // Séparer les objectifs en trois catégories
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const activeGoals = goals.filter((g) => {
+    const deadline = new Date(g.deadline);
+    deadline.setHours(0, 0, 0, 0);
+    return g.current_amount < g.target_amount && deadline >= today;
+  });
+
+  const failedGoals = goals.filter((g) => {
+    const deadline = new Date(g.deadline);
+    deadline.setHours(0, 0, 0, 0);
+    return g.current_amount < g.target_amount && deadline < today;
+  });
+
   const completedGoals = goals.filter((g) => g.current_amount >= g.target_amount);
 
   return (
@@ -209,8 +227,9 @@ export default function SavingsGoals() {
       </div>
 
       <Tabs defaultValue="active" className="w-full">
-        <TabsList className="grid w-full grid-cols-2">
+        <TabsList className="grid w-full grid-cols-3">
           <TabsTrigger value="active">En cours ({activeGoals.length})</TabsTrigger>
+          <TabsTrigger value="failed">Non atteints ({failedGoals.length})</TabsTrigger>
           <TabsTrigger value="completed">Atteints ({completedGoals.length})</TabsTrigger>
         </TabsList>
 
@@ -248,17 +267,97 @@ export default function SavingsGoals() {
             ) : (
               activeGoals.map((goal) => (
               <div key={goal.id} className="relative">
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="absolute top-2 right-2 z-10"
-                  onClick={() => {
-                    setGoalToDelete(goal.id);
-                    setDeleteDialogOpen(true);
-                  }}
-                >
-                  <Trash2 className="h-4 w-4 text-destructive" />
-                </Button>
+                <div className="absolute top-2 right-2 z-10 flex gap-1">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => {
+                      setGoalToEdit(goal);
+                      setEditDialogOpen(true);
+                    }}
+                  >
+                    <Pencil className="h-4 w-4" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => {
+                      setGoalToDelete(goal.id);
+                      setDeleteDialogOpen(true);
+                    }}
+                  >
+                    <Trash2 className="h-4 w-4 text-destructive" />
+                  </Button>
+                </div>
+                <SavingsGoalCard
+                  name={goal.name}
+                  targetAmount={goal.target_amount}
+                  currentAmount={goal.current_amount}
+                  deadline={goal.deadline}
+                  currency={currency}
+                />
+              </div>
+              ))
+            )}
+          </div>
+        </TabsContent>
+
+        <TabsContent value="failed" className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {loading ? (
+              [...Array(3)].map((_, i) => (
+                <Card key={i}>
+                  <CardContent className="p-6 space-y-4">
+                    <div className="flex items-start justify-between">
+                      <Skeleton className="h-6 w-32" />
+                      <Skeleton className="h-8 w-8" />
+                    </div>
+                    <div className="space-y-2">
+                      <Skeleton className="h-8 w-28" />
+                      <Skeleton className="h-4 w-24" />
+                    </div>
+                    <Skeleton className="h-2 w-full" />
+                    <div className="flex items-center justify-between">
+                      <Skeleton className="h-4 w-20" />
+                      <Skeleton className="h-4 w-24" />
+                    </div>
+                  </CardContent>
+                </Card>
+              ))
+            ) : failedGoals.length === 0 ? (
+              <Card className="col-span-full">
+                <CardContent className="flex flex-col items-center justify-center py-10">
+                  <XCircle className="h-12 w-12 text-muted-foreground mb-4" />
+                  <p className="text-muted-foreground">
+                    Aucun objectif non atteint
+                  </p>
+                </CardContent>
+              </Card>
+            ) : (
+              failedGoals.map((goal) => (
+              <div key={goal.id} className="relative">
+                <div className="absolute top-2 right-2 z-10 flex gap-1">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => {
+                      setGoalToEdit(goal);
+                      setEditDialogOpen(true);
+                    }}
+                  >
+                    <Pencil className="h-4 w-4" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => {
+                      setGoalToDelete(goal.id);
+                      setDeleteDialogOpen(true);
+                    }}
+                  >
+                    <Trash2 className="h-4 w-4 text-destructive" />
+                  </Button>
+                </div>
                 <SavingsGoalCard
                   name={goal.name}
                   targetAmount={goal.target_amount}
@@ -306,17 +405,18 @@ export default function SavingsGoals() {
             ) : (
               completedGoals.map((goal) => (
               <div key={goal.id} className="relative">
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="absolute top-2 right-2 z-10"
-                  onClick={() => {
-                    setGoalToDelete(goal.id);
-                    setDeleteDialogOpen(true);
-                  }}
-                >
-                  <Trash2 className="h-4 w-4 text-destructive" />
-                </Button>
+                <div className="absolute top-2 right-2 z-10">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => {
+                      setGoalToDelete(goal.id);
+                      setDeleteDialogOpen(true);
+                    }}
+                  >
+                    <Trash2 className="h-4 w-4 text-destructive" />
+                  </Button>
+                </div>
                 <SavingsGoalCard
                   name={goal.name}
                   targetAmount={goal.target_amount}
@@ -330,6 +430,64 @@ export default function SavingsGoals() {
           </div>
         </TabsContent>
       </Tabs>
+
+      {/* Dialog de modification */}
+      {goalToEdit && (
+        isMobile ? (
+          <Sheet open={editDialogOpen} onOpenChange={setEditDialogOpen}>
+            <SheetContent
+              side="bottom"
+              className="h-auto max-h-[85vh] rounded-t-3xl p-0"
+              onOpenAutoFocus={(e) => e.preventDefault()}
+            >
+              <div className="flex flex-col">
+                <div className="flex justify-center pt-3 pb-2">
+                  <div className="w-10 h-1 bg-gray-400 rounded-full"></div>
+                </div>
+                <div className="px-6 pb-4 flex-shrink-0">
+                  <h2 className="text-xl font-semibold">Modifier l'objectif</h2>
+                </div>
+                <div className="px-6 pb-6">
+                  <EditGoalForm
+                    goalId={goalToEdit.id}
+                    initialData={{
+                      name: goalToEdit.name,
+                      target_amount: goalToEdit.target_amount,
+                      deadline: goalToEdit.deadline,
+                    }}
+                    onSuccess={() => {
+                      setEditDialogOpen(false);
+                      setGoalToEdit(null);
+                      loadData();
+                    }}
+                  />
+                </div>
+              </div>
+            </SheetContent>
+          </Sheet>
+        ) : (
+          <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Modifier l'objectif</DialogTitle>
+              </DialogHeader>
+              <EditGoalForm
+                goalId={goalToEdit.id}
+                initialData={{
+                  name: goalToEdit.name,
+                  target_amount: goalToEdit.target_amount,
+                  deadline: goalToEdit.deadline,
+                }}
+                onSuccess={() => {
+                  setEditDialogOpen(false);
+                  setGoalToEdit(null);
+                  loadData();
+                }}
+              />
+            </DialogContent>
+          </Dialog>
+        )
+      )}
 
       <DeleteConfirmDialog
         open={deleteDialogOpen}

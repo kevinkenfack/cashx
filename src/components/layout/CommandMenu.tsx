@@ -75,36 +75,36 @@ export default function CommandMenu({ isAdmin, triggerClassName }: CommandMenuPr
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetContent
             side="bottom"
-            className="h-[60vh] rounded-t-3xl p-0"
+            className="h-[60vh] rounded-t-3xl p-0 bg-background"
             onOpenAutoFocus={(e) => e.preventDefault()}
           >
-            <div className="flex flex-col h-full">
+            <div className="flex flex-col h-full bg-background">
               <div className="flex justify-center pt-3 pb-2">
-                <div className="w-10 h-1 bg-gray-400 rounded-full"></div>
+                <div className="w-10 h-1 bg-border rounded-full"></div>
               </div>
               <div className="flex-1 overflow-hidden">
-                <Command className="h-full">
+                <Command className="h-full bg-background border-0">
                   <CommandInput placeholder="Tapez une commande ou recherchez..." className="border-b" />
                   <CommandList className="max-h-none">
                     <CommandEmpty>Aucun résultat.</CommandEmpty>
 
                     <CommandGroup heading="Navigation">
-            <CommandItem onSelect={() => go("/dashboard")}>
-              <LayoutDashboard className="mr-2 h-4 w-4 opacity-70" />
-              <span>Tableau de bord</span>
-              <CommandShortcut>↵</CommandShortcut>
-            </CommandItem>
-            <CommandItem onSelect={() => go("/dashboard/transaction")}>
-              <ArrowLeftRight className="mr-2 h-4 w-4 opacity-70" />
-              <span>Transaction</span>
-              <CommandShortcut>↵</CommandShortcut>
-            </CommandItem>
-            <CommandItem onSelect={() => go("/dashboard/notifications")}>
-              <Bell className="mr-2 h-4 w-4 opacity-70" />
-              <span>Notifications</span>
-              <CommandShortcut>↵</CommandShortcut>
-            </CommandItem>
-          </CommandGroup>
+                      <CommandItem onSelect={() => go("/dashboard")}>
+                        <LayoutDashboard className="mr-2 h-4 w-4 opacity-70" />
+                        <span>Tableau de bord</span>
+                        <CommandShortcut>↵</CommandShortcut>
+                      </CommandItem>
+                      <CommandItem onSelect={() => go("/dashboard/transaction")}>
+                        <ArrowLeftRight className="mr-2 h-4 w-4 opacity-70" />
+                        <span>Transaction</span>
+                        <CommandShortcut>↵</CommandShortcut>
+                      </CommandItem>
+                      <CommandItem onSelect={() => go("/dashboard/notifications")}>
+                        <Bell className="mr-2 h-4 w-4 opacity-70" />
+                        <span>Notifications</span>
+                        <CommandShortcut>↵</CommandShortcut>
+                      </CommandItem>
+                    </CommandGroup>
 
           <CommandSeparator />
 

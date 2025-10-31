@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
 import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from "recharts";
 import { formatCurrency } from "@/lib/format";
@@ -89,11 +90,46 @@ export default function IncomeVsExpense() {
       </div>
 
       {loading ? (
-        <Card className="rounded-xl">
-          <CardContent className="py-8">
-            <p className="text-center text-muted-foreground">Chargement...</p>
-          </CardContent>
-        </Card>
+        <div className="grid gap-6 md:grid-cols-2">
+          {/* Skeleton pour Statistiques Globales */}
+          <Card className="rounded-xl">
+            <CardHeader>
+              <CardTitle>Statistiques Globales</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="flex items-center justify-between rounded-xl bg-income/10 p-4">
+                <Skeleton className="h-6 w-32" />
+                <Skeleton className="h-8 w-40" />
+              </div>
+              <div className="flex items-center justify-between rounded-xl bg-expense/10 p-4">
+                <Skeleton className="h-6 w-32" />
+                <Skeleton className="h-8 w-40" />
+              </div>
+              <div className="flex items-center justify-between rounded-xl bg-muted/50 p-4">
+                <Skeleton className="h-6 w-24" />
+                <Skeleton className="h-8 w-40" />
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Skeleton pour Répartition */}
+          <Card className="rounded-xl">
+            <CardHeader>
+              <CardTitle>Répartition</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="flex h-[300px] items-center justify-center">
+                <div className="space-y-4 text-center">
+                  <Skeleton className="h-48 w-48 rounded-full mx-auto" />
+                  <div className="flex justify-center gap-4">
+                    <Skeleton className="h-4 w-24" />
+                    <Skeleton className="h-4 w-24" />
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
       ) : (
         <div className="grid gap-6 md:grid-cols-2">
           <Card className="rounded-xl">

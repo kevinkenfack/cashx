@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Label } from "@/components/ui/label";
 import { DatePicker } from "@/components/ui/date-picker";
 import { toast } from "sonner";
@@ -151,11 +152,71 @@ export default function ExpenseReports() {
       </Card>
 
       {loading ? (
-        <Card className="rounded-xl">
-          <CardContent className="py-8">
-            <p className="text-center text-muted-foreground">Chargement...</p>
-          </CardContent>
-        </Card>
+        <>
+          <div className="grid gap-6 md:grid-cols-2">
+            {/* Skeleton pour Résumé */}
+            <Card className="rounded-xl">
+              <CardHeader>
+                <CardTitle>Résumé</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="rounded-xl bg-expense/10 p-4">
+                  <Skeleton className="h-4 w-32 mb-2" />
+                  <Skeleton className="h-9 w-40" />
+                </div>
+                <div className="rounded-xl border p-4">
+                  <Skeleton className="h-4 w-40 mb-2" />
+                  <Skeleton className="h-8 w-16" />
+                </div>
+                <div className="rounded-xl border p-4">
+                  <Skeleton className="h-4 w-32 mb-2" />
+                  <Skeleton className="h-8 w-32" />
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Skeleton pour Graphique */}
+            <Card className="rounded-xl">
+              <CardHeader>
+                <CardTitle>Par Catégorie</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="h-[250px] flex items-end justify-around gap-2 px-4">
+                  {[...Array(5)].map((_, i) => (
+                    <Skeleton 
+                      key={i} 
+                      className="w-full" 
+                      style={{ height: `${Math.random() * 150 + 50}px` }}
+                    />
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Skeleton pour Détails des Transactions */}
+          <Card className="rounded-xl">
+            <CardHeader>
+              <CardTitle>Détails des Transactions</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-2">
+                {[...Array(5)].map((_, i) => (
+                  <div key={i} className="flex items-center justify-between rounded-xl border p-4">
+                    <div className="flex-1 space-y-2">
+                      <Skeleton className="h-5 w-48" />
+                      <div className="flex items-center gap-2">
+                        <Skeleton className="h-5 w-20 rounded-full" />
+                        <Skeleton className="h-4 w-24" />
+                      </div>
+                    </div>
+                    <Skeleton className="h-6 w-24" />
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        </>
       ) : (
         <>
           <div className="grid gap-6 md:grid-cols-2">

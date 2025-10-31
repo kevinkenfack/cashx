@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
 import { Calendar } from "@/components/ui/calendar";
 import { formatCurrency } from "@/lib/format";
@@ -202,31 +203,100 @@ export default function ExpenseCalendar() {
       </div>
 
       {loading ? (
-        <Card className="rounded-xl">
-          <CardContent className="py-8">
-            <p className="text-center text-muted-foreground">Chargement...</p>
-          </CardContent>
-        </Card>
-      ) : (
-        <div className="grid gap-6 md:grid-cols-2">
+        <div className="space-y-6">
+          {/* Skeleton pour Calendrier */}
           <Card className="rounded-xl">
             <CardHeader>
               <CardTitle>Calendrier</CardTitle>
             </CardHeader>
-            <CardContent className="flex justify-center">
-              <Calendar
-                mode="single"
-                selected={selectedDate}
-                onSelect={(date) => {
-                  if (date) {
-                    setSelectedDate(date);
-                    setViewMode("date");
-                  }
-                }}
-                className="rounded-xl border"
-                defaultMonth={selectedDate}
-                disabled={[{ before: rangeStart }, { after: rangeEnd }]}
-              />
+            <CardContent>
+              <div className="w-full space-y-4">
+                {/* En-tête du calendrier */}
+                <div className="flex items-center justify-between">
+                  <Skeleton className="h-8 w-24" />
+                  <div className="flex gap-2">
+                    <Skeleton className="h-8 w-8" />
+                    <Skeleton className="h-8 w-8" />
+                  </div>
+                </div>
+                {/* Jours de la semaine */}
+                <div className="grid grid-cols-7 gap-2">
+                  {[...Array(7)].map((_, i) => (
+                    <Skeleton key={i} className="h-6 w-full" />
+                  ))}
+                </div>
+                {/* Grille de dates */}
+                <div className="grid grid-cols-7 gap-2">
+                  {[...Array(35)].map((_, i) => (
+                    <Skeleton key={i} className="h-10 w-full rounded-md" />
+                  ))}
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Skeleton pour Liste des dépenses */}
+          <Card className="rounded-xl">
+            <CardHeader>
+              <CardTitle>
+                <Skeleton className="h-6 w-48" />
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                <div className="rounded-xl bg-expense/10 p-4">
+                  <Skeleton className="h-4 w-24 mb-2" />
+                  <Skeleton className="h-8 w-32" />
+                </div>
+                <div className="space-y-2">
+                  {[...Array(4)].map((_, i) => (
+                    <div key={i} className="rounded-xl border p-4">
+                      <div className="flex items-start justify-between">
+                        <div className="space-y-2 flex-1">
+                          <Skeleton className="h-5 w-40" />
+                          <Skeleton className="h-5 w-24 rounded-full" />
+                        </div>
+                        <Skeleton className="h-6 w-24" />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      ) : (
+        <div className="space-y-6">
+          <Card className="rounded-xl">
+            <CardHeader>
+              <CardTitle>Calendrier</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="w-full">
+                <Calendar
+                  mode="single"
+                  selected={selectedDate}
+                  onSelect={(date) => {
+                    if (date) {
+                      setSelectedDate(date);
+                      setViewMode("date");
+                    }
+                  }}
+                  className="rounded-xl border w-full mx-auto"
+                  classNames={{
+                    months: "flex flex-col sm:flex-row space-y-4 sm:space-x-4 sm:space-y-0 w-full",
+                    month: "space-y-4 w-full",
+                    table: "w-full border-collapse",
+                    head_row: "flex w-full",
+                    head_cell: "text-muted-foreground rounded-md w-full font-normal text-[0.8rem]",
+                    row: "flex w-full mt-2",
+                    cell: "text-center text-sm p-0 relative w-full [&:has([aria-selected])]:bg-accent first:[&:has([aria-selected])]:rounded-l-md last:[&:has([aria-selected])]:rounded-r-md focus-within:relative focus-within:z-20",
+                    day: "h-12 w-full p-0 font-normal aria-selected:opacity-100 rounded-lg hover:bg-accent hover:text-accent-foreground",
+                  }}
+                  defaultMonth={selectedDate}
+                  disabled={[{ before: rangeStart }, { after: rangeEnd }]}
+                />
+              </div>
             </CardContent>
           </Card>
 

@@ -9,7 +9,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { User, LogOut, Shield } from "lucide-react";
+import { User, LogOut, Shield, Moon, Sun } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -17,6 +17,7 @@ import { siteConfig } from "@/config/site";
 import { NotificationDropdown } from "@/components/notifications/NotificationDropdown";
 import CommandMenu from "@/components/layout/CommandMenu";
 import OnboardingDialog from "@/components/layout/OnboardingDialog";
+import { useTheme } from "next-themes";
 
 interface NavbarProps {
   user: {
@@ -30,6 +31,8 @@ interface NavbarProps {
 export function Navbar({ user }: NavbarProps) {
   const navigate = useNavigate();
   const [isAdmin, setIsAdmin] = useState(false);
+  const { theme, setTheme } = useTheme();
+  const isDark = theme === "dark";
 
   const handleLogout = async () => {
     try {
@@ -95,6 +98,10 @@ export function Navbar({ user }: NavbarProps) {
               <DropdownMenuItem onClick={() => navigate("/dashboard/profile")}>
                 <User className="mr-2 h-4 w-4" />
                 Profil
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setTheme(isDark ? "light" : "dark")}>
+                {isDark ? <Sun className="mr-2 h-4 w-4" /> : <Moon className="mr-2 h-4 w-4" />}
+                {isDark ? "Mode clair" : "Mode sombre"}
               </DropdownMenuItem>
               {isAdmin && (
                 <DropdownMenuItem onClick={() => navigate("/dashboard/admin")} className="text-income">

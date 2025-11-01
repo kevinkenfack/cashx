@@ -4,8 +4,16 @@ import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
-import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from "recharts";
+import { PieChart, Pie, Cell, Label } from "recharts";
 import { formatCurrency } from "@/lib/format";
+import {
+  ChartConfig,
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+  ChartLegend,
+  ChartLegendContent,
+} from "@/components/ui/chart";
 
 export default function IncomeVsExpense() {
   const navigate = useNavigate();
@@ -76,9 +84,23 @@ export default function IncomeVsExpense() {
   };
 
   const chartData = [
-    { name: "Revenus", value: totalIncome, color: "hsl(var(--income))" },
-    { name: "Dépenses", value: totalExpense, color: "hsl(var(--expense))" },
+    { category: "revenus", value: totalIncome, fill: "var(--color-revenus)" },
+    { category: "depenses", value: totalExpense, fill: "var(--color-depenses)" },
   ];
+
+  const chartConfig = {
+    value: {
+      label: "Montant",
+    },
+    revenus: {
+      label: "Revenus",
+      color: "hsl(var(--income))",
+    },
+    depenses: {
+      label: "Dépenses",
+      color: "hsl(var(--expense))",
+    },
+  } satisfies ChartConfig;
 
   const balance = totalIncome - totalExpense;
 
@@ -170,28 +192,32 @@ export default function IncomeVsExpense() {
                   Aucune donnée disponible
                 </div>
               ) : (
-                <ResponsiveContainer width="100%" height={300}>
+                <ChartContainer
+                  config={chartConfig}
+                  className="mx-auto aspect-square max-h-[300px]"
+                >
                   <PieChart>
+                    <ChartTooltip
+                      cursor={false}
+                      content={
+                        <ChartTooltipContent
+                          hideLabel
+                          formatter={(value) => formatCurrency(Number(value), userCurrency)}
+                        />
+                      }
+                    />
                     <Pie
                       data={chartData}
-                      cx="50%"
-                      cy="50%"
-                      labelLine={false}
-                      label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
-                      outerRadius={80}
-                      fill="#8884d8"
                       dataKey="value"
-                    >
-                      {chartData.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={entry.color} />
-                      ))}
-                    </Pie>
-                    <Tooltip 
-                      formatter={(value: number) => formatCurrency(value, userCurrency)}
+                      nameKey="category"
+                      stroke="0"
                     />
-                    <Legend />
+                    <ChartLegend
+                      content={<ChartLegendContent nameKey="category" />}
+                      className="-translate-y-2 flex-wrap gap-2 [&>*]:basis-1/4 [&>*]:justify-center"
+                    />
                   </PieChart>
-                </ResponsiveContainer>
+                </ChartContainer>
               )}
             </CardContent>
           </Card>

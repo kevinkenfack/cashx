@@ -8,7 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Label } from "@/components/ui/label";
 import { DatePicker } from "@/components/ui/date-picker";
 import { toast } from "sonner";
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid } from "recharts";
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, LabelList } from "recharts";
 import { formatCurrency } from "@/lib/format";
 import {
   ChartConfig,
@@ -282,13 +282,19 @@ export default function IncomeReports() {
                         tickLine={false}
                         tickMargin={10}
                         axisLine={false}
-                        tickFormatter={(value) => value.slice(0, 20)}
+                        hide
                       />
                       <ChartTooltip
                         cursor={false}
                         content={<ChartTooltipContent hideLabel formatter={(value) => formatCurrency(Number(value), userCurrency)} />}
                       />
-                      <Bar dataKey="montant" fill="var(--color-montant)" radius={5} />
+                      <Bar dataKey="montant" fill="var(--color-montant)" radius={5}>
+                        <LabelList
+                          dataKey="name"
+                          position="insideLeft"
+                          style={{ fill: "white", fontWeight: "bold", fontSize: "12px" }}
+                        />
+                      </Bar>
                     </BarChart>
                   </ChartContainer>
                 )}

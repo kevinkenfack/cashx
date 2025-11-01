@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { KPICard } from "@/components/dashboard/KPICard";
 import { TrendingDown, TrendingUp, Wallet, ArrowRight, Plus, DollarSign } from "lucide-react";
@@ -25,6 +25,7 @@ import ExpenseForm from "@/components/forms/ExpenseForm";
 import IncomeForm from "@/components/forms/IncomeForm";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Progress } from "@/components/ui/progress";
+import { cn } from "@/lib/utils";
 
 export default function Dashboard() {
   const isMobile = useIsMobile();
@@ -97,6 +98,46 @@ export default function Dashboard() {
       >
         {`${Math.round(percent * 100)}%`}
       </text>
+    );
+  };
+
+  // Custom tooltip formatter with color indicator
+  const monthReportTooltipFormatter = (value: any, name: string) => {
+    const config = monthReportChartConfig[name as keyof typeof monthReportChartConfig];
+    const indicatorColor = config?.color || "hsl(var(--muted-foreground))";
+    
+    return (
+      <div className="flex items-center gap-2">
+        <div
+          className="h-2.5 w-2.5 shrink-0 rounded-[2px]"
+          style={{
+            backgroundColor: indicatorColor,
+          }}
+        />
+        <span className="font-mono font-medium tabular-nums text-foreground">
+          {formatCurrency(Number(value), currency)}
+        </span>
+      </div>
+    );
+  };
+
+  // Custom tooltip formatter for income/expense trend
+  const incomeExpenseTrendTooltipFormatter = (value: any, name: string) => {
+    const config = incomeExpenseTrendConfig[name as keyof typeof incomeExpenseTrendConfig];
+    const indicatorColor = config?.color || "hsl(var(--muted-foreground))";
+    
+    return (
+      <div className="flex items-center gap-2">
+        <div
+          className="h-2.5 w-2.5 shrink-0 rounded-[2px]"
+          style={{
+            backgroundColor: indicatorColor,
+          }}
+        />
+        <span className="font-mono font-medium tabular-nums text-foreground">
+          {formatCurrency(Number(value), currency)}
+        </span>
+      </div>
     );
   };
 
@@ -570,7 +611,7 @@ export default function Dashboard() {
                     cursor={false}
                     content={
                       <ChartTooltipContent
-                        formatter={(value) => formatCurrency(Number(value), currency)}
+                        formatter={incomeExpenseTrendTooltipFormatter}
                       />
                     }
                   />
@@ -630,7 +671,7 @@ export default function Dashboard() {
                     cursor={false}
                     content={
                       <ChartTooltipContent
-                        formatter={(value) => formatCurrency(Number(value), currency)}
+                        formatter={monthReportTooltipFormatter}
                       />
                     }
                   />

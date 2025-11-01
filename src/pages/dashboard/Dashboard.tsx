@@ -787,7 +787,7 @@ export default function Dashboard() {
       {savingsGoals.length > 0 && (
         <Card>
           <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle>Objectifs d'épargne</CardTitle>
+            <CardTitle>Objectifs</CardTitle>
             <Link to="/dashboard/savings-goals">
               <Button variant="ghost" size="sm" className="gap-2">
                 Voir tout

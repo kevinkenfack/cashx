@@ -583,7 +583,7 @@ export default function Dashboard() {
           </CardContent>
         </Card>
 
-        <Card className="flex flex-col">
+        <Card className="flex flex-col min-h-[400px]">
           <CardHeader>
             <CardTitle>Dépenses vs Revenus vs Epargne (Total)</CardTitle>
           </CardHeader>

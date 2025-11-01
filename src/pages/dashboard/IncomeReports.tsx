@@ -8,8 +8,14 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Label } from "@/components/ui/label";
 import { DatePicker } from "@/components/ui/date-picker";
 import { toast } from "sonner";
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
+import { BarChart, Bar, XAxis, CartesianGrid } from "recharts";
 import { formatCurrency } from "@/lib/format";
+import {
+  ChartConfig,
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+} from "@/components/ui/chart";
 
 interface Income {
   id: string;
@@ -110,6 +116,13 @@ export default function IncomeReports() {
     name,
     montant: value,
   }));
+
+  const chartConfig = {
+    montant: {
+      label: "Montant",
+      color: "hsl(var(--income))",
+    },
+  } satisfies ChartConfig;
 
   return (
     <div className="space-y-6">
@@ -254,18 +267,23 @@ export default function IncomeReports() {
                     Aucune donnée disponible
                   </div>
                 ) : (
-                  <ResponsiveContainer width="100%" height={250}>
-                    <BarChart data={chartData}>
-                      <CartesianGrid strokeDasharray="3 3" />
-                      <XAxis dataKey="name" />
-                      <YAxis />
-                      <Tooltip 
-                        formatter={(value: number) => formatCurrency(value, userCurrency)}
+                  <ChartContainer config={chartConfig} className="h-[250px] w-full">
+                    <BarChart accessibilityLayer data={chartData}>
+                      <CartesianGrid vertical={false} />
+                      <XAxis
+                        dataKey="name"
+                        tickLine={false}
+                        tickMargin={10}
+                        axisLine={false}
+                        tickFormatter={(value) => value.slice(0, 10)}
                       />
-                      <Legend />
-                      <Bar dataKey="montant" fill="hsl(var(--income))" />
+                      <ChartTooltip
+                        cursor={false}
+                        content={<ChartTooltipContent hideLabel formatter={(value) => formatCurrency(Number(value), userCurrency)} />}
+                      />
+                      <Bar dataKey="montant" fill="var(--color-montant)" radius={8} />
                     </BarChart>
-                  </ResponsiveContainer>
+                  </ChartContainer>
                 )}
               </CardContent>
             </Card>

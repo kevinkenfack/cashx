@@ -11,6 +11,14 @@ import { Link } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import DashboardSkeleton from "@/components/dashboard/DashboardSkeleton";
 import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip, LineChart, Line, XAxis, YAxis, CartesianGrid, Area, BarChart, Bar } from "recharts";
+import {
+  ChartConfig,
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+  ChartLegend,
+  ChartLegendContent,
+} from "@/components/ui/chart";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import ExpenseForm from "@/components/forms/ExpenseForm";
@@ -40,6 +48,36 @@ export default function Dashboard() {
   const [totalSavings, setTotalSavings] = useState(0);
   const [totalSavingsGlobal, setTotalSavingsGlobal] = useState(0);
   const [budgetsPreview, setBudgetsPreview] = useState<Array<{ id: string; name: string; date: string; amount: number; spent: number }>>([]);
+
+  const monthReportChartConfig = {
+    revenus: {
+      label: "Revenus",
+      color: "hsl(var(--income))",
+    },
+    depenses: {
+      label: "Dépenses",
+      color: "hsl(var(--expense))",
+    },
+    epargne: {
+      label: "Épargne",
+      color: "hsl(var(--info))",
+    },
+  } satisfies ChartConfig;
+
+  const incomeExpenseTrendConfig = {
+    income: {
+      label: "Revenus",
+      color: "hsl(var(--income))",
+    },
+    expense: {
+      label: "Dépenses",
+      color: "hsl(var(--expense))",
+    },
+    savings: {
+      label: "Épargne",
+      color: "hsl(var(--info))",
+    },
+  } satisfies ChartConfig;
 
   // Custom label to draw percentage on each pie slice
   const renderPercentLabel = ({ cx, cy, midAngle, innerRadius, outerRadius, percent }: any) => {
@@ -504,83 +542,62 @@ export default function Dashboard() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="flex flex-col">
           <CardHeader>
             <CardTitle>Dépenses vs Revenus vs Epargne (Total)</CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className="flex-1">
             {incomeExpenseTrend.length === 0 ? (
-              <div className="flex h-[250px] items-center justify-center text-muted-foreground">
+              <div className="flex h-full items-center justify-center text-muted-foreground">
                 Aucune donnée disponible
               </div>
             ) : (
-              <div className="h-[260px]">
-                <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={incomeExpenseTrend} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
-                    <defs>
-                      <linearGradient id="incomeGradient" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="hsl(var(--income))" stopOpacity={0.25} />
-                        <stop offset="100%" stopColor="hsl(var(--income))" stopOpacity={0.02} />
-                      </linearGradient>
-                      <linearGradient id="expenseGradient" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="hsl(var(--expense))" stopOpacity={0.25} />
-                        <stop offset="100%" stopColor="hsl(var(--expense))" stopOpacity={0.02} />
-                      </linearGradient>
-                    </defs>
-                    <XAxis
-                      dataKey="date"
-                      tick={{ fontSize: 10 }}
-                      tickFormatter={(d) => d.slice(5)}
-                      minTickGap={16}
-                    />
-                    <YAxis
-                      tick={{ fontSize: 10 }}
-                      tickFormatter={(v) => `${v >= 1000 ? `${Math.round(v/1000)}k` : v}`}
-                    />
-                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                    <Tooltip
-                      cursor={{ stroke: "hsl(var(--foreground))", strokeOpacity: 0.1, strokeWidth: 2 }}
-                      formatter={(v: number) => formatCurrency(v as number, currency)}
-                      labelFormatter={(l) => l}
-                      wrapperStyle={{ outline: "none", boxShadow: "none" }}
-                      contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 8, color: "hsl(var(--foreground))" }}
-                    />
-                    <Legend />
-                    <Area type="monotone" dataKey="income" stroke="none" fill="url(#incomeGradient)" />
-                    <Area type="monotone" dataKey="expense" stroke="none" fill="url(#expenseGradient)" />
+              <ChartContainer config={incomeExpenseTrendConfig} className="h-full w-full">
+                <LineChart
+                  accessibilityLayer
+                  data={incomeExpenseTrend}
+                  margin={{ left: 12, right: 12, top: 12, bottom: 12 }}
+                >
+                  <CartesianGrid vertical={false} />
+                  <XAxis
+                    dataKey="date"
+                    tickLine={false}
+                    axisLine={false}
+                    tickMargin={8}
+                    tickFormatter={(d) => d.slice(5)}
+                  />
+                  <ChartTooltip
+                    cursor={false}
+                    content={
+                      <ChartTooltipContent
+                        formatter={(value) => formatCurrency(Number(value), currency)}
+                      />
+                    }
+                  />
+                  <ChartLegend content={<ChartLegendContent />} />
                   <Line
-                      type="monotone"
-                      name="Revenus"
-                      dataKey="income"
-                      stroke="hsl(var(--income))"
-                      strokeWidth={3}
-                      dot={false}
-                      activeDot={{ r: 3 }}
-                      strokeLinecap="round"
-                    />
-                    <Line
-                      type="monotone"
-                      name="Dépenses"
-                      dataKey="expense"
-                      stroke="hsl(var(--expense))"
-                      strokeWidth={3}
-                      dot={false}
-                      activeDot={{ r: 3 }}
-                      strokeLinecap="round"
-                    />
-                    <Line
-                      type="monotone"
-                      name="Épargne"
-                      dataKey="savings"
-                      stroke="hsl(var(--info))"
-                      strokeWidth={3}
-                      dot={false}
-                      activeDot={{ r: 3 }}
-                      strokeLinecap="round"
-                    />
-                  </LineChart>
-                </ResponsiveContainer>
-              </div>
+                    dataKey="income"
+                    type="monotone"
+                    stroke="var(--color-income)"
+                    strokeWidth={2}
+                    dot={false}
+                  />
+                  <Line
+                    dataKey="expense"
+                    type="monotone"
+                    stroke="var(--color-expense)"
+                    strokeWidth={2}
+                    dot={false}
+                  />
+                  <Line
+                    dataKey="savings"
+                    type="monotone"
+                    stroke="var(--color-savings)"
+                    strokeWidth={2}
+                    dot={false}
+                  />
+                </LineChart>
+              </ChartContainer>
             )}
           </CardContent>
         </Card>
@@ -596,48 +613,33 @@ export default function Dashboard() {
                 Aucune donnée pour ce mois
               </div>
             ) : (
-              <div className="h-[300px]">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart
-                    data={[{ name: "Mois", revenus: kpis.monthIncome, depenses: kpis.monthExpenses, epargne: totalSavingsGlobal }]}
-                    margin={{ top: 12, right: 12, bottom: 0, left: 0 }}
-                    barCategoryGap={"0%"}
-                    barGap={0}
-                  >
-                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                    <XAxis dataKey="name" tick={{ fontSize: 12 }} />
-                    <YAxis tick={{ fontSize: 12 }} tickFormatter={(v) => `${v >= 1000 ? `${Math.round(v/1000)}k` : v}`}/>
-                    <Tooltip
-                      cursor={false}
-                      formatter={(v: number, n: string, item: any) => [
-                        formatCurrency(v as number, currency),
-                        item?.name ?? n
-                      ]}
-                      wrapperStyle={{ outline: "none", boxShadow: "none" }}
-                      contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 8, color: "hsl(var(--foreground))" }}
-                    />
-                    <Legend content={() => (
-                      <div className="mt-2 flex items-center justify-center gap-6 text-sm">
-                        <div className="flex items-center gap-2">
-                          <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: "hsl(var(--income))" }} />
-                          <span>Revenus</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: "hsl(var(--expense))" }} />
-                          <span>Dépenses</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: "hsl(var(--info))" }} />
-                          <span>Épargne</span>
-                        </div>
-                      </div>
-                    )} />
-                    <Bar dataKey="revenus" name="Revenus" fill="hsl(var(--income))" radius={[6,6,0,0]} />
-                    <Bar dataKey="depenses" name="Dépenses" fill="hsl(var(--expense))" radius={[6,6,0,0]} />
-                    <Bar dataKey="epargne" name="Épargne" fill="hsl(var(--info))" radius={[6,6,0,0]} />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
+              <ChartContainer config={monthReportChartConfig} className="h-[300px] w-full">
+                <BarChart
+                  accessibilityLayer
+                  data={[{ name: "Mois", revenus: kpis.monthIncome, depenses: kpis.monthExpenses, epargne: totalSavingsGlobal }]}
+                  margin={{ top: 12, right: 12, bottom: 0, left: 0 }}
+                >
+                  <CartesianGrid vertical={false} />
+                  <XAxis
+                    dataKey="name"
+                    tickLine={false}
+                    tickMargin={10}
+                    axisLine={false}
+                  />
+                  <ChartTooltip
+                    cursor={false}
+                    content={
+                      <ChartTooltipContent
+                        formatter={(value) => formatCurrency(Number(value), currency)}
+                      />
+                    }
+                  />
+                  <ChartLegend content={<ChartLegendContent />} />
+                  <Bar dataKey="revenus" fill="var(--color-revenus)" radius={8} />
+                  <Bar dataKey="depenses" fill="var(--color-depenses)" radius={8} />
+                  <Bar dataKey="epargne" fill="var(--color-epargne)" radius={8} />
+                </BarChart>
+              </ChartContainer>
             )}
           </CardContent>
         </Card>

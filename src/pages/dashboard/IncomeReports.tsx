@@ -8,7 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Label } from "@/components/ui/label";
 import { DatePicker } from "@/components/ui/date-picker";
 import { toast } from "sonner";
-import { BarChart, Bar, XAxis, CartesianGrid } from "recharts";
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, LabelList } from "recharts";
 import { formatCurrency } from "@/lib/format";
 import {
   ChartConfig,
@@ -257,7 +257,7 @@ export default function IncomeReports() {
               </CardContent>
             </Card>
 
-            <Card className="rounded-xl">
+            <Card className="rounded-xl overflow-hidden">
               <CardHeader>
                 <CardTitle>Par Catégorie</CardTitle>
               </CardHeader>
@@ -268,20 +268,33 @@ export default function IncomeReports() {
                   </div>
                 ) : (
                   <ChartContainer config={chartConfig} className="h-[250px] w-full">
-                    <BarChart accessibilityLayer data={chartData}>
-                      <CartesianGrid vertical={false} />
-                      <XAxis
+                    <BarChart
+                      accessibilityLayer
+                      data={chartData}
+                      layout="vertical"
+                      margin={{ left: 0, right: 0 }}
+                    >
+                      <CartesianGrid horizontal={false} />
+                      <XAxis type="number" dataKey="montant" hide />
+                      <YAxis
                         dataKey="name"
+                        type="category"
                         tickLine={false}
                         tickMargin={10}
                         axisLine={false}
-                        tickFormatter={(value) => value.slice(0, 10)}
+                        hide
                       />
                       <ChartTooltip
                         cursor={false}
                         content={<ChartTooltipContent hideLabel formatter={(value) => formatCurrency(Number(value), userCurrency)} />}
                       />
-                      <Bar dataKey="montant" fill="var(--color-montant)" radius={8} />
+                      <Bar dataKey="montant" fill="var(--color-montant)" radius={5}>
+                        <LabelList
+                          dataKey="name"
+                          position="insideLeft"
+                          style={{ fill: "white", fontWeight: "bold", fontSize: "12px" }}
+                        />
+                      </Bar>
                     </BarChart>
                   </ChartContainer>
                 )}

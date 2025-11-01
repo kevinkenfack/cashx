@@ -292,7 +292,8 @@ export default function ExpenseReports() {
                         <LabelList
                           dataKey="name"
                           position="insideLeft"
-                          style={{ fill: "white", fontWeight: "bold", fontSize: "12px" }}
+                          className="fill-foreground"
+                          fontSize={12}
                         />
                       </Bar>
                     </BarChart>

@@ -79,6 +79,14 @@ export default function IncomeReports() {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user || !startDate || !endDate) return;
 
+    // Format dates in local timezone to avoid UTC offset issues
+    const formatLocalDate = (date: Date) => {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    };
+
     const { data, error } = await supabase
       .from("income")
       .select(`
@@ -88,8 +96,8 @@ export default function IncomeReports() {
         )
       `)
       .eq("user_id", user.id)
-      .gte("date", startDate.toISOString().split('T')[0])
-      .lte("date", endDate.toISOString().split('T')[0])
+      .gte("date", formatLocalDate(startDate))
+      .lte("date", formatLocalDate(endDate))
       .order("date", { ascending: true });
 
     if (error) {
@@ -194,12 +202,12 @@ export default function IncomeReports() {
                 <CardTitle>Par Catégorie</CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="h-[250px] flex items-end justify-around gap-2 px-4">
+                <div className="h-[250px] flex flex-col justify-around gap-2 py-4">
                   {[...Array(5)].map((_, i) => (
                     <Skeleton 
                       key={i} 
-                      className="w-full" 
-                      style={{ height: `${Math.random() * 150 + 50}px` }}
+                      className="h-8" 
+                      style={{ width: `${Math.random() * 60 + 40}%` }}
                     />
                   ))}
                 </div>

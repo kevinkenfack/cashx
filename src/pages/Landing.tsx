@@ -26,7 +26,7 @@ export default function Landing() {
       <section className="container mx-auto px-4 py-16 md:py-24">
         <div className="text-center space-y-6 max-w-3xl mx-auto">
           <h1 className="text-4xl md:text-6xl font-bold bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent">
-            CashX - Gérez vos Finances en Toute Simplicité
+            {siteConfig.name} - Gérez vos Finances en Toute Simplicité
           </h1>
           <p className="text-lg md:text-xl text-muted-foreground">
             Application complète de gestion des finances personnelles. Suivez vos revenus, dépenses, budgets et comptes en temps réel.
@@ -98,8 +98,8 @@ export default function Landing() {
               Prêt à Prendre le Contrôle de Vos Finances ?
             </h2>
             <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-              Rejoignez des milliers d'utilisateurs qui gèrent déjà leurs finances avec CashX.
-            </p>
+              Rejoignez des milliers d'utilisateurs qui gèrent déjà leurs finances avec {siteConfig.name}.
+            </p><br/>
             <Link to="/auth/register">
               <Button size="lg" className="gap-2">
                 Créer un Compte Gratuit <ArrowRight className="w-4 h-4" />
@@ -113,7 +113,7 @@ export default function Landing() {
       <footer className="border-t bg-muted/50 mt-16">
         <div className="container mx-auto px-4 py-8">
           <div className="text-center text-sm text-muted-foreground">
-            <p>© 2025 CashX. Tous droits réservés.</p>
+            <p>© { new Date().getFullYear() } {siteConfig.name} . Tous droits réservés.</p>
           </div>
         </div>
       </footer>

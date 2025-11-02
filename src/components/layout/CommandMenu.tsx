@@ -197,6 +197,7 @@ export default function CommandMenu({ isAdmin, triggerClassName }: CommandMenuPr
         </Sheet>
       ) : (
         <CommandDialog open={open} onOpenChange={setOpen}>
+            <Command className="bg-background">
           <CommandInput placeholder="Tapez une commande ou recherchez..." />
           <CommandList>
             <CommandEmpty>Aucun résultat.</CommandEmpty>
@@ -303,6 +304,7 @@ export default function CommandMenu({ isAdmin, triggerClassName }: CommandMenuPr
               )}
             </CommandGroup>
           </CommandList>
+          </Command>
         </CommandDialog>
       )}
     </>

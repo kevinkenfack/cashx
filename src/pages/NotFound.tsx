@@ -1,7 +1,7 @@
 import { useLocation, Link } from "react-router-dom";
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Home } from "lucide-react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 const NotFound = () => {
   const location = useLocation();
@@ -11,20 +11,21 @@ const NotFound = () => {
   }, [location.pathname]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background">
-      <div className="text-center">
-        <h1 className="mb-4 text-6xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-2xl font-semibold">Page non trouvée</h2>
-        <p className="mt-2 text-muted-foreground">
-          Désolé, la page que vous recherchez n'existe pas.
-        </p>
-        <Link to="/dashboard">
-          <Button className="mt-6 bg-income hover:bg-income/90">
-            <Home className="mr-2 h-4 w-4" />
-            Retour au tableau de bord
-          </Button>
-        </Link>
-      </div>
+   <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-expense/10 via-background to-income/10 p-4">
+      <Card className="w-full max-w-xl text-center">
+        <CardHeader>
+          <div className="mx-auto mb-2 h-40 w-40 rounded-full bg-expense/10 flex items-center justify-center">
+            <span className="text-6xl text-expense bold">404</span>
+          </div>
+          <CardTitle>Page non trouvée</CardTitle>
+          <CardDescription> Désolé, la page que vous recherchez n'existe pas ou a été déplacer.</CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-col sm:flex-row items-center justify-center gap-3">
+          <Link to="/">
+            <Button className="bg-income hover:bg-income/90">Retour à l'accueil</Button>
+          </Link>
+        </CardContent>
+      </Card>
     </div>
   );
 };

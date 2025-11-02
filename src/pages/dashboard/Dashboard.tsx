@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { KPICard } from "@/components/dashboard/KPICard";
 import { TrendingDown, TrendingUp, Wallet, ArrowRight, Plus, DollarSign } from "lucide-react";
 import { formatCurrency, formatDateShort } from "@/lib/format";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import SavingsGoalCard from "@/components/savings/SavingsGoalCard";
@@ -269,7 +269,7 @@ export default function Dashboard() {
       setBalanceTrend(series);
       setIncomeExpenseTrend(incomeExpenseSeries);
 
-      // Récupération des 10 derniers revenus
+      // Récupération des 5 derniers revenus
       const { data: recentIncomesData } = await supabase
         .from("income")
         .select("id, title, date, amount, accounts(name)")
@@ -281,13 +281,13 @@ export default function Dashboard() {
         setRecentIncomes(recentIncomesData);
       }
 
-      // Récupération des 10 dernières dépenses
+      // Récupération des 5 dernières dépenses
       const { data: recentExpensesData } = await supabase
         .from("expenses")
         .select("id, title, date, amount, accounts(name)")
         .eq("user_id", user.id)
         .order("date", { ascending: false })
-        .limit(10);
+        .limit(5);
 
       if (recentExpensesData) {
         setRecentExpenses(recentExpensesData);
@@ -467,7 +467,7 @@ export default function Dashboard() {
       <div className="grid gap-4 md:grid-cols-2">
         <Card className="overflow-hidden">
           <CardHeader>
-            <CardTitle className="text-income">10 Derniers Revenus</CardTitle>
+            <CardTitle className="text-income">5 Derniers Revenus</CardTitle>
           </CardHeader>
           <CardContent className="p-0">
             <div className="overflow-x-auto">
@@ -503,11 +503,19 @@ export default function Dashboard() {
               </Table>
             </div>
           </CardContent>
+          <CardFooter className="flex justify-center border-t border-income/20">
+            <Link to="/dashboard/income">
+              <Button variant="ghost" size="sm" className="gap-2 text-income hover:text-income/80">
+                Voir tout
+                <ArrowRight className="h-4 w-4" />
+              </Button>
+            </Link>
+          </CardFooter>
         </Card>
 
         <Card className="overflow-hidden">
           <CardHeader>
-            <CardTitle className="text-expense">10 Dernières Dépenses</CardTitle>
+            <CardTitle className="text-expense">5 Dernières Dépenses</CardTitle>
           </CardHeader>
           <CardContent className="p-0">
             <div className="overflow-x-auto">
@@ -543,6 +551,14 @@ export default function Dashboard() {
               </Table>
             </div>
           </CardContent>
+          <CardFooter className="flex justify-center border-t border-expense/20">
+            <Link to="/dashboard/expenses">
+              <Button variant="ghost" size="sm" className="gap-2 text-expense hover:text-expense/80">
+                Voir tout
+                <ArrowRight className="h-4 w-4" />
+              </Button>
+            </Link>
+          </CardFooter>
         </Card>
       </div>
 

@@ -503,7 +503,7 @@ export default function Dashboard() {
               </Table>
             </div>
           </CardContent>
-          <CardFooter className="flex justify-center border-t border-income/20">
+          <CardFooter className="flex justify-center border-t border-income/20 py-3">
             <Link to="/dashboard/income">
               <Button variant="ghost" size="sm" className="gap-2 text-income hover:text-income/80">
                 Voir tout
@@ -551,7 +551,7 @@ export default function Dashboard() {
               </Table>
             </div>
           </CardContent>
-          <CardFooter className="flex justify-center border-t border-expense/20">
+          <CardFooter className="flex justify-center border-t border-expense/20 py-3">
             <Link to="/dashboard/expenses">
               <Button variant="ghost" size="sm" className="gap-2 text-expense hover:text-expense/80">
                 Voir tout

@@ -197,9 +197,9 @@ export default function CommandMenu({ isAdmin, triggerClassName }: CommandMenuPr
         </Sheet>
       ) : (
         <CommandDialog open={open} onOpenChange={setOpen}>
-            <Command className="bg-background">
+            <Command className="bg-background [&_[cmdk-list]]:!overflow-y-visible [&_[cmdk-list]]:!overflow-x-hidden">
           <CommandInput placeholder="Tapez une commande ou recherchez..." />
-          <CommandList>
+          <CommandList className="[&::-webkit-scrollbar]:hidden">
             <CommandEmpty>Aucun résultat.</CommandEmpty>
 
             <CommandGroup heading="Navigation">

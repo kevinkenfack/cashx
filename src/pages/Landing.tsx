@@ -21,6 +21,7 @@ export default function Landing() {
             </div>
           </Link>
           <nav className="flex items-center gap-3">
+            {/* Theme toggle */}
             <Button
               variant="outline"
               size="sm"
@@ -28,8 +29,12 @@ export default function Landing() {
               className="flex items-center gap-2"
             >
               {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-              {isDark ? "Clair" : "Sombre"}
+              {/* Texte visible uniquement sur medium+ */}
+              <span className="hidden md:inline">
+                {isDark ? "Clair" : "Sombre"}
+              </span>
             </Button>
+
             <Link to="/auth/register">
               <Button className="gap-2">
                 Commencer <ArrowRight className="w-4 h-4" />

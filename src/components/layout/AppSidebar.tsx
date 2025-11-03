@@ -25,6 +25,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { User, LogOut } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -140,8 +146,9 @@ export function AppSidebar() {
   };
 
   return (
-    <Sidebar collapsible="icon">
-      <SidebarContent className="app-sidebar-scroll overflow-y-auto">
+    <TooltipProvider delayDuration={0}>
+      <Sidebar collapsible="icon">
+        <SidebarContent className="app-sidebar-scroll overflow-y-auto">
         <div className="flex items-center justify-start p-3 w-full">
           {isCollapsed ? (
             <img src="/favicon.png" alt="logo" className="h-6 w-6" />
@@ -155,64 +162,101 @@ export function AppSidebar() {
             <SidebarMenu>
               {/* Dashboard */}
               <SidebarMenuItem>
-                <SidebarMenuButton asChild isActive={isActive("/dashboard")}>
-                  <NavLink to="/dashboard" onClick={handleLinkClick}>
-                    <LayoutDashboard className="h-5 w-5" />
-                    {!isCollapsed && <span className="text-base">Tableau de bord</span>}
-                  </NavLink>
-                </SidebarMenuButton>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <SidebarMenuButton asChild isActive={isActive("/dashboard")}>
+                      <NavLink to="/dashboard" onClick={handleLinkClick}>
+                        <LayoutDashboard className="h-5 w-5" />
+                        {!isCollapsed && <span className="text-base">Tableau de bord</span>}
+                      </NavLink>
+                    </SidebarMenuButton>
+                  </TooltipTrigger>
+                  {isCollapsed && (
+                    <TooltipContent side="right" className="font-medium">
+                      Tableau de bord
+                    </TooltipContent>
+                  )}
+                </Tooltip>
               </SidebarMenuItem>
 
               {/* Transaction */}
               <SidebarMenuItem>
-                <SidebarMenuButton asChild isActive={isActive("/dashboard/transaction")}>
-                  <NavLink to="/dashboard/transaction" onClick={handleLinkClick}>
-                    <ArrowLeftRight className="h-5 w-5" />
-                    {!isCollapsed && <span className="text-base">Transaction</span>}
-                  </NavLink>
-                </SidebarMenuButton>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <SidebarMenuButton asChild isActive={isActive("/dashboard/transaction")}>
+                      <NavLink to="/dashboard/transaction" onClick={handleLinkClick}>
+                        <ArrowLeftRight className="h-5 w-5" />
+                        {!isCollapsed && <span className="text-base">Transaction</span>}
+                      </NavLink>
+                    </SidebarMenuButton>
+                  </TooltipTrigger>
+                  {isCollapsed && (
+                    <TooltipContent side="right" className="font-medium">
+                      Transaction
+                    </TooltipContent>
+                  )}
+                </Tooltip>
               </SidebarMenuItem>
 
               {/* Notifications */}
               <SidebarMenuItem>
-                <SidebarMenuButton asChild isActive={isActive("/dashboard/notifications")}>
-                  <NavLink to="/dashboard/notifications" onClick={handleLinkClick}>
-                    <div className="relative">
-                      <Bell className="h-5 w-5" />
-                      {unreadNotifications > 0 && (
-                        <span className="absolute -top-1 -right-1 h-4 w-4 rounded-full bg-destructive text-destructive-foreground text-xs flex items-center justify-center font-medium">
-                          {unreadNotifications}
-                        </span>
-                      )}
-                    </div>
-                    {!isCollapsed && (
-                      <div className="flex items-center justify-between flex-1">
-                        <span className="text-base">Notifications</span>
-                        {unreadNotifications > 0 && (
-                          <span className="bg-destructive text-destructive-foreground text-xs px-2 py-0.5 rounded-full font-medium">
-                            {unreadNotifications}
-                          </span>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <SidebarMenuButton asChild isActive={isActive("/dashboard/notifications")}>
+                      <NavLink to="/dashboard/notifications" onClick={handleLinkClick}>
+                        <div className="relative">
+                          <Bell className="h-5 w-5" />
+                          {unreadNotifications > 0 && (
+                            <span className="absolute -top-1 -right-1 h-4 w-4 rounded-full bg-destructive text-destructive-foreground text-xs flex items-center justify-center font-medium">
+                              {unreadNotifications}
+                            </span>
+                          )}
+                        </div>
+                        {!isCollapsed && (
+                          <div className="flex items-center justify-between flex-1">
+                            <span className="text-base">Notifications</span>
+                            {unreadNotifications > 0 && (
+                              <span className="bg-destructive text-destructive-foreground text-xs px-2 py-0.5 rounded-full font-medium">
+                                {unreadNotifications}
+                              </span>
+                            )}
+                          </div>
                         )}
-                      </div>
-                    )}
-                  </NavLink>
-                </SidebarMenuButton>
+                      </NavLink>
+                    </SidebarMenuButton>
+                  </TooltipTrigger>
+                  {isCollapsed && (
+                    <TooltipContent side="right" className="font-medium">
+                      Notifications
+                      {unreadNotifications > 0 && ` (${unreadNotifications})`}
+                    </TooltipContent>
+                  )}
+                </Tooltip>
               </SidebarMenuItem>
 
               {/* Money (Collapsible) */}
               <Collapsible defaultOpen={isParentActive(["/dashboard/income", "/dashboard/expenses"])} className="group/collapsible">
                 <SidebarMenuItem>
-                  <CollapsibleTrigger asChild>
-                    <SidebarMenuButton>
-                      <Wallet className="h-5 w-5" />
-                      {!isCollapsed && (
-                        <>
-                          <span className="text-base">Money</span>
-                          <ChevronDown className="ml-auto h-4 w-4 transition-transform group-data-[state=open]/collapsible:rotate-180" />
-                        </>
-                      )}
-                    </SidebarMenuButton>
-                  </CollapsibleTrigger>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <CollapsibleTrigger asChild>
+                        <SidebarMenuButton>
+                          <Wallet className="h-5 w-5" />
+                          {!isCollapsed && (
+                            <>
+                              <span className="text-base">Money</span>
+                              <ChevronDown className="ml-auto h-4 w-4 transition-transform group-data-[state=open]/collapsible:rotate-180" />
+                            </>
+                          )}
+                        </SidebarMenuButton>
+                      </CollapsibleTrigger>
+                    </TooltipTrigger>
+                    {isCollapsed && (
+                      <TooltipContent side="right" className="font-medium">
+                        Money
+                      </TooltipContent>
+                    )}
+                  </Tooltip>
                   {!isCollapsed && (
                     <CollapsibleContent>
                       <SidebarMenuSub>
@@ -234,38 +278,65 @@ export function AppSidebar() {
 
               {/* Comptes */}
               <SidebarMenuItem>
-                <SidebarMenuButton asChild isActive={isActive("/dashboard/accounts")}>
-                  <NavLink to="/dashboard/accounts" onClick={handleLinkClick}>
-                    <CreditCard className="h-5 w-5" />
-                    {!isCollapsed && <span className="text-base">Comptes</span>}
-                  </NavLink>
-                </SidebarMenuButton>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <SidebarMenuButton asChild isActive={isActive("/dashboard/accounts")}>
+                      <NavLink to="/dashboard/accounts" onClick={handleLinkClick}>
+                        <CreditCard className="h-5 w-5" />
+                        {!isCollapsed && <span className="text-base">Comptes</span>}
+                      </NavLink>
+                    </SidebarMenuButton>
+                  </TooltipTrigger>
+                  {isCollapsed && (
+                    <TooltipContent side="right" className="font-medium">
+                      Comptes
+                    </TooltipContent>
+                  )}
+                </Tooltip>
               </SidebarMenuItem>
 
               {/* Budget */}
               <SidebarMenuItem>
-                <SidebarMenuButton asChild isActive={isActive("/dashboard/budget")}>
-                  <NavLink to="/dashboard/budget" onClick={handleLinkClick}>
-                    <TrendingUp className="h-5 w-5" />
-                    {!isCollapsed && <span className="text-base">Budget</span>}
-                  </NavLink>
-                </SidebarMenuButton>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <SidebarMenuButton asChild isActive={isActive("/dashboard/budget")}>
+                      <NavLink to="/dashboard/budget" onClick={handleLinkClick}>
+                        <TrendingUp className="h-5 w-5" />
+                        {!isCollapsed && <span className="text-base">Budget</span>}
+                      </NavLink>
+                    </SidebarMenuButton>
+                  </TooltipTrigger>
+                  {isCollapsed && (
+                    <TooltipContent side="right" className="font-medium">
+                      Budget
+                    </TooltipContent>
+                  )}
+                </Tooltip>
               </SidebarMenuItem>
 
               {/* Épargne (Collapsible) */}
               <Collapsible defaultOpen={isParentActive(["/dashboard/savings", "/dashboard/savings-goals"])} className="group/collapsible">
                 <SidebarMenuItem>
-                  <CollapsibleTrigger asChild>
-                    <SidebarMenuButton>
-                      <PiggyBank className="h-5 w-5" />
-                      {!isCollapsed && (
-                        <>
-                          <span className="text-base">Épargne</span>
-                          <ChevronDown className="ml-auto h-4 w-4 transition-transform group-data-[state=open]/collapsible:rotate-180" />
-                        </>
-                      )}
-                    </SidebarMenuButton>
-                  </CollapsibleTrigger>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <CollapsibleTrigger asChild>
+                        <SidebarMenuButton>
+                          <PiggyBank className="h-5 w-5" />
+                          {!isCollapsed && (
+                            <>
+                              <span className="text-base">Épargne</span>
+                              <ChevronDown className="ml-auto h-4 w-4 transition-transform group-data-[state=open]/collapsible:rotate-180" />
+                            </>
+                          )}
+                        </SidebarMenuButton>
+                      </CollapsibleTrigger>
+                    </TooltipTrigger>
+                    {isCollapsed && (
+                      <TooltipContent side="right" className="font-medium">
+                        Épargne
+                      </TooltipContent>
+                    )}
+                  </Tooltip>
                   {!isCollapsed && (
                     <CollapsibleContent>
                       <SidebarMenuSub>
@@ -288,17 +359,26 @@ export function AppSidebar() {
               {/* Catégories (Collapsible) */}
               <Collapsible defaultOpen={isParentActive(["/dashboard/categories/expense", "/dashboard/categories/income"])} className="group/collapsible">
                 <SidebarMenuItem>
-                  <CollapsibleTrigger asChild>
-                    <SidebarMenuButton>
-                      <Tag className="h-5 w-5" />
-                      {!isCollapsed && (
-                        <>
-                          <span className="text-base">Catégories</span>
-                          <ChevronDown className="ml-auto h-4 w-4 transition-transform group-data-[state=open]/collapsible:rotate-180" />
-                        </>
-                      )}
-                    </SidebarMenuButton>
-                  </CollapsibleTrigger>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <CollapsibleTrigger asChild>
+                        <SidebarMenuButton>
+                          <Tag className="h-5 w-5" />
+                          {!isCollapsed && (
+                            <>
+                              <span className="text-base">Catégories</span>
+                              <ChevronDown className="ml-auto h-4 w-4 transition-transform group-data-[state=open]/collapsible:rotate-180" />
+                            </>
+                          )}
+                        </SidebarMenuButton>
+                      </CollapsibleTrigger>
+                    </TooltipTrigger>
+                    {isCollapsed && (
+                      <TooltipContent side="right" className="font-medium">
+                        Catégories
+                      </TooltipContent>
+                    )}
+                  </Tooltip>
                   {!isCollapsed && (
                     <CollapsibleContent>
                       <SidebarMenuSub>
@@ -322,17 +402,26 @@ export function AppSidebar() {
               {/* Rapports (Collapsible) */}
               <Collapsible className="group/collapsible">
                 <SidebarMenuItem>
-                  <CollapsibleTrigger asChild>
-                    <SidebarMenuButton>
-                      <FileText className="h-5 w-5" />
-                      {!isCollapsed && (
-                        <>
-                          <span className="text-base">Rapports</span>
-                          <ChevronDown className="ml-auto h-4 w-4 transition-transform group-data-[state=open]/collapsible:rotate-180" />
-                        </>
-                      )}
-                    </SidebarMenuButton>
-                  </CollapsibleTrigger>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <CollapsibleTrigger asChild>
+                        <SidebarMenuButton>
+                          <FileText className="h-5 w-5" />
+                          {!isCollapsed && (
+                            <>
+                              <span className="text-base">Rapports</span>
+                              <ChevronDown className="ml-auto h-4 w-4 transition-transform group-data-[state=open]/collapsible:rotate-180" />
+                            </>
+                          )}
+                        </SidebarMenuButton>
+                      </CollapsibleTrigger>
+                    </TooltipTrigger>
+                    {isCollapsed && (
+                      <TooltipContent side="right" className="font-medium">
+                        Rapports
+                      </TooltipContent>
+                    )}
+                  </Tooltip>
                   {!isCollapsed && (
                     <CollapsibleContent>
                       <SidebarMenuSub>
@@ -377,7 +466,7 @@ export function AppSidebar() {
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <SidebarMenuButton 
-                    className="w-full !h-auto flex items-center gap-3 p-3 hover:bg-accent/80 transition-all duration-200 rounded-lg group relative overflow-hidden"
+                    className={`w-full !h-auto flex items-center gap-3 hover:bg-accent/80 transition-all duration-200 rounded-lg group relative overflow-hidden ${isCollapsed ? 'justify-center p-2' : 'p-3'}`}
                   >
                     {/* Effet de background au survol qui couvre toute la zone */}
                     <div className="absolute inset-0 bg-gradient-to-r from-primary/5 via-primary/10 to-accent/5 opacity-0 group-hover:opacity-100 transition-opacity duration-200 rounded-lg" />
@@ -456,5 +545,6 @@ export function AppSidebar() {
       </SidebarGroup>
       </SidebarContent>
     </Sidebar>
+    </TooltipProvider>
   );
 }

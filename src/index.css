@@ -52,7 +52,7 @@ All colors MUST be HSL.
 
     --border: 214.3 31.8% 91.4%;
     --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
+    --ring: 240 4.9% 83.9%; /* zinc-300 */
 
     --radius: 0.75rem;
 
@@ -111,7 +111,7 @@ All colors MUST be HSL.
 
     --border: 0 0% 15%;
     --input: 0 0% 15%;
-    --ring: 0 0% 83.9%;
+    --ring: 240 5.2% 33.9%; /* zinc-600 */
     
     --sidebar-background: 0 0% 0%;
     --sidebar-foreground: 0 0% 98%;

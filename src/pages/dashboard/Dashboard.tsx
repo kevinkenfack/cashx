@@ -275,7 +275,7 @@ export default function Dashboard() {
         .select("id, title, date, amount, accounts(name)")
         .eq("user_id", user.id)
         .order("date", { ascending: false })
-        .limit(10);
+        .limit(5);
 
       if (recentIncomesData) {
         setRecentIncomes(recentIncomesData);

@@ -52,6 +52,7 @@ export default function Accounts() {
   const [transferSourceId, setTransferSourceId] = useState("");
   const [transferDestId, setTransferDestId] = useState("");
   const [transferAmount, setTransferAmount] = useState("");
+  const [transferFee, setTransferFee] = useState("");
   const [currencyCode, setCurrencyCode] = useState<string>("EUR");
   const [currencyLoaded, setCurrencyLoaded] = useState<boolean>(false);
   const [historyDialogOpen, setHistoryDialogOpen] = useState(false);
@@ -94,6 +95,8 @@ export default function Accounts() {
     setTransferring(true);
     try {
       const amount = parseFloat(transferAmount || "0");
+      const fee = parseFloat(transferFee || "0");
+      
       if (!transferSourceId || !transferDestId) {
         toast.error("Sélectionnez les deux comptes");
         return;
@@ -104,6 +107,10 @@ export default function Accounts() {
       }
       if (!amount || amount <= 0) {
         toast.error("Montant invalide");
+        return;
+      }
+      if (fee < 0) {
+        toast.error("Les frais ne peuvent pas être négatifs");
         return;
       }
 
@@ -120,19 +127,22 @@ export default function Accounts() {
         toast.error("Comptes introuvables");
         return;
       }
-      if (Number(src.balance) < amount) {
-        toast.error("Solde insuffisant sur le compte source");
+      
+      // Check if source has enough balance for amount + fee
+      const totalDebit = amount + fee;
+      if (Number(src.balance) < totalDebit) {
+        toast.error(`Solde insuffisant sur le compte source (besoin: ${totalDebit}, disponible: ${src.balance})`);
         return;
       }
 
-      // Update source (debit)
+      // Update source (debit amount + fee)
       const { error: debitErr } = await supabase
         .from("accounts")
-        .update({ balance: Number(src.balance) - amount })
+        .update({ balance: Number(src.balance) - totalDebit })
         .eq("id", transferSourceId);
       if (debitErr) throw debitErr;
 
-      // Update destination (credit)
+      // Update destination (credit only the transfer amount, not the fee)
       const { error: creditErr } = await supabase
         .from("accounts")
         .update({ balance: Number(dst.balance) + amount })
@@ -149,17 +159,23 @@ export default function Accounts() {
           from_account_id: transferSourceId,
           to_account_id: transferDestId,
           amount: amount,
+          fee: fee,
           note: null,
         });
         if (transferErr)
           console.error("Failed to save transfer history:", transferErr);
       }
 
-      toast.success("Transfert effectué avec succès");
+      toast.success(
+        fee > 0 
+          ? `Transfert effectué avec succès (frais: ${formatCurrency(fee, currencyCode)})`
+          : "Transfert effectué avec succès"
+      );
       setTransferDialogOpen(false);
       setTransferSourceId("");
       setTransferDestId("");
       setTransferAmount("");
+      setTransferFee("");
       loadAccounts();
     } catch (error: any) {
       toast.error("Erreur lors du transfert", {
@@ -184,6 +200,7 @@ export default function Accounts() {
           `
           id,
           amount,
+          fee,
           note,
           created_at,
           from_account:from_account_id(id, name),
@@ -412,6 +429,19 @@ export default function Accounts() {
                                       )}
                                     </p>
                                   </div>
+                                  {transfer.fee > 0 && (
+                                    <div className="flex items-center justify-between">
+                                      <span className="text-sm text-muted-foreground">
+                                        Frais
+                                      </span>
+                                      <p className="text-sm font-medium text-destructive">
+                                        {formatCurrency(
+                                          transfer.fee,
+                                          currencyCode
+                                        )}
+                                      </p>
+                                    </div>
+                                  )}
                                 </div>
                               </Card>
                             ))}
@@ -505,6 +535,11 @@ export default function Accounts() {
                                     currencyCode
                                   )}
                                 </p>
+                                {transfer.fee > 0 && (
+                                  <p className="text-sm text-destructive mt-1">
+                                    Frais: {formatCurrency(transfer.fee, currencyCode)}
+                                  </p>
+                                )}
                               </div>
                             </div>
                           </Card>
@@ -614,6 +649,21 @@ export default function Accounts() {
                               }
                             />
                           </div>
+                          <div className="space-y-2">
+                            <Label>Frais (optionnel)</Label>
+                            <Input
+                              type="number"
+                              step="0.01"
+                              placeholder="0"
+                              value={transferFee}
+                              onChange={(e) =>
+                                setTransferFee(e.target.value)
+                              }
+                            />
+                            <p className="text-xs text-muted-foreground">
+                              Ex: frais de retrait Orange Money → Cash
+                            </p>
+                          </div>
                           <Button
                             className="w-full"
                             onClick={handleTransfer}
@@ -717,6 +767,19 @@ export default function Accounts() {
                           value={transferAmount}
                           onChange={(e) => setTransferAmount(e.target.value)}
                         />
+                      </div>
+                      <div className="space-y-2">
+                        <Label>Frais (optionnel)</Label>
+                        <Input
+                          type="number"
+                          step="0.01"
+                          placeholder="0"
+                          value={transferFee}
+                          onChange={(e) => setTransferFee(e.target.value)}
+                        />
+                        <p className="text-xs text-muted-foreground">
+                          Ex: frais de retrait Orange Money → Cash
+                        </p>
                       </div>
                       <Button
                         className="w-full"

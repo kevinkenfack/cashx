@@ -39,6 +39,7 @@ export default function Budget() {
   const navigate = useNavigate();
   const isMobile = useIsMobile();
   const [budgets, setBudgets] = useState<Budget[]>([]);
+  const [allBudgets, setAllBudgets] = useState<Budget[]>([]); // Tous les budgets pour générer les années
   const [categories, setCategories] = useState<Category[]>([]);
   const [expenses, setExpenses] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -47,6 +48,10 @@ export default function Budget() {
   const [userCurrency, setUserCurrency] = useState("EUR");
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
+  
+  // Filter states
+  const [filterMonth, setFilterMonth] = useState<number>(new Date().getMonth());
+  const [filterYear, setFilterYear] = useState<number>(new Date().getFullYear());
 
   // Form states
   const [categoryId, setCategoryId] = useState("");
@@ -57,9 +62,12 @@ export default function Budget() {
     checkAuth();
     fetchUserProfile();
     fetchCategories();
-    fetchBudgets();
     fetchExpenses();
   }, []);
+
+  useEffect(() => {
+    fetchBudgets();
+  }, [filterMonth, filterYear]);
 
   const checkAuth = async () => {
     const { data: { session } } = await supabase.auth.getSession();
@@ -120,7 +128,16 @@ export default function Budget() {
     if (error) {
       toast.error("Erreur lors du chargement des budgets");
     } else {
-      setBudgets(data || []);
+      // Sauvegarder tous les budgets pour générer les années dynamiquement
+      setAllBudgets(data || []);
+      
+      // Filtrer les budgets par mois et année
+      const filtered = (data || []).filter(budget => {
+        const budgetDate = new Date(budget.date);
+        return budgetDate.getMonth() === filterMonth && 
+               budgetDate.getFullYear() === filterYear;
+      });
+      setBudgets(filtered);
     }
     setLoading(false);
   };
@@ -241,6 +258,33 @@ export default function Budget() {
     setAmount("");
     setIsDialogOpen(false);
   };
+
+  const months = [
+    "Janvier", "Février", "Mars", "Avril", "Mai", "Juin",
+    "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"
+  ];
+
+  // Générer les années dynamiquement
+  const currentYear = new Date().getFullYear();
+  const getAvailableYears = () => {
+    if (allBudgets.length === 0) {
+      // Si aucun budget, afficher année actuelle + 2 ans en avant
+      return Array.from({ length: 3 }, (_, i) => currentYear + 2 - i);
+    }
+    
+    // Trouver l'année du budget le plus ancien
+    const oldestYear = Math.min(
+      ...allBudgets.map(b => new Date(b.date).getFullYear())
+    );
+    
+    // Générer de l'année la plus ancienne jusqu'à 2 ans dans le futur
+    const futureYear = currentYear + 2;
+    const yearCount = futureYear - oldestYear + 1;
+    
+    return Array.from({ length: yearCount }, (_, i) => futureYear - i);
+  };
+  
+  const years = getAvailableYears();
 
   return (
     <div className="space-y-6">
@@ -400,6 +444,54 @@ export default function Budget() {
           </Dialog>
         )}
       </div>
+
+      {/* Filtres de mois et année */}
+      <Card className="rounded-xl">
+        <CardContent className="pt-6">
+          <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center">
+            <div className="flex items-center gap-2 flex-1">
+              <span className="text-sm font-medium text-muted-foreground whitespace-nowrap">Période :</span>
+              <div className="flex gap-2 flex-wrap">
+                <Select value={filterMonth.toString()} onValueChange={(value) => setFilterMonth(parseInt(value))}>
+                  <SelectTrigger className="w-[140px] rounded-xl">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {months.map((month, index) => (
+                      <SelectItem key={index} value={index.toString()}>
+                        {month}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <Select value={filterYear.toString()} onValueChange={(value) => setFilterYear(parseInt(value))}>
+                  <SelectTrigger className="w-[100px] rounded-xl">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {years.map((year) => (
+                      <SelectItem key={year} value={year.toString()}>
+                        {year}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              className="rounded-xl"
+              onClick={() => {
+                setFilterMonth(new Date().getMonth());
+                setFilterYear(new Date().getFullYear());
+              }}
+            >
+              Mois actuel
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
 
       {loading ? (
         isMobile ? (

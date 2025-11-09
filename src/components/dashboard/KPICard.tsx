@@ -6,7 +6,7 @@ interface KPICardProps {
   title: string;
   value: string;
   icon: LucideIcon;
-  variant?: "income" | "expense" | "default";
+  variant?: "income" | "expense" | "info" | "default";
   description?: string;
 }
 
@@ -14,18 +14,21 @@ export function KPICard({ title, value, icon: Icon, variant = "default", descrip
   const variantClasses = {
     income: "border-income/20 bg-gradient-to-br from-income/5 to-income/10",
     expense: "border-expense/20 bg-gradient-to-br from-expense/5 to-expense/10",
+    info: "border-info/20 bg-gradient-to-br from-info/5 to-info/10",
     default: "border-border bg-card",
   };
 
   const iconClasses = {
     income: "text-income",
     expense: "text-expense",
+    info: "text-info",
     default: "text-primary",
   };
 
   const valueClasses = {
     income: "text-income",
     expense: "text-expense",
+    info: "text-info",
     default: "text-foreground",
   };
 

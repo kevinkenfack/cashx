@@ -448,47 +448,50 @@ export default function Budget() {
       {/* Filtres de mois et année */}
       <Card className="rounded-xl">
         <CardContent className="pt-6">
-          <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center">
-            <div className="flex items-center gap-2 flex-1">
-              <span className="text-sm font-medium text-muted-foreground whitespace-nowrap">Période :</span>
-              <div className="flex gap-2 flex-wrap">
-                <Select value={filterMonth.toString()} onValueChange={(value) => setFilterMonth(parseInt(value))}>
-                  <SelectTrigger className="w-[140px] rounded-xl">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {months.map((month, index) => (
-                      <SelectItem key={index} value={index.toString()}>
-                        {month}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <Select value={filterYear.toString()} onValueChange={(value) => setFilterYear(parseInt(value))}>
-                  <SelectTrigger className="w-[100px] rounded-xl">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {years.map((year) => (
-                      <SelectItem key={year} value={year.toString()}>
-                        {year}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
+          <div className="flex flex-col gap-4">
+            {/* Label */}
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-medium text-muted-foreground">Période</span>
+              <Button
+                variant="outline"
+                size="sm"
+                className="rounded-xl h-8 text-xs"
+                onClick={() => {
+                  setFilterMonth(new Date().getMonth());
+                  setFilterYear(new Date().getFullYear());
+                }}
+              >
+                Mois actuel
+              </Button>
             </div>
-            <Button
-              variant="outline"
-              size="sm"
-              className="rounded-xl"
-              onClick={() => {
-                setFilterMonth(new Date().getMonth());
-                setFilterYear(new Date().getFullYear());
-              }}
-            >
-              Mois actuel
-            </Button>
+            
+            {/* Sélecteurs */}
+            <div className="grid grid-cols-2 gap-3">
+              <Select value={filterMonth.toString()} onValueChange={(value) => setFilterMonth(parseInt(value))}>
+                <SelectTrigger className="rounded-xl">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {months.map((month, index) => (
+                    <SelectItem key={index} value={index.toString()}>
+                      {month}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Select value={filterYear.toString()} onValueChange={(value) => setFilterYear(parseInt(value))}>
+                <SelectTrigger className="rounded-xl">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {years.map((year) => (
+                    <SelectItem key={year} value={year.toString()}>
+                      {year}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
           </div>
         </CardContent>
       </Card>

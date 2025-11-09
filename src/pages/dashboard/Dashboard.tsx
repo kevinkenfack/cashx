@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { KPICard } from "@/components/dashboard/KPICard";
-import { TrendingDown, TrendingUp, Wallet, ArrowRight, Plus, DollarSign } from "lucide-react";
+import { TrendingDown, TrendingUp, Wallet, ArrowRight, Plus, DollarSign, PiggyBank } from "lucide-react";
 import { formatCurrency, formatDateShort } from "@/lib/format";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -39,6 +39,7 @@ export default function Dashboard() {
     totalExpenses: 0,
     totalIncome: 0,
     balance: 0,
+    monthSavings: 0,
   });
   const [recentIncomes, setRecentIncomes] = useState<any[]>([]);
   const [recentExpenses, setRecentExpenses] = useState<any[]>([]);
@@ -192,7 +193,40 @@ export default function Dashboard() {
       const totalExpenses = expensesData
         ?.reduce((sum, item) => sum + Number(item.amount), 0) || 0;
 
-      const balance = totalIncome - totalExpenses;
+      // Récupération des frais de transfert
+      const { data: transfersData } = await supabase
+        .from("transfers")
+        .select("fee")
+        .eq("user_id", user.id);
+
+      const totalTransferFees = (transfersData || [])
+        .reduce((sum, t) => sum + Number(t.fee || 0), 0);
+
+      // Balance = Revenus - Dépenses - Frais de transfert
+      const balance = totalIncome - totalExpenses - totalTransferFees;
+
+      // Calcul de l'épargne du mois 
+      // (dépôts vers comptes d'épargne + contributions aux objectifs)
+      const { data: monthSavingsTx } = await supabase
+        .from("savings_transactions")
+        .select("amount, date, type")
+        .eq("user_id", user.id)
+        .gte("date", firstDayOfMonth.toISOString());
+
+      const monthSavingsFromTx = (monthSavingsTx || [])
+        .filter((t: any) => t.type === "deposit")
+        .reduce((sum, t) => sum + Number(t.amount), 0);
+
+      const { data: monthSavingsContrib } = await supabase
+        .from("savings_goal_contributions")
+        .select("amount, date")
+        .eq("user_id", user.id)
+        .gte("date", firstDayOfMonth.toISOString());
+
+      const monthSavingsFromContrib = (monthSavingsContrib || [])
+        .reduce((sum, c) => sum + Number(c.amount), 0);
+
+      const monthSavings = monthSavingsFromTx + monthSavingsFromContrib;
 
       setKpis({
         monthExpenses,
@@ -200,6 +234,7 @@ export default function Dashboard() {
         totalExpenses,
         totalIncome,
         balance,
+        monthSavings,
       });
 
       // Calcul de la tendance du solde sur 30 jours (cumul des nets quotidiens)
@@ -304,16 +339,25 @@ export default function Dashboard() {
         setAccounts(accountsData);
       }
 
-      // Récupération des 3 budgets les plus récents et calcul de la progression
+      // Récupération des budgets du mois en cours (max 3)
       const { data: budgetsData } = await supabase
         .from("budgets")
         .select(`id, category_id, date, amount, categories ( name )`)
         .eq("user_id", user.id)
-        .order("date", { ascending: false })
-        .limit(3);
+        .order("date", { ascending: false });
 
       if (budgetsData) {
-        const preview = budgetsData.map((b: any) => {
+        // Filtrer seulement les budgets du mois en cours
+        const currentMonth = now.getMonth();
+        const currentYear = now.getFullYear();
+        
+        const currentMonthBudgets = budgetsData.filter((b: any) => {
+          const budgetDate = new Date(b.date);
+          return budgetDate.getMonth() === currentMonth && 
+                 budgetDate.getFullYear() === currentYear;
+        }).slice(0, 3); // Limiter à 3 budgets
+        
+        const preview = currentMonthBudgets.map((b: any) => {
           const budgetDate = new Date(b.date);
           const month = budgetDate.getMonth();
           const year = budgetDate.getFullYear();
@@ -411,6 +455,13 @@ export default function Dashboard() {
             description="Mois en cours"
           />
           <KPICard
+            title="Épargne du mois"
+            value={formatCurrency(kpis.monthSavings, currency)}
+            icon={PiggyBank}
+            variant="info"
+            description="Mois en cours"
+          />
+          <KPICard
             title="Total dépenses"
             value={formatCurrency(kpis.totalExpenses, currency)}
             icon={TrendingDown}
@@ -423,6 +474,13 @@ export default function Dashboard() {
             icon={TrendingUp}
             variant="income"
             description="Toutes périodes"
+          />
+          <KPICard
+            title="Total Épargne"
+            value={formatCurrency(totalSavingsGlobal, currency)}
+            icon={PiggyBank}
+            variant="info"
+            description="Comptes + Objectifs"
           />
         </div>
 
@@ -458,6 +516,58 @@ export default function Dashboard() {
                 </ResponsiveContainer>
               </div>
             )}
+            
+            {/* Messages et conseils dynamiques */}
+            <div className="mt-6 space-y-3">
+              {kpis.monthIncome > 0 && kpis.monthExpenses > 0 && (
+                <div className="p-3 rounded-lg bg-muted/50 border border-border/50">
+                  <p className="text-xs font-medium text-muted-foreground mb-1">📊 Ce mois</p>
+                  <p className="text-sm">
+                    {kpis.monthIncome > kpis.monthExpenses ? (
+                      <>
+                        <span className="text-income font-semibold">Excédent de {formatCurrency(kpis.monthIncome - kpis.monthExpenses, currency)}</span>
+                        <span className="text-muted-foreground"> • Continuez comme ça !</span>
+                      </>
+                    ) : kpis.monthIncome < kpis.monthExpenses ? (
+                      <>
+                        <span className="text-expense font-semibold">Déficit de {formatCurrency(kpis.monthExpenses - kpis.monthIncome, currency)}</span>
+                        <span className="text-muted-foreground"> • Attention aux dépenses</span>
+                      </>
+                    ) : (
+                      <span className="text-muted-foreground">Revenus = Dépenses • Équilibre parfait</span>
+                    )}
+                  </p>
+                </div>
+              )}
+              
+              {kpis.monthSavings > 0 && kpis.monthIncome > 0 && (
+                <div className="p-3 rounded-lg bg-info/10 border border-info/20">
+                  <p className="text-xs font-medium text-info mb-1">💰 Taux d'épargne</p>
+                  <p className="text-sm">
+                    <span className="text-info font-semibold">{Math.round((kpis.monthSavings / kpis.monthIncome) * 100)}%</span>
+                    <span className="text-muted-foreground"> de vos revenus épargnés</span>
+                  </p>
+                </div>
+              )}
+              
+              {kpis.balance < 0 && (
+                <div className="p-3 rounded-lg bg-destructive/10 border border-destructive/20">
+                  <p className="text-xs font-medium text-destructive mb-1">⚠️ Conseil</p>
+                  <p className="text-sm text-muted-foreground">
+                    Réduisez vos dépenses ou augmentez vos revenus pour améliorer votre situation
+                  </p>
+                </div>
+              )}
+              
+              {kpis.balance > 0 && kpis.monthSavings === 0 && kpis.monthIncome > 0 && (
+                <div className="p-3 rounded-lg bg-warning/10 border border-warning/20">
+                  <p className="text-xs font-medium text-warning mb-1">💡 Suggestion</p>
+                  <p className="text-sm text-muted-foreground">
+                    Pensez à épargner une partie de vos revenus pour vos projets futurs
+                  </p>
+                </div>
+              )}
+            </div>
           </CardContent>
         </Card>
       </div>

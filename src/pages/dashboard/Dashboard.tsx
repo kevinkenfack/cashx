@@ -520,7 +520,7 @@ export default function Dashboard() {
             {/* Messages et conseils dynamiques */}
             <div className="mt-6 space-y-3">
               {kpis.monthIncome > 0 && kpis.monthExpenses > 0 && (
-                <div className="p-3 rounded-lg bg-muted/50 border border-border/50">
+                <div className="p-3 rounded-lg bg-ring/50 border border-border/50">
                   <p className="text-xs font-medium text-muted-foreground mb-1">📊 Ce mois</p>
                   <p className="text-sm">
                     {kpis.monthIncome > kpis.monthExpenses ? (

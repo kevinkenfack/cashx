@@ -27,6 +27,24 @@ interface Income {
   };
 }
 
+const CategoryBarLabel = ({ x = 0, y = 0, height = 0, value }: { x?: number; y?: number; height?: number; value?: string }) => {
+  if (value === undefined || value === null) return null;
+
+  return (
+    <text
+      x={x + 8}
+      y={y + height / 2}
+      fill="hsl(var(--foreground))"
+      fontSize={12}
+      dominantBaseline="middle"
+      textAnchor="start"
+      style={{ pointerEvents: "none", whiteSpace: "nowrap" }}
+    >
+      {value}
+    </text>
+  );
+};
+
 export default function IncomeReports() {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
@@ -275,37 +293,36 @@ export default function IncomeReports() {
                     Aucune donnée disponible
                   </div>
                 ) : (
-                  <ChartContainer config={chartConfig} className="h-[250px] w-full">
-                    <BarChart
-                      accessibilityLayer
-                      data={chartData}
-                      layout="vertical"
-                      margin={{ left: 0, right: 0 }}
-                    >
-                      <CartesianGrid horizontal={false} />
-                      <XAxis type="number" dataKey="montant" hide />
-                      <YAxis
-                        dataKey="name"
-                        type="category"
-                        tickLine={false}
-                        tickMargin={10}
-                        axisLine={false}
-                        hide
-                      />
-                      <ChartTooltip
-                        cursor={false}
-                        content={<ChartTooltipContent hideLabel formatter={(value) => formatCurrency(Number(value), userCurrency)} />}
-                      />
-                      <Bar dataKey="montant" fill="var(--color-montant)" radius={5}>
-                        <LabelList
-                          dataKey="name"
-                          position="insideLeft"
-                          className="fill-foreground"
-                          fontSize={12}
-                        />
-                      </Bar>
-                    </BarChart>
-                  </ChartContainer>
+                  <div className="h-[300px] overflow-y-auto pr-2">
+                    <div style={{ height: `${Math.max(chartData.length * 56, 300)}px` }}>
+                      <ChartContainer config={chartConfig} className="h-full w-full">
+                        <BarChart
+                          accessibilityLayer
+                          data={chartData}
+                          layout="vertical"
+                          margin={{ left: 0, right: 0 }}
+                        >
+                          <CartesianGrid horizontal={false} />
+                          <XAxis type="number" dataKey="montant" hide />
+                          <YAxis
+                            dataKey="name"
+                            type="category"
+                            tickLine={false}
+                            tickMargin={10}
+                            axisLine={false}
+                            hide
+                          />
+                          <ChartTooltip
+                            cursor={false}
+                            content={<ChartTooltipContent hideLabel formatter={(value) => formatCurrency(Number(value), userCurrency)} />}
+                          />
+                          <Bar dataKey="montant" fill="var(--color-montant)" radius={5}>
+                            <LabelList dataKey="name" content={<CategoryBarLabel />} />
+                          </Bar>
+                        </BarChart>
+                      </ChartContainer>
+                    </div>
+                  </div>
                 )}
               </CardContent>
             </Card>
@@ -323,20 +340,23 @@ export default function IncomeReports() {
               ) : (
                 <div className="space-y-2">
                   {incomes.map((income) => (
-                    <div key={income.id} className="flex items-center justify-between rounded-xl border p-4">
-                      <div className="flex-1">
-                        <h4 className="font-medium">{income.title}</h4>
-                        <div className="flex items-center gap-2 mt-1">
+                    <div
+                      key={income.id}
+                      className="flex flex-col gap-3 rounded-xl border p-4 sm:flex-row sm:items-center sm:justify-between"
+                    >
+                      <div className="flex-1 min-w-0">
+                        <h4 className="font-medium break-words">{income.title}</h4>
+                        <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
                           {income.categories && (
-                            <Badge variant="income">{income.categories.name}</Badge>
+                            <Badge variant="income" className="whitespace-nowrap">
+                              {income.categories.name}
+                            </Badge>
                           )}
-                          <span className="text-sm text-muted-foreground">
-                            {new Date(income.date).toLocaleDateString('fr-FR')}
-                          </span>
+                          <span>{new Date(income.date).toLocaleDateString('fr-FR')}</span>
                         </div>
                       </div>
-                      <div className="text-right">
-                        <div className="font-semibold text-income">
+                      <div className="sm:text-right">
+                        <div className="font-semibold text-income break-words">
                           {formatCurrency(income.amount, userCurrency)}
                         </div>
                       </div>

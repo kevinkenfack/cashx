@@ -15,8 +15,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useIsMobile } from "@/hooks/use-mobile";
 import CreateSavingsAccountForm from "@/components/savings/CreateSavingsAccountForm";
 import TransferToSavingsForm from "@/components/savings/TransferToSavingsForm";
+import EditSavingsAccountForm from "@/components/savings/EditSavingsAccountForm";
 import { formatCurrency } from "@/lib/format";
-import { Loader2, PiggyBank, Plus, ArrowDownToLine, Trash2 } from "lucide-react";
+import { Loader2, PiggyBank, Plus, ArrowDownToLine, Trash2, Pencil } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -51,7 +52,9 @@ export default function Savings() {
   const [accountDialogOpen, setAccountDialogOpen] = useState(false);
   const [transferDialogOpen, setTransferDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [selectedAccountId, setSelectedAccountId] = useState<string | null>(null);
+  const [accountToEdit, setAccountToEdit] = useState<SavingsAccount | null>(null);
   const isMobile = useIsMobile();
 
   useEffect(() => {
@@ -276,18 +279,34 @@ export default function Savings() {
             ) : (
               savingsAccounts.map((account) => (
               <Card key={account.id}>
-                <CardHeader className="flex flex-row items-center justify-between pb-2">
-                  <CardTitle className="text-lg">{account.name}</CardTitle>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => {
-                      setSelectedAccountId(account.id);
-                      setDeleteDialogOpen(true);
-                    }}
-                  >
-                    <Trash2 className="h-4 w-4 text-destructive" />
-                  </Button>
+                <CardHeader className="flex flex-row items-center justify-between pb-2 gap-2">
+                  <CardTitle className="text-lg truncate" title={account.name}>
+                    {account.name}
+                  </CardTitle>
+                  <div className="flex items-center gap-1">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => {
+                        setAccountToEdit(account);
+                        setEditDialogOpen(true);
+                      }}
+                      aria-label="Renommer le compte"
+                    >
+                      <Pencil className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => {
+                        setSelectedAccountId(account.id);
+                        setDeleteDialogOpen(true);
+                      }}
+                      aria-label="Supprimer le compte"
+                    >
+                      <Trash2 className="h-4 w-4 text-destructive" />
+                    </Button>
+                  </div>
                 </CardHeader>
                 <CardContent>
                   <p className="text-2xl font-bold">
@@ -352,6 +371,71 @@ export default function Savings() {
         title="Supprimer ce compte d'épargne ?"
         description="Cette action est irréversible. Toutes les données associées à ce compte seront perdues."
       />
+
+      {accountToEdit && (
+        isMobile ? (
+          <Sheet
+            open={editDialogOpen}
+            onOpenChange={(open) => {
+              setEditDialogOpen(open);
+              if (!open) {
+                setAccountToEdit(null);
+              }
+            }}
+          >
+            <SheetContent
+              side="bottom"
+              className="h-auto max-h-[85vh] rounded-t-3xl p-0"
+              onOpenAutoFocus={(e) => e.preventDefault()}
+            >
+              <div className="flex flex-col">
+                <div className="flex justify-center pt-3 pb-2">
+                  <div className="w-10 h-1 bg-gray-400 rounded-full"></div>
+                </div>
+                <div className="px-6 pb-4 flex-shrink-0">
+                  <h2 className="text-xl font-semibold">Renommer le compte</h2>
+                </div>
+                <div className="px-6 pb-6">
+                  <EditSavingsAccountForm
+                    accountId={accountToEdit.id}
+                    initialName={accountToEdit.name}
+                    onSuccess={() => {
+                      setEditDialogOpen(false);
+                      setAccountToEdit(null);
+                      loadData();
+                    }}
+                  />
+                </div>
+              </div>
+            </SheetContent>
+          </Sheet>
+        ) : (
+          <Dialog
+            open={editDialogOpen}
+            onOpenChange={(open) => {
+              setEditDialogOpen(open);
+              if (!open) {
+                setAccountToEdit(null);
+              }
+            }}
+          >
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Renommer le compte</DialogTitle>
+              </DialogHeader>
+              <EditSavingsAccountForm
+                accountId={accountToEdit.id}
+                initialName={accountToEdit.name}
+                onSuccess={() => {
+                  setEditDialogOpen(false);
+                  setAccountToEdit(null);
+                  loadData();
+                }}
+              />
+            </DialogContent>
+          </Dialog>
+        )
+      )}
     </div>
   );
 }

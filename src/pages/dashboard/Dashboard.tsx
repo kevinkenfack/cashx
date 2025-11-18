@@ -426,6 +426,7 @@ export default function Dashboard() {
             className="flex items-center gap-2"
           >
             <TrendingDown className="h-5 w-5" />
+            <span className="sm:hidden text-sm font-semibold">Dépense</span>
             <span className="hidden sm:inline">Ajouter une dépense</span>
           </Button>
           <Button 
@@ -433,6 +434,7 @@ export default function Dashboard() {
             className="flex items-center gap-2 bg-income hover:bg-income/90"
           >
             <TrendingUp className="h-5 w-5" />
+            <span className="sm:hidden text-sm font-semibold">Revenu</span>
             <span className="hidden sm:inline">Ajouter un revenu</span>
           </Button>
         </div>

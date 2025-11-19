@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { KPICard } from "@/components/dashboard/KPICard";
-import { TrendingDown, TrendingUp, Wallet, ArrowRight, Plus, DollarSign, PiggyBank } from "lucide-react";
+import { TrendingDown, TrendingUp, Wallet, ArrowRight, Plus, DollarSign, PiggyBank, Layers, Layers3, Wallet2, ClipboardList, Target, Info } from "lucide-react";
 import { formatCurrency, formatDateShort } from "@/lib/format";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -50,6 +50,15 @@ export default function Dashboard() {
   const [totalSavings, setTotalSavings] = useState(0);
   const [totalSavingsGlobal, setTotalSavingsGlobal] = useState(0);
   const [budgetsPreview, setBudgetsPreview] = useState<Array<{ id: string; name: string; date: string; amount: number; spent: number }>>([]);
+  const [summaryCounts, setSummaryCounts] = useState({
+    expenseCategories: 0,
+    incomeCategories: 0,
+    accounts: 0,
+    budgets: 0,
+    savingsGoals: 0,
+    savingsAccounts: 0,
+  });
+  const [summaryModalOpen, setSummaryModalOpen] = useState(false);
 
   const monthReportChartConfig = {
     revenus: {
@@ -402,6 +411,44 @@ export default function Dashboard() {
       const totalAccounts = (allSavingsAccounts.data || []).reduce((sum: number, a: any) => sum + Number(a.balance || 0), 0);
       const totalGoalsAll = (allSavingsGoals.data || []).reduce((sum: number, g: any) => sum + Number(g.current_amount || 0), 0);
       setTotalSavingsGlobal(totalAccounts + totalGoalsAll);
+
+      const [expenseCatCount, incomeCatCount, userAccountsCount, budgetsCount, goalsCount, savingsAccountsCount] = await Promise.all([
+        supabase
+          .from("categories")
+          .select("id", { count: "exact", head: true })
+          .eq("user_id", user.id)
+          .eq("type", "expense"),
+        supabase
+          .from("categories")
+          .select("id", { count: "exact", head: true })
+          .eq("user_id", user.id)
+          .eq("type", "income"),
+        supabase
+          .from("accounts")
+          .select("id", { count: "exact", head: true })
+          .eq("user_id", user.id),
+        supabase
+          .from("budgets")
+          .select("id", { count: "exact", head: true })
+          .eq("user_id", user.id),
+        supabase
+          .from("savings_goals")
+          .select("id", { count: "exact", head: true })
+          .eq("user_id", user.id),
+        supabase
+          .from("savings_accounts")
+          .select("id", { count: "exact", head: true })
+          .eq("user_id", user.id),
+      ]);
+
+      setSummaryCounts({
+        expenseCategories: expenseCatCount.count || 0,
+        incomeCategories: incomeCatCount.count || 0,
+        accounts: userAccountsCount.count || 0,
+        budgets: budgetsCount.count || 0,
+        savingsGoals: goalsCount.count || 0,
+        savingsAccounts: savingsAccountsCount.count || 0,
+      });
     } catch (error) {
       console.error("Erreur lors du chargement des données:", error);
     } finally {
@@ -413,6 +460,51 @@ export default function Dashboard() {
     return <DashboardSkeleton />;
   }
 
+  const summaryStats = [
+    {
+      title: "Catégories dépenses",
+      value: summaryCounts.expenseCategories.toString(),
+      icon: Layers,
+      variant: "expense" as const,
+      description: "Suivez vos postes de coûts",
+    },
+    {
+      title: "Catégories revenus",
+      value: summaryCounts.incomeCategories.toString(),
+      icon: Layers3,
+      variant: "income" as const,
+      description: "Sources de revenus déclarées",
+    },
+    {
+      title: "Comptes",
+      value: summaryCounts.accounts.toString(),
+      icon: Wallet2,
+      variant: "accounts" as const,
+      description: "Tous vos comptes financiers",
+    },
+    {
+      title: "Budgets",
+      value: summaryCounts.budgets.toString(),
+      icon: ClipboardList,
+      variant: "budgets" as const,
+      description: "Budgets actifs",
+    },
+    {
+      title: "Objectifs d'épargne",
+      value: summaryCounts.savingsGoals.toString(),
+      icon: Target,
+      variant: "goals" as const,
+      description: "Objectifs suivis",
+    },
+    {
+      title: "Comptes d'épargne",
+      value: summaryCounts.savingsAccounts.toString(),
+      icon: PiggyBank,
+      variant: "savings" as const,
+      description: "Comptes d'épargne enregistrés",
+    },
+  ];
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -420,7 +512,7 @@ export default function Dashboard() {
           <h1 className="text-3xl font-bold">Tableau de bord</h1>
           <p className="text-muted-foreground">Vue d'ensemble de vos finances</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button 
             onClick={() => setExpenseDialogOpen(true)}
             variant="destructive"
@@ -438,8 +530,71 @@ export default function Dashboard() {
             <span className="sm:hidden text-sm font-semibold">Revenu</span>
             <span className="hidden sm:inline">Ajouter un revenu</span>
           </Button>
+          <Button
+            variant="outline"
+            className="flex items-center gap-2 bg-sidebar-accent"
+            onClick={() => setSummaryModalOpen(true)}
+          >
+            <Info className="h-5 w-5" />
+            <span className="hidden sm:inline">Résumé global</span>
+          </Button>
         </div>
       </div>
+
+      {isMobile ? (
+        <Sheet open={summaryModalOpen} onOpenChange={setSummaryModalOpen}>
+          <SheetContent
+            side="bottom"
+            className="h-auto max-h-[85vh] rounded-t-3xl p-0"
+            onOpenAutoFocus={(e) => e.preventDefault()}
+          >
+            <div className="flex flex-col">
+              <div className="flex justify-center pt-3 pb-2">
+                <div className="w-10 h-1 bg-gray-400 rounded-full"></div>
+              </div>
+              <div className="px-6 pb-4 flex-shrink-0">
+                <SheetHeader>
+                  <SheetTitle>Résumé global</SheetTitle>
+                </SheetHeader>
+              </div>
+              <div className="px-6 pb-6 max-h-[65vh] overflow-y-auto">
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {summaryStats.map((stat) => (
+                    <KPICard
+                      key={stat.title}
+                      title={stat.title}
+                      value={stat.value}
+                      icon={stat.icon}
+                      variant={stat.variant}
+                      description={stat.description}
+                    />
+                  ))}
+                </div>
+              </div>
+            </div>
+          </SheetContent>
+        </Sheet>
+      ) : (
+        <Dialog open={summaryModalOpen} onOpenChange={setSummaryModalOpen}>
+          <DialogContent className="max-w-4xl">
+            <DialogHeader>
+              <DialogTitle>Résumé global</DialogTitle>
+            </DialogHeader>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {summaryStats.map((stat) => (
+                <KPICard
+                  key={stat.title}
+                  title={stat.title}
+                  value={stat.value}
+                  icon={stat.icon}
+                  variant={stat.variant}
+                  description={stat.description}
+                />
+              ))}
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         <div className="lg:col-span-2 grid gap-4 md:grid-cols-2">

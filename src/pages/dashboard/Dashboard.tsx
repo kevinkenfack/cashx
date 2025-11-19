@@ -466,7 +466,7 @@ export default function Dashboard() {
       value: summaryCounts.expenseCategories.toString(),
       icon: Layers,
       variant: "expense" as const,
-      description: "Suivez vos postes de coûts",
+      description: "Source de dépenses déclarées",
     },
     {
       title: "Catégories revenus",

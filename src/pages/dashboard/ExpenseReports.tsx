@@ -138,10 +138,12 @@ export default function ExpenseReports() {
     return acc;
   }, {} as Record<string, number>);
 
-  const chartData = Object.entries(categoryData).map(([name, value]) => ({
-    name,
-    montant: value,
-  }));
+  const chartData = Object.entries(categoryData)
+    .map(([name, value]) => ({
+      name,
+      montant: value,
+    }))
+    .sort((a, b) => b.montant - a.montant);
 
   const chartConfig = {
     montant: {
@@ -293,7 +295,7 @@ export default function ExpenseReports() {
                     Aucune donnée disponible
                   </div>
                 ) : (
-                  <div className="h-[300px] overflow-y-auto pr-2">
+                  <div className="h-[300px] overflow-y-auto pr-2 app-sidebar-scroll">
                     <div style={{ height: `${Math.max(chartData.length * 56, 300)}px` }}>
                       <ChartContainer config={chartConfig} className="h-full w-full">
                         <BarChart

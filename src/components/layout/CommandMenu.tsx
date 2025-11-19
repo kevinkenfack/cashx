@@ -85,7 +85,7 @@ export default function CommandMenu({ isAdmin, triggerClassName }: CommandMenuPr
               <div className="flex-1 overflow-hidden">
                 <Command className="h-full bg-background border-0">
                   <CommandInput placeholder="Tapez une commande ou recherchez..." className="border-b" />
-                  <CommandList className="max-h-none">
+                  <CommandList className="max-h-none app-sidebar-scroll">
                     <CommandEmpty>Aucun résultat.</CommandEmpty>
 
                     <CommandGroup heading="Navigation">
@@ -199,7 +199,7 @@ export default function CommandMenu({ isAdmin, triggerClassName }: CommandMenuPr
         <CommandDialog open={open} onOpenChange={setOpen}>
             <Command className="bg-background [&_[cmdk-list]]:!overflow-y-visible [&_[cmdk-list]]:!overflow-x-hidden">
           <CommandInput placeholder="Tapez une commande ou recherchez..." />
-          <CommandList className="[&::-webkit-scrollbar]:hidden">
+          <CommandList className="app-sidebar-scroll">
             <CommandEmpty>Aucun résultat.</CommandEmpty>
 
             <CommandGroup heading="Navigation">

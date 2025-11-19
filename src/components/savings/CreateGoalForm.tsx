@@ -40,6 +40,13 @@ export default function CreateGoalForm({ onSuccess }: CreateGoalFormProps) {
     },
   });
 
+  const formatLocalDate = (date: Date) => {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+  };
+
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     setLoading(true);
     try {
@@ -56,7 +63,7 @@ export default function CreateGoalForm({ onSuccess }: CreateGoalFormProps) {
         user_id: user.id,
         name: values.name,
         target_amount: parseFloat(values.targetAmount),
-        deadline: values.deadline.toISOString().split("T")[0],
+        deadline: formatLocalDate(values.deadline),
         current_amount: 0,
       });
 

@@ -316,6 +316,7 @@ export default function Accounts() {
     (sum, acc) => sum + parseFloat(acc.balance || 0),
     0
   );
+  const totalAccounts = accounts.length;
 
   return (
     <div className="space-y-6">
@@ -906,10 +907,14 @@ export default function Accounts() {
         <Wallet className="absolute -right-6 -bottom-6 w-32 h-32 text-primary/5 rotate-12 pointer-events-none" />
 
         {/* Contenu */}
-        <div className="relative p-6">
-          <p className="text-sm font-medium text-muted-foreground mb-2">
-            Solde Total
-          </p>
+        <div className="relative p-6 space-y-2">
+          <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+            <span className="font-medium">Solde Total</span>
+            <span className="text-muted-foreground/60">•</span>
+            <span className="px-3 py-1 rounded-full bg-muted/50 text-xs font-medium text-foreground/80">
+              {totalAccounts} {totalAccounts > 1 ? "comptes" : "compte"}
+            </span>
+          </div>
 
           {currencyLoaded ? (
             <p

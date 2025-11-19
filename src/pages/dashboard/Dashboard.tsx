@@ -333,7 +333,8 @@ export default function Dashboard() {
         .from("accounts")
         .select("id, name, balance")
         .eq("user_id", user.id)
-        .order("name");
+        .order("name")
+        .limit(6);
 
       if (accountsData) {
         setAccounts(accountsData);
@@ -522,7 +523,7 @@ export default function Dashboard() {
             {/* Messages et conseils dynamiques */}
             <div className="mt-6 space-y-3">
               {kpis.monthIncome > 0 && kpis.monthExpenses > 0 && (
-                <div className="p-3 rounded-lg bg-ring/50 border border-border/50">
+                <div className="p-3 rounded-lg bg-ring/50 border border-ring">
                   <p className="text-xs font-medium text-muted-foreground mb-1">📊 Ce mois</p>
                   <p className="text-sm">
                     {kpis.monthIncome > kpis.monthExpenses ? (
@@ -709,6 +710,14 @@ export default function Dashboard() {
               </Table>
             </div>
           </CardContent>
+          <CardFooter className="flex justify-center border-t border-border/50 py-3">
+            <Link to="/dashboard/accounts">
+              <Button variant="ghost" size="sm" className="gap-2">
+                Voir tous les comptes
+                <ArrowRight className="h-4 w-4" />
+              </Button>
+            </Link>
+          </CardFooter>
         </Card>
 
         <Card className="flex flex-col min-h-[400px]">

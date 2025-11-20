@@ -502,7 +502,7 @@ export default function Expenses() {
                     {selectedExpense.description && (
                       <div className="space-y-2">
                         <p className="text-sm text-muted-foreground">Description</p>
-                        <p className="text-base">{selectedExpense.description}</p>
+                        <p className="text-base bg-expense/10 rounded-md p-2">{selectedExpense.description}</p>
                       </div>
                     )}
                   </div>

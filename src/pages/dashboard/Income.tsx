@@ -339,7 +339,7 @@ export default function Income() {
                       {income.categories?.name ? (
                         <Badge
                           variant="outline"
-                          className={`gap-1.5 ${getCategoryBgClass(income.categories.name)}`}
+                          className={`inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 font-medium text-center ${getCategoryBgClass(income.categories.name)}`}
                         >
                           <span
                             className={`size-1.5 rounded-full ${getCategoryDotClass(income.categories.name)}`}
@@ -538,7 +538,7 @@ export default function Income() {
                   {selectedIncome.categories?.name ? (
                     <Badge
                       variant="outline"
-                      className={`gap-1.5 ${getCategoryBgClass(selectedIncome.categories.name)}`}
+                      className={`inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 font-medium text-center ${getCategoryBgClass(selectedIncome.categories.name)}`}
                     >
                       <span
                         className={`size-1.5 rounded-full ${getCategoryDotClass(selectedIncome.categories.name)}`}

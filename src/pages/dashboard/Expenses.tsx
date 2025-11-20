@@ -337,7 +337,7 @@ export default function Expenses() {
                       {expense.categories?.name ? (
                         <Badge
                           variant="outline"
-                          className={`gap-1.5 ${getCategoryBgClass(expense.categories.name)}`}
+                          className={`inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 font-medium text-center ${getCategoryBgClass(expense.categories.name)}`}
                         >
                           <span
                             className={`size-1.5 rounded-full ${getCategoryDotClass(expense.categories.name)}`}
@@ -483,7 +483,7 @@ export default function Expenses() {
                       {selectedExpense.categories?.name ? (
                         <Badge
                           variant="outline"
-                          className={`gap-1.5 ${getCategoryBgClass(selectedExpense.categories.name)}`}
+                          className={`inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 font-medium text-center ${getCategoryBgClass(selectedExpense.categories.name)}`}
                         >
                           <span
                             className={`size-1.5 rounded-full ${getCategoryDotClass(selectedExpense.categories.name)}`}
@@ -536,7 +536,7 @@ export default function Expenses() {
                   {selectedExpense.categories?.name ? (
                     <Badge
                       variant="outline"
-                      className={`gap-1.5 ${getCategoryBgClass(selectedExpense.categories.name)}`}
+                      className={`inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 font-medium text-center ${getCategoryBgClass(selectedExpense.categories.name)}`}
                     >
                       <span
                         className={`size-1.5 rounded-full ${getCategoryDotClass(selectedExpense.categories.name)}`}

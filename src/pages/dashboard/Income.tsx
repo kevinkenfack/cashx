@@ -280,7 +280,7 @@ export default function Income() {
           </div>
         </div>
 
-        <div className="overflow-x-auto -mx-6 px-6 table-scroll">
+        <div className="overflow-x-auto -mx-6 px-6 table-scroll app-sidebar-scroll">
           <Table>
             <TableHeader>
               <TableRow>

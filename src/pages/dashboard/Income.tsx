@@ -280,7 +280,7 @@ export default function Income() {
           </div>
         </div>
 
-        <div className="overflow-x-auto -mx-6 px-6 table-scroll">
+        <div className="overflow-x-auto -mx-6 px-6 table-scroll app-sidebar-scroll">
           <Table>
             <TableHeader>
               <TableRow>
@@ -339,7 +339,7 @@ export default function Income() {
                       {income.categories?.name ? (
                         <Badge
                           variant="outline"
-                          className={`gap-1.5 ${getCategoryBgClass(income.categories.name)}`}
+                          className={`inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 font-medium text-center ${getCategoryBgClass(income.categories.name)}`}
                         >
                           <span
                             className={`size-1.5 rounded-full ${getCategoryDotClass(income.categories.name)}`}
@@ -538,7 +538,7 @@ export default function Income() {
                   {selectedIncome.categories?.name ? (
                     <Badge
                       variant="outline"
-                      className={`gap-1.5 ${getCategoryBgClass(selectedIncome.categories.name)}`}
+                      className={`inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 font-medium text-center ${getCategoryBgClass(selectedIncome.categories.name)}`}
                     >
                       <span
                         className={`size-1.5 rounded-full ${getCategoryDotClass(selectedIncome.categories.name)}`}
@@ -557,7 +557,7 @@ export default function Income() {
                 {selectedIncome.description && (
                   <div className="space-y-2">
                     <p className="text-sm text-muted-foreground">Description</p>
-                    <p className="text-base">{selectedIncome.description}</p>
+                    <p className="text-base bg-income/10 rounded-md p-2">{selectedIncome.description}</p>
                   </div>
                 )}
               </div>

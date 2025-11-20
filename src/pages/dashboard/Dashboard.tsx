@@ -59,6 +59,8 @@ export default function Dashboard() {
     savingsAccounts: 0,
   });
   const [summaryModalOpen, setSummaryModalOpen] = useState(false);
+  const [userFirstName, setUserFirstName] = useState<string>("");
+  const [userLastName, setUserLastName] = useState<string>("");
 
   const monthReportChartConfig = {
     revenus: {
@@ -163,12 +165,14 @@ export default function Dashboard() {
       // Récupération de la devise de l'utilisateur
       const { data: profile } = await supabase
         .from("profiles")
-        .select("currency")
+        .select("currency, first_name, last_name")
         .eq("id", user.id)
         .single();
 
       if (profile) {
         setCurrency(profile.currency);
+        setUserFirstName(profile.first_name || "");
+        setUserLastName(profile.last_name || "");
       }
 
       // Date du premier jour du mois en cours
@@ -509,7 +513,9 @@ export default function Dashboard() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold">Tableau de bord</h1>
+          <h1 className="text-3xl font-bold">
+            {userFirstName ? `Welcome ${userFirstName} 👋` : "Tableau de bord"}
+          </h1>
           <p className="text-muted-foreground">Vue d'ensemble de vos finances</p>
         </div>
         <div className="flex flex-wrap gap-2">

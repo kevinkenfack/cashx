@@ -557,7 +557,7 @@ export default function Income() {
                 {selectedIncome.description && (
                   <div className="space-y-2">
                     <p className="text-sm text-muted-foreground">Description</p>
-                    <p className="text-base">{selectedIncome.description}</p>
+                    <p className="text-base bg-income/10 rounded-md p-2">{selectedIncome.description}</p>
                   </div>
                 )}
               </div>

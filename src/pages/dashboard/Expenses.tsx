@@ -206,7 +206,7 @@ export default function Expenses() {
             </SheetTrigger>
             <SheetContent
               side="bottom"
-              className="h-[90vh] rounded-t-3xl p-0"
+              className="h-[90vh] rounded-t-2xl p-0"
               onOpenAutoFocus={(e) => e.preventDefault()}
             >
               <div className="flex flex-col h-full">
@@ -399,7 +399,7 @@ export default function Expenses() {
         <Sheet open={editDialogOpen} onOpenChange={setEditDialogOpen}>
           <SheetContent
             side="bottom"
-            className="h-[90vh] rounded-t-3xl p-0"
+            className="h-[90vh] rounded-t-2xl p-0"
             onOpenAutoFocus={(e) => e.preventDefault()}
           >
             <div className="flex flex-col h-full">
@@ -453,7 +453,7 @@ export default function Expenses() {
         <Sheet open={viewDialogOpen} onOpenChange={setViewDialogOpen}>
           <SheetContent
             side="bottom"
-            className="h-auto max-h-[85vh] rounded-t-3xl p-0"
+            className="h-auto max-h-[85vh] rounded-t-2xl p-0"
             onOpenAutoFocus={(e) => e.preventDefault()}
           >
             <div className="flex flex-col">

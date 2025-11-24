@@ -157,7 +157,7 @@ export default function Savings() {
                 </SheetTrigger>
                 <SheetContent
                   side="bottom"
-                  className="h-auto max-h-[85vh] rounded-t-3xl p-0"
+                  className="h-auto max-h-[85vh] rounded-t-2xl p-0"
                   onOpenAutoFocus={(e) => e.preventDefault()}
                 >
                   <div className="flex flex-col">
@@ -210,7 +210,7 @@ export default function Savings() {
                 </SheetTrigger>
                 <SheetContent
                   side="bottom"
-                  className="h-auto max-h-[85vh] rounded-t-3xl p-0"
+                  className="h-auto max-h-[85vh] rounded-t-2xl p-0"
                   onOpenAutoFocus={(e) => e.preventDefault()}
                 >
                   <div className="flex flex-col">
@@ -385,7 +385,7 @@ export default function Savings() {
           >
             <SheetContent
               side="bottom"
-              className="h-auto max-h-[85vh] rounded-t-3xl p-0"
+              className="h-auto max-h-[85vh] rounded-t-2xl p-0"
               onOpenAutoFocus={(e) => e.preventDefault()}
             >
               <div className="flex flex-col">

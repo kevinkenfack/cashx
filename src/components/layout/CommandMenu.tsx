@@ -75,7 +75,7 @@ export default function CommandMenu({ isAdmin, triggerClassName }: CommandMenuPr
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetContent
             side="bottom"
-            className="h-[60vh] rounded-t-3xl p-0 bg-background overflow-hidden [&>button]:hidden"
+            className="h-[60vh] rounded-t-2xl p-0 bg-background overflow-hidden [&>button]:hidden"
             onOpenAutoFocus={(e) => e.preventDefault()}
           >
             <div className="flex flex-col h-full bg-background">

@@ -128,7 +128,7 @@ export default function Landing() {
       </section>
 
       {/* PWA Install Prompt */}
-      <PWAInstallPrompt placement="section" />
+      <PWAInstallPrompt />
 
       {/* CTA Section */}
       <section className="container mx-auto px-4 py-16">

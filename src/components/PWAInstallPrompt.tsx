@@ -1,7 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Download, Sparkles, X } from "lucide-react";
+import { Download, X } from "lucide-react";
 import { siteConfig } from "@/config/site";
 
 interface BeforeInstallPromptEvent extends Event {
@@ -11,7 +10,6 @@ interface BeforeInstallPromptEvent extends Event {
 
 type PWAInstallPromptProps = {
   delayMs?: number;
-  placement?: "floating" | "section";
 };
 
 const DISMISS_STORAGE_KEY = "cashx_pwa_prompt_dismissed";
@@ -21,7 +19,7 @@ const isStandaloneMode = () => {
   return window.matchMedia("(display-mode: standalone)").matches || (navigator as any)?.standalone;
 };
 
-const PWAInstallPrompt = ({ delayMs = 10000, placement = "floating" }: PWAInstallPromptProps) => {
+const PWAInstallPrompt = ({ delayMs = 10000 }: PWAInstallPromptProps) => {
   const [installEvent, setInstallEvent] = useState<BeforeInstallPromptEvent | null>(null);
   const [ready, setReady] = useState(false);
   const [dismissed, setDismissed] = useState<boolean>(() => {
@@ -82,70 +80,38 @@ const PWAInstallPrompt = ({ delayMs = 10000, placement = "floating" }: PWAInstal
 
   const shouldDisplay = ready && installEvent && !dismissed && !standalone;
 
-  const containerClasses = useMemo(() => {
-    switch (placement) {
-      case "floating":
-        return "fixed inset-x-0 bottom-6 z-50 flex justify-center px-4";
-      case "section":
-        return "container mx-auto px-4 mt-16";
-      default:
-        return "container mx-auto px-4";
-    }
-  }, [placement]);
-
-  const panelClasses = useMemo(() => {
-    const base =
-      "relative w-full rounded-3xl border border-primary/20 bg-gradient-to-br from-background/95 via-card/95 to-primary/10 dark:from-slate-950/90 dark:via-slate-900/95 dark:to-primary/15 shadow-[0_20px_45px_-20px_rgba(15,23,42,0.5)] backdrop-blur-xl";
-    const padding = placement === "section" ? "p-6 sm:p-8" : "p-5 sm:p-6";
-    const width = placement === "floating" ? "max-w-3xl" : "max-w-5xl";
-    return `${width} ${base} ${padding}`;
-  }, [placement]);
-
-  const layoutClasses = placement === "section" ? "gap-6 flex-col" : "gap-4 flex-col";
-
   if (!shouldDisplay) {
     return null;
   }
 
   return (
-    <div className={containerClasses}>
-      <div className={`${panelClasses} flex flex-col sm:flex-row sm:items-center sm:justify-between ${layoutClasses}`}>
-        <button
-          type="button"
-          aria-label="Fermer"
-          onClick={handleDismiss}
-          className="absolute right-3 top-3 inline-flex h-9 w-9 items-center justify-center rounded-full border border-border/60 bg-background/80 text-muted-foreground transition hover:bg-background"
-        >
-          <X className="h-4 w-4" />
-        </button>
-
-        <div className="flex w-full items-start gap-4 pr-10">
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-            <Sparkles className="h-6 w-6" />
+    <div className="fixed inset-x-0 bottom-5 z-50 flex justify-center px-4">
+      <div className="max-w-xl w-full rounded-2xl border border-border/70 bg-card/95 backdrop-blur shadow-2xl px-5 py-4">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="space-y-1">
+            <p className="text-base font-semibold text-foreground">
+              Installe {siteConfig.name} sur ton écran d’accueil
+            </p>
+            <p className="text-sm text-muted-foreground">
+              Accès rapide, mode hors-ligne et expérience fluide comme une vraie app native.
+            </p>
           </div>
-          <div className="space-y-2">
-            <Badge variant="secondary" className="rounded-full bg-primary/10 text-primary">
-              CashX PWA
-            </Badge>
-            <div>
-              <p className="text-xl font-semibold leading-tight sm:text-2xl">
-                Installe {siteConfig.name} pour une expérience ultra fluide ✨
-              </p>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Accès instantané, notifications natives et mode hors-ligne directement depuis l’écran d’accueil.
-              </p>
-            </div>
-          </div>
-        </div>
 
-        <div className="flex w-full flex-col gap-3 sm:max-w-xs">
-          <Button variant="outline" onClick={handleDismiss} className="w-full rounded-2xl border-border/70 text-muted-foreground">
-            Peut-être plus tard
-          </Button>
-          <Button onClick={handleInstallClick} className="w-full gap-2 rounded-2xl">
-            <Download className="h-4 w-4" />
-            Installer l’application
-          </Button>
+          <div className="flex items-center gap-2 self-start sm:self-auto">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={handleDismiss}
+              aria-label="Fermer"
+              className="h-10 w-10 rounded-full border border-border/60 text-muted-foreground"
+            >
+              <X className="h-4 w-4" />
+            </Button>
+            <Button onClick={handleInstallClick} className="gap-2 rounded-full px-5">
+              <Download className="h-4 w-4" />
+              Installer
+            </Button>
+          </div>
         </div>
       </div>
     </div>

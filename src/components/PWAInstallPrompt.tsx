@@ -90,10 +90,10 @@ const PWAInstallPrompt = ({ delayMs = 10000 }: PWAInstallPromptProps) => {
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1">
             <p className="text-base font-semibold text-foreground">
-              Installe {siteConfig.name} sur ton écran d’accueil
+              Installez {siteConfig.name} 🚀🚀
             </p>
             <p className="text-sm text-muted-foreground">
-              Accès rapide, mode hors-ligne et expérience fluide comme une vraie app native.
+              Installez l’application sur votre téléphone pour un accès plus rapide.
             </p>
           </div>
 
@@ -103,11 +103,11 @@ const PWAInstallPrompt = ({ delayMs = 10000 }: PWAInstallPromptProps) => {
               size="icon"
               onClick={handleDismiss}
               aria-label="Fermer"
-              className="h-10 w-10 rounded-full border border-border/60 text-muted-foreground"
+              className="h-10 w-10 rounded-xl border border-border/60 text-muted-foreground"
             >
               <X className="h-4 w-4" />
             </Button>
-            <Button onClick={handleInstallClick} className="gap-2 rounded-full px-5">
+            <Button onClick={handleInstallClick} className="gap-2 rounded-xl px-5">
               <Download className="h-4 w-4" />
               Installer
             </Button>

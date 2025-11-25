@@ -5,6 +5,8 @@ import { SidebarProvider } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/layout/AppSidebar";
 import { Navbar } from "@/components/layout/Navbar";
 import LayoutSkeleton from "@/components/layout/LayoutSkeleton";
+import PWAInstallPrompt from "@/components/PWAInstallPrompt";
+
 import type { User, Session } from "@supabase/supabase-js";
 
 export default function DashboardLayout() {
@@ -89,6 +91,7 @@ export default function DashboardLayout() {
           <main className="flex-1 p-4 md:p-6 overflow-x-hidden">
             <Outlet />
           </main>
+          <PWAInstallPrompt />
         </div>
       </div>
     </SidebarProvider>

@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, Shield, TrendingUp, PieChart, Sun, Moon } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { useTheme } from "next-themes";
+import PWAInstallPrompt from "@/components/PWAInstallPrompt";
 
 export default function Landing() {
   const { theme, setTheme } = useTheme();
@@ -125,6 +126,9 @@ export default function Landing() {
           </Card>
         </div>
       </section>
+
+      {/* PWA Install Prompt */}
+      <PWAInstallPrompt />
 
       {/* CTA Section */}
       <section className="container mx-auto px-4 py-16">

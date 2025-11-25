@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Download, Smartphone, X } from "lucide-react";
+import { Download, Sparkles, X } from "lucide-react";
 import { siteConfig } from "@/config/site";
 
 interface BeforeInstallPromptEvent extends Event {
@@ -10,10 +10,8 @@ interface BeforeInstallPromptEvent extends Event {
 }
 
 type PWAInstallPromptProps = {
-  /** delay before showing prompt (ms) */
   delayMs?: number;
-  /** layout variant */
-  placement?: "floating" | "section" | "sidebar";
+  placement?: "floating" | "section";
 };
 
 const DISMISS_STORAGE_KEY = "cashx_pwa_prompt_dismissed";
@@ -65,10 +63,9 @@ const PWAInstallPrompt = ({ delayMs = 10000, placement = "floating" }: PWAInstal
     };
   }, []);
 
-  const shouldDisplay = ready && installEvent && !dismissed && !standalone;
-
   const handleInstallClick = async () => {
     if (!installEvent) return;
+
     installEvent.prompt();
     const choice = await installEvent.userChoice;
     if (choice.outcome === "accepted") {
@@ -83,45 +80,28 @@ const PWAInstallPrompt = ({ delayMs = 10000, placement = "floating" }: PWAInstal
     localStorage.setItem(DISMISS_STORAGE_KEY, "true");
   };
 
+  const shouldDisplay = ready && installEvent && !dismissed && !standalone;
+
   const containerClasses = useMemo(() => {
     switch (placement) {
       case "floating":
-        return "fixed inset-x-0 bottom-4 z-50 flex justify-center px-4";
+        return "fixed inset-x-0 bottom-6 z-50 flex justify-center px-4";
       case "section":
-        return "container mx-auto px-4 pb-4";
-      case "sidebar":
-        return "w-full px-3 pb-4";
+        return "container mx-auto px-4 mt-16";
       default:
-        return "container mx-auto px-4 pb-4";
+        return "container mx-auto px-4";
     }
   }, [placement]);
 
   const panelClasses = useMemo(() => {
     const base =
-      "w-full rounded-3xl border border-primary/15 bg-gradient-to-br from-background via-background/95 to-primary/5 shadow-2xl backdrop-blur flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between";
-    switch (placement) {
-      case "floating":
-        return `max-w-xl ${base}`;
-      case "section":
-        return `${base} mt-10`;
-      case "sidebar":
-        return "w-full rounded-2xl border border-primary/15 bg-card/95 shadow-lg flex flex-col gap-3 p-4";
-      default:
-        return base;
-    }
+      "relative w-full rounded-3xl border border-primary/20 bg-gradient-to-br from-background/95 via-card/95 to-primary/10 dark:from-slate-950/90 dark:via-slate-900/95 dark:to-primary/15 shadow-[0_20px_45px_-20px_rgba(15,23,42,0.5)] backdrop-blur-xl";
+    const padding = placement === "section" ? "p-6 sm:p-8" : "p-5 sm:p-6";
+    const width = placement === "floating" ? "max-w-3xl" : "max-w-5xl";
+    return `${width} ${base} ${padding}`;
   }, [placement]);
 
-  const iconClasses = placement === "sidebar"
-    ? "flex h-10 w-10 items-center justify-center rounded-2xl bg-primary/10 text-primary"
-    : "hidden sm:flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary";
-
-  const actionsWrapperClasses = placement === "sidebar"
-    ? "flex items-center gap-2 w-full"
-    : "flex items-center gap-2";
-
-  const installButtonClasses = placement === "sidebar"
-    ? "gap-2 rounded-2xl px-4 py-2 flex-1"
-    : "gap-2 rounded-2xl px-6";
+  const layoutClasses = placement === "section" ? "gap-6 flex-col" : "gap-4 flex-col";
 
   if (!shouldDisplay) {
     return null;
@@ -129,28 +109,42 @@ const PWAInstallPrompt = ({ delayMs = 10000, placement = "floating" }: PWAInstal
 
   return (
     <div className={containerClasses}>
-      <div className={panelClasses}>
-        <div className="flex items-start gap-3">
-          <div className="hidden sm:flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-            <Smartphone className="h-6 w-6" />
+      <div className={`${panelClasses} flex flex-col sm:flex-row sm:items-center sm:justify-between ${layoutClasses}`}>
+        <button
+          type="button"
+          aria-label="Fermer"
+          onClick={handleDismiss}
+          className="absolute right-3 top-3 inline-flex h-9 w-9 items-center justify-center rounded-full border border-border/60 bg-background/80 text-muted-foreground transition hover:bg-background"
+        >
+          <X className="h-4 w-4" />
+        </button>
+
+        <div className="flex w-full items-start gap-4 pr-10">
+          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+            <Sparkles className="h-6 w-6" />
           </div>
-          <div className="space-y-1">
-            <Badge variant="outline" className="rounded-full border-primary/20 text-xs text-primary">
+          <div className="space-y-2">
+            <Badge variant="secondary" className="rounded-full bg-primary/10 text-primary">
               CashX PWA
             </Badge>
-            <p className="text-lg font-semibold">Installez {siteConfig.name} 🚀🚀</p>
-            <p className="text-sm text-muted-foreground">
-             Installez l’application sur votre téléphone pour un accès plus rapide.
-            </p>
+            <div>
+              <p className="text-xl font-semibold leading-tight sm:text-2xl">
+                Installe {siteConfig.name} pour une expérience ultra fluide ✨
+              </p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Accès instantané, notifications natives et mode hors-ligne directement depuis l’écran d’accueil.
+              </p>
+            </div>
           </div>
         </div>
-        <div className="flex items-center gap-2">
-          <Button variant="ghost" size="icon" onClick={handleDismiss} aria-label="Fermer">
-            <X className="h-4 w-4" />
+
+        <div className="flex w-full flex-col gap-3 sm:max-w-xs">
+          <Button variant="outline" onClick={handleDismiss} className="w-full rounded-2xl border-border/70 text-muted-foreground">
+            Peut-être plus tard
           </Button>
-          <Button onClick={handleInstallClick} className="gap-2 rounded-2xl px-6">
+          <Button onClick={handleInstallClick} className="w-full gap-2 rounded-2xl">
             <Download className="h-4 w-4" />
-            Installer
+            Installer l’application
           </Button>
         </div>
       </div>

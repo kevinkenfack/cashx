@@ -52,7 +52,6 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
-import PWAInstallPrompt from "@/components/PWAInstallPrompt";
 
 export function AppSidebar() {
   const { state, isMobile, setOpenMobile } = useSidebar();
@@ -459,10 +458,6 @@ export function AppSidebar() {
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
-
-        <div className="mt-6">
-          <PWAInstallPrompt placement="sidebar" />
-        </div>
 
         <SidebarGroup className="mt-auto border-t border-border/40 pt-3">
         <SidebarGroupContent>

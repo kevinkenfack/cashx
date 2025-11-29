@@ -5,7 +5,7 @@ export const siteConfig = {
   url: "https://cashxpro.vercel.app",
   logo:"/logo.png",
   
-  // Configuration des devises supportées
+  // Configuration des devises supportées (6 principales)
   currencies: [
     { 
       code: "EUR", 
@@ -26,48 +26,6 @@ export const siteConfig = {
       position: "before"
     },
     { 
-      code: "CAD", 
-      symbol: "$", 
-      name: "Dollar canadien",
-      position: "before"
-    },
-    { 
-      code: "AUD", 
-      symbol: "$", 
-      name: "Dollar australien",
-      position: "before"
-    },
-    { 
-      code: "JPY", 
-      symbol: "¥", 
-      name: "Yen japonais",
-      position: "before"
-    },
-    { 
-      code: "CNY", 
-      symbol: "¥", 
-      name: "Yuan chinois",
-      position: "before"
-    },
-    { 
-      code: "INR", 
-      symbol: "₹", 
-      name: "Roupie indienne",
-      position: "before"
-    },
-    { 
-      code: "NGN", 
-      symbol: "₦", 
-      name: "Naira nigérian",
-      position: "before"
-    },
-    { 
-      code: "GHS", 
-      symbol: "₵", 
-      name: "Cedi ghanéen",
-      position: "before"
-    },
-    { 
       code: "XAF", 
       symbol: "FCFA", 
       name: "Franc CFA (BEAC)",
@@ -78,6 +36,12 @@ export const siteConfig = {
       symbol: "FCFA", 
       name: "Franc CFA (BCEAO)",
       position: "after"
+    },
+    { 
+      code: "NGN", 
+      symbol: "₦", 
+      name: "Naira nigérian",
+      position: "before"
     }
   ],
   

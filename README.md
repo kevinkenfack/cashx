@@ -1,77 +1,118 @@
-# Welcome to your Lovable project
+# CashX - Gestion de finance personelle
 
-## Project info
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](http://makeapullrequest.com)
+[![Open Source Love](https://badges.frapsoft.com/os/v1/open-source.svg?v=103)](https://github.com/ellerbrock/open-source-badges/)
 
-**URL**: https://lovable.dev/projects/de7f55e2-d9a6-4879-a9ba-688afd07a55b
+<p align="center">
+  <img src="public/logo.png" alt="CashX Logo" width="200"/>
+</p>
 
-## How can I edit this code?
+CashX est une application web open source de gestion de budget et de suivi des dépenses personnelles. Suivez vos finances en temps réel, catégorisez vos dépenses et atteignez vos objectifs financiers avec une interface moderne et intuitive.
 
-There are several ways of editing your application.
+![cashx](/public/opengraph-image.png)
 
-**Use Lovable**
+## ✨ Fonctionnalités
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/de7f55e2-d9a6-4879-a9ba-688afd07a55b) and start prompting.
+- 📊 Tableau de bord complet avec statistiques financières
+- 💰 Suivi des revenus et dépenses par catégorie
+- 🎯 Définition d'objectifs d'épargne
+- 📱 Interface responsive adaptée à tous les écrans
+- 🔒 Authentification sécurisée avec Supabase
+- 🌐 Application Progressive Web App (PWA) - Installez-la sur votre appareil
+- 📱 Application mobile avec Capacitor (iOS & Android)
+- 🎨 Thème sombre/clair
 
-Changes made via Lovable will be committed automatically to this repo.
+## 🚀 Démarrage rapide
 
-**Use your preferred IDE**
+### Prérequis
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+- Node.js 16+ et npm 8+
+- Compte Supabase (gratuit)
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+### Installation
 
-Follow these steps:
+1. **Cloner le dépôt**
+   ```bash
+   git clone https://github.com/kevinkenfack/cashx.git
+   cd cashx
+   ```
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+2. **Installer les dépendances**
+   ```bash
+   pnpm install
+   ```
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+3. **Configurer les variables d'environnement**
+   Créez un fichier `.env` à la racine du projet avec les variables suivantes :
+   ```env
+   VITE_SUPABASE_URL=votre_url_supabase
+   VITE_SUPABASE_ANON_KEY=votre_anon_key_supabase
+   SUPABASE_SERVICE_ROLE_KEY=
+   VITE_SUPABASE_PROJECT_ID=
+   ```
 
-# Step 3: Install the necessary dependencies.
-npm i
+4. **Démarrer l'application en mode développement**
+   ```bash
+   pnpm dev
+   ```
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+5. **Construire pour la production**
+   ```bash
+   pnpm vite build
+   ```
+
+## 📱 Application mobile
+
+CashX peut être compilé en application mobile native avec Capacitor :
+
+```bash
+# Installer Capacitor si ce n'est pas déjà fait
+pnpm install @capacitor/core @capacitor/cli
+
+# Ajouter les plateformes
+npx cap add android
+npx cap add ios
+
+# Construire et lancer sur un appareil
+npx cap open android  # ou ios
 ```
 
-**Edit a file directly in GitHub**
+## 🛠 Technologies utilisées
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+- ⚡ [Vite](https://vitejs.dev/) - Outil de build ultra-rapide
+- ⚛️ [React 18](https://reactjs.org/) - Bibliothèque JavaScript pour les interfaces utilisateur
+- 🎨 [shadcn/ui](https://ui.shadcn.com/) - Composants UI accessibles et personnalisables
+- 🎨 [Tailwind CSS](https://tailwindcss.com/) - Framework CSS utilitaire
+- 🔥 [Supabase](https://supabase.com/) - Backend as a Service avec base de données temps réel
+- 📦 [TypeScript](https://www.typescriptlang.org/) - JavaScript typé
+- 📱 [Capacitor](https://capacitorjs.com/) - Exécution d'applications web sur mobile
+- 🔄 [React Query](https://tanstack.com/query) - Gestion des données côté client
+- 📅 [date-fns](https://date-fns.org/) - Manipulation des dates
+- 📊 [Recharts](https://recharts.org/) - Bibliothèque de graphiques
 
-**Use GitHub Codespaces**
+## 📄 Licence
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+Ce projet est sous licence MIT - voir le fichier [LICENSE](LICENSE) pour plus de détails.
 
-## What technologies are used for this project?
+## 🤝 Contribuer
 
-This project is built with:
+Les contributions sont les bienvenues ! Voici comment vous pouvez contribuer :
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+1. Forkez le projet
+2. Créez votre branche de fonctionnalité (`git checkout -b feature/AmazingFeature`)
+3. Committez vos changements (`git commit -m 'Add some AmazingFeature'`)
+4. Poussez vers la branche (`git push origin feature/AmazingFeature`)
+5. Ouvrez une Pull Request
 
-## How can I deploy this project?
+## 🙌 Remerciements
 
-Simply open [Lovable](https://lovable.dev/projects/de7f55e2-d9a6-4879-a9ba-688afd07a55b) and click on Share -> Publish.
+- [shadcn/ui](https://ui.shadcn.com/) pour les incroyables composants
+- [Supabase](https://supabase.com/) pour le backend
+- Tous les contributeurs qui ont aidé à améliorer ce projet
 
-## Can I connect a custom domain to my Lovable project?
+---
 
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
-
-```sh
-npx supabase gen types typescript --project-id "qqnhhqquixuvcykwkkva" --schema public > src/integrations/supabase/types.ts
-```
+<p align="center">
+  Fait avec ❤️ pour une meilleure gestion financière
+</p>

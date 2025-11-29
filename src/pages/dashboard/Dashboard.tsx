@@ -764,7 +764,7 @@ export default function Dashboard() {
                   ) : (
                     recentIncomes.map((income) => (
                       <TableRow key={income.id}>
-                        <TableCell className="font-medium whitespace-nowrap">{income.title}</TableCell>
+                        <TableCell className="font-medium whitespace-nowrap">{truncateText(income.title, 30)}</TableCell>
                         <TableCell className="whitespace-nowrap">{formatDateShort(income.date)}</TableCell>
                         <TableCell className="whitespace-nowrap">{income.accounts?.name || "N/A"}</TableCell>
                         <TableCell className="text-right font-semibold text-income whitespace-nowrap">

@@ -12,7 +12,7 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { DatePicker } from "@/components/ui/date-picker";
 import { toast } from "sonner";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Plus, Pencil, Trash2, TrendingUp } from "lucide-react";
+import { Loader2, Plus, Pencil, Trash2, TrendingUp } from "lucide-react";
 import { formatCurrency } from "@/lib/format";
 import { Progress } from "@/components/ui/progress";
 import { DeleteConfirmDialog } from "@/components/ui/delete-confirm-dialog";
@@ -48,6 +48,7 @@ export default function Budget() {
   const [userCurrency, setUserCurrency] = useState("EUR");
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
   
   // Filter states
   const [filterMonth, setFilterMonth] = useState<number>(new Date().getMonth());
@@ -175,49 +176,58 @@ export default function Budget() {
     return spent;
   };
 
+  const formatLocalDate = (date: Date) => {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (!categoryId || !selectedDate || !amount) {
-      toast.error("Veuillez remplir tous les champs obligatoires");
+      toast.warning("Veuillez remplir tous les champs obligatoires");
       return;
     }
 
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return;
 
+    setIsSaving(true);
+
     const budgetData = {
       user_id: user.id,
       category_id: categoryId,
-      date: selectedDate.toISOString().split('T')[0],
+      date: formatLocalDate(selectedDate),
       amount: parseFloat(amount),
     };
 
-    if (editingBudget) {
-      const { error } = await supabase
-        .from("budgets")
-        .update(budgetData)
-        .eq("id", editingBudget.id);
+    try {
+      if (editingBudget) {
+        const { error } = await supabase
+          .from("budgets")
+          .update(budgetData)
+          .eq("id", editingBudget.id);
 
-      if (error) {
-        toast.error("Erreur lors de la modification du budget");
-      } else {
+        if (error) throw error;
         toast.success("Budget modifié avec succès !");
-        resetForm();
-        fetchBudgets();
-      }
-    } else {
-      const { error } = await supabase
-        .from("budgets")
-        .insert([budgetData]);
-
-      if (error) {
-        toast.error("Erreur lors de la création du budget");
       } else {
+        const { error } = await supabase
+          .from("budgets")
+          .insert([budgetData]);
+
+        if (error) throw error;
         toast.success("Budget créé avec succès !");
-        resetForm();
-        fetchBudgets();
       }
+
+      resetForm();
+      fetchBudgets();
+    } catch (error) {
+      console.error("Erreur lors de l'enregistrement du budget:", error);
+      toast.error(editingBudget ? "Erreur lors de la modification du budget" : "Erreur lors de la création du budget");
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -435,7 +445,8 @@ export default function Budget() {
                   <Button type="button" variant="outline" onClick={resetForm} className="rounded-xl">
                     Annuler
                   </Button>
-                  <Button type="submit" className="rounded-xl">
+                  <Button type="submit" className="rounded-xl" disabled={isSaving}>
+                    {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                     {editingBudget ? "Modifier" : "Créer"}
                   </Button>
                 </div>

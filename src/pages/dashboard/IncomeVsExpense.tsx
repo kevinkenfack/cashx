@@ -119,17 +119,17 @@ export default function IncomeVsExpense() {
               <CardTitle>Statistiques Globales</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="flex items-center justify-between rounded-xl bg-income/10 p-4">
-                <Skeleton className="h-6 w-32" />
-                <Skeleton className="h-8 w-40" />
+              <div className="flex flex-col gap-3 rounded-xl bg-income/10 p-4 sm:flex-row sm:items-center sm:justify-between">
+                <Skeleton className="h-5 w-32 sm:w-40" />
+                <Skeleton className="h-7 w-24 sm:w-32" />
               </div>
-              <div className="flex items-center justify-between rounded-xl bg-expense/10 p-4">
-                <Skeleton className="h-6 w-32" />
-                <Skeleton className="h-8 w-40" />
+              <div className="flex flex-col gap-3 rounded-xl bg-expense/10 p-4 sm:flex-row sm:items-center sm:justify-between">
+                <Skeleton className="h-5 w-32 sm:w-40" />
+                <Skeleton className="h-7 w-24 sm:w-32" />
               </div>
-              <div className="flex items-center justify-between rounded-xl bg-muted/50 p-4">
-                <Skeleton className="h-6 w-24" />
-                <Skeleton className="h-8 w-40" />
+              <div className="flex flex-col gap-3 rounded-xl bg-muted/50 p-4 sm:flex-row sm:items-center sm:justify-between">
+                <Skeleton className="h-5 w-28 sm:w-36" />
+                <Skeleton className="h-7 w-24 sm:w-32" />
               </div>
             </CardContent>
           </Card>
@@ -140,13 +140,11 @@ export default function IncomeVsExpense() {
               <CardTitle>Répartition</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="flex h-[300px] items-center justify-center">
-                <div className="space-y-4 text-center">
-                  <Skeleton className="h-48 w-48 rounded-full mx-auto" />
-                  <div className="flex justify-center gap-4">
-                    <Skeleton className="h-4 w-24" />
-                    <Skeleton className="h-4 w-24" />
-                  </div>
+              <div className="flex h-[260px] flex-col items-center justify-center gap-4 sm:h-[300px]">
+                <Skeleton className="h-40 w-40 rounded-full sm:h-48 sm:w-48" />
+                <div className="flex w-full flex-wrap items-center justify-center gap-3">
+                  <Skeleton className="h-4 w-20 sm:w-24" />
+                  <Skeleton className="h-4 w-20 sm:w-24" />
                 </div>
               </div>
             </CardContent>

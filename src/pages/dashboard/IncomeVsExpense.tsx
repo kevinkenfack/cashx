@@ -29,14 +29,18 @@ export default function IncomeVsExpense() {
   }, []);
 
   const checkAuth = async () => {
-    const { data: { session } } = await supabase.auth.getSession();
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
     if (!session) {
       navigate("/auth/login");
     }
   };
 
   const fetchUserProfile = async () => {
-    const { data: { user } } = await supabase.auth.getUser();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
     if (user) {
       const { data: profile } = await supabase
         .from("profiles")
@@ -51,7 +55,9 @@ export default function IncomeVsExpense() {
 
   const fetchData = async () => {
     setLoading(true);
-    const { data: { user } } = await supabase.auth.getUser();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
     if (!user) return;
 
     // Fetch total income
@@ -63,7 +69,8 @@ export default function IncomeVsExpense() {
     if (incomeError) {
       toast.error("Erreur lors du chargement des revenus");
     } else {
-      const total = incomeData?.reduce((sum, item) => sum + Number(item.amount), 0) || 0;
+      const total =
+        incomeData?.reduce((sum, item) => sum + Number(item.amount), 0) || 0;
       setTotalIncome(total);
     }
 
@@ -76,7 +83,8 @@ export default function IncomeVsExpense() {
     if (expenseError) {
       toast.error("Erreur lors du chargement des dépenses");
     } else {
-      const total = expenseData?.reduce((sum, item) => sum + Number(item.amount), 0) || 0;
+      const total =
+        expenseData?.reduce((sum, item) => sum + Number(item.amount), 0) || 0;
       setTotalExpense(total);
     }
 
@@ -85,7 +93,11 @@ export default function IncomeVsExpense() {
 
   const chartData = [
     { category: "revenus", value: totalIncome, fill: "var(--color-revenus)" },
-    { category: "depenses", value: totalExpense, fill: "var(--color-depenses)" },
+    {
+      category: "depenses",
+      value: totalExpense,
+      fill: "var(--color-depenses)",
+    },
   ];
 
   const chartConfig = {
@@ -157,23 +169,35 @@ export default function IncomeVsExpense() {
               <CardTitle>Statistiques Globales</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="flex items-center justify-between rounded-xl bg-income/10 p-4">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 rounded-xl bg-income/10 p-4">
                 <span className="font-medium text-income">Total Revenus</span>
-                <span className="text-2xl font-bold text-income">
+                <span className="text-xl sm:text-2xl font-bold text-income">
                   {formatCurrency(totalIncome, userCurrency)}
                 </span>
               </div>
-              <div className="flex items-center justify-between rounded-xl bg-expense/10 p-4">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 rounded-xl bg-expense/10 p-4">
                 <span className="font-medium text-expense">Total Dépenses</span>
-                <span className="text-2xl font-bold text-expense">
+                <span className="text-xl sm:text-2xl font-bold text-expense">
                   {formatCurrency(totalExpense, userCurrency)}
                 </span>
               </div>
-              <div className={`flex items-center justify-between rounded-xl p-4 ${balance >= 0 ? 'bg-income/10' : 'bg-expense/10'}`}>
-                <span className={`font-medium ${balance >= 0 ? 'text-income' : 'text-expense'}`}>
+              <div
+                className={`flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 rounded-xl p-4 ${
+                  balance >= 0 ? "bg-income/10" : "bg-expense/10"
+                }`}
+              >
+                <span
+                  className={`font-medium ${
+                    balance >= 0 ? "text-income" : "text-expense"
+                  }`}
+                >
                   Solde
                 </span>
-                <span className={`text-2xl font-bold ${balance >= 0 ? 'text-income' : 'text-expense'}`}>
+                <span
+                  className={`text-xl sm:text-2xl font-bold ${
+                    balance >= 0 ? "text-income" : "text-expense"
+                  }`}
+                >
                   {formatCurrency(balance, userCurrency)}
                 </span>
               </div>
@@ -200,7 +224,9 @@ export default function IncomeVsExpense() {
                       content={
                         <ChartTooltipContent
                           hideLabel
-                          formatter={(value) => formatCurrency(Number(value), userCurrency)}
+                          formatter={(value) =>
+                            formatCurrency(Number(value), userCurrency)
+                          }
                         />
                       }
                     />

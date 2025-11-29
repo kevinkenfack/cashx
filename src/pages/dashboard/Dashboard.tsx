@@ -25,7 +25,7 @@ import ExpenseForm from "@/components/forms/ExpenseForm";
 import IncomeForm from "@/components/forms/IncomeForm";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Progress } from "@/components/ui/progress";
-import { cn } from "@/lib/utils";
+import { truncateText } from '@/lib/utils';
 
 export default function Dashboard() {
   const isMobile = useIsMobile();
@@ -812,7 +812,7 @@ export default function Dashboard() {
                   ) : (
                     recentExpenses.map((expense) => (
                       <TableRow key={expense.id}>
-                        <TableCell className="font-medium whitespace-nowrap">{expense.title}</TableCell>
+                        <TableCell className="font-medium whitespace-nowrap">{truncateText(expense.title, 30)}</TableCell>
                         <TableCell className="whitespace-nowrap">{formatDateShort(expense.date)}</TableCell>
                         <TableCell className="whitespace-nowrap">{expense.accounts?.name || "N/A"}</TableCell>
                         <TableCell className="text-right font-semibold text-expense whitespace-nowrap">

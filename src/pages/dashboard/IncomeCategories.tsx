@@ -12,7 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { Plus, Pencil, Trash2 } from "lucide-react";
+import { Loader2, Plus, Pencil, Trash2 } from "lucide-react";
 import { DeleteConfirmDialog } from "@/components/ui/delete-confirm-dialog";
 
 interface Category {
@@ -32,6 +32,7 @@ export default function IncomeCategories() {
   const [name, setName] = useState("");
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
     checkAuth();
@@ -76,37 +77,39 @@ export default function IncomeCategories() {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return;
 
+    setIsSaving(true);
+
     const categoryData = {
       user_id: user.id,
       name: name.trim(),
       type: "income",
     };
 
-    if (editingCategory) {
-      const { error } = await supabase
-        .from("categories")
-        .update({ name: name.trim() })
-        .eq("id", editingCategory.id);
+    try {
+      if (editingCategory) {
+        const { error } = await supabase
+          .from("categories")
+          .update({ name: name.trim() })
+          .eq("id", editingCategory.id);
 
-      if (error) {
-        toast.error("Erreur lors de la modification de la catégorie");
-      } else {
+        if (error) throw error;
         toast.success("Catégorie modifiée avec succès !");
-        resetForm();
-        fetchCategories();
-      }
-    } else {
-      const { error } = await supabase
-        .from("categories")
-        .insert([categoryData]);
-
-      if (error) {
-        toast.error("Erreur lors de la création de la catégorie");
       } else {
+        const { error } = await supabase
+          .from("categories")
+          .insert([categoryData]);
+
+        if (error) throw error;
         toast.success("Catégorie créée avec succès !");
-        resetForm();
-        fetchCategories();
       }
+
+      resetForm();
+      fetchCategories();
+    } catch (error) {
+      console.error("Erreur lors de l'enregistrement de la catégorie:", error);
+      toast.error(editingCategory ? "Erreur lors de la modification de la catégorie" : "Erreur lors de la création de la catégorie");
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -195,7 +198,8 @@ export default function IncomeCategories() {
                       <Button type="button" variant="outline" onClick={resetForm} className="rounded-xl">
                         Annuler
                       </Button>
-                      <Button type="submit" className="rounded-xl bg-income hover:bg-income/90">
+                      <Button type="submit" className="rounded-xl bg-income hover:bg-income/90" disabled={isSaving}>
+                        {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                         {editingCategory ? "Modifier" : "Créer"}
                       </Button>
                     </div>
@@ -239,7 +243,8 @@ export default function IncomeCategories() {
                   <Button type="button" variant="outline" onClick={resetForm} className="rounded-xl">
                     Annuler
                   </Button>
-                  <Button type="submit" className="rounded-xl bg-income hover:bg-income/90">
+                  <Button type="submit" className="rounded-xl bg-income hover:bg-income/90" disabled={isSaving}>
+                    {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                     {editingCategory ? "Modifier" : "Créer"}
                   </Button>
                 </div>

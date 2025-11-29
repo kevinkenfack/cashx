@@ -27,6 +27,7 @@ export default function Notifications() {
   const [filter, setFilter] = useState<"all" | "unread">("all");
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [notificationToDelete, setNotificationToDelete] = useState<string | null>(null);
+  const [bulkDeleteDialogOpen, setBulkDeleteDialogOpen] = useState(false);
   const isMobile = useIsMobile();
 
   useEffect(() => {
@@ -38,6 +39,8 @@ export default function Notifications() {
       setLoading(true);
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
+
+      await purgeOldReadNotifications(user.id);
 
       const { data, error } = await supabase
         .from("notifications")
@@ -52,6 +55,22 @@ export default function Notifications() {
       toast.error("Erreur lors du chargement des notifications");
     } finally {
       setLoading(false);
+    }
+  };
+
+  const purgeOldReadNotifications = async (userId: string) => {
+    const threshold = new Date();
+    threshold.setDate(threshold.getDate() - 5);
+
+    try {
+      await supabase
+        .from("notifications")
+        .delete()
+        .eq("user_id", userId)
+        .eq("is_read", true)
+        .lt("created_at", threshold.toISOString());
+    } catch (error) {
+      console.error("Error purging old notifications:", error);
     }
   };
 
@@ -115,6 +134,28 @@ export default function Notifications() {
     }
   };
 
+  const handleBulkDelete = async () => {
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+
+      const { error } = await supabase
+        .from("notifications")
+        .delete()
+        .eq("user_id", user.id);
+
+      if (error) throw error;
+
+      await loadNotifications();
+      toast.success("Toutes les notifications ont été supprimées");
+    } catch (error) {
+      console.error("Error deleting notifications:", error);
+      toast.error("Erreur lors de la suppression");
+    } finally {
+      setBulkDeleteDialogOpen(false);
+    }
+  };
+
   const getNotificationIcon = (type: string) => {
     switch (type) {
       case "alert":
@@ -150,7 +191,7 @@ export default function Notifications() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex items-center justify-between gap-4 flex-wrap">
         <div className="flex-1 min-w-0">
           <h1 className="text-3xl font-bold">Notifications</h1>
           <p className="text-muted-foreground mt-1">
@@ -173,21 +214,33 @@ export default function Notifications() {
         )}
       </div>
 
-      <Tabs value={filter} onValueChange={(v) => setFilter(v as "all" | "unread")}>
-        <TabsList>
-          <TabsTrigger value="all">
-            Toutes ({notifications.length})
-          </TabsTrigger>
-          <TabsTrigger value="unread">
-            Non lues ({unreadCount})
-          </TabsTrigger>
-        </TabsList>
+      <Tabs value={filter} onValueChange={(v) => setFilter(v as "all" | "unread")}
+        className="space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <TabsList>
+            <TabsTrigger value="all">
+              Toutes ({notifications.length})
+            </TabsTrigger>
+            <TabsTrigger value="unread">
+              Non lues ({unreadCount})
+            </TabsTrigger>
+          </TabsList>
+          {notifications.length > 0 && (
+            <Button
+              variant="destructive"
+              size={isMobile ? "icon" : "default"}
+              onClick={() => setBulkDeleteDialogOpen(true)}
+            >
+              {isMobile ? <Trash2 className="h-4 w-4" /> : "Supprimer toutes"}
+            </Button>
+          )}
+        </div>
 
-        <TabsContent value={filter} className="space-y-4 mt-6">
+        <TabsContent value={filter} className="space-y-4">
           {loading ? (
-            <div className="space-y-4">
+            <div className="space-y-4 w-full">
               {[1, 2, 3].map((i) => (
-                <Card key={i}>
+                <Card key={i} className="w-full overflow-hidden">
                   <CardHeader className="pb-3">
                     <div className="flex items-start gap-3">
                       <Skeleton className="h-8 w-8 rounded-full shrink-0" />
@@ -292,6 +345,13 @@ export default function Notifications() {
         onConfirm={handleDeleteNotification}
         title="Supprimer la notification"
         description="Êtes-vous sûr de vouloir supprimer cette notification ? Cette action est irréversible."
+      />
+      <DeleteConfirmDialog
+        open={bulkDeleteDialogOpen}
+        onOpenChange={setBulkDeleteDialogOpen}
+        onConfirm={handleBulkDelete}
+        title="Supprimer toutes les notifications"
+        description="Toutes vos notifications seront supprimées. Cette action est irréversible."
       />
     </div>
   );

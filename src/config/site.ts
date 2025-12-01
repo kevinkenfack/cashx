@@ -5,13 +5,13 @@ export const siteConfig = {
   url: "https://cashxpro.vercel.app",
   logo:"/logo.png",
   
-  // Configuration des devises supportées
+  // Configuration des devises supportées (6 principales)
   currencies: [
     { 
       code: "EUR", 
       symbol: "€", 
       name: "Euro",
-      position: "after" // Position du symbole (before ou after le montant)
+      position: "after"
     },
     { 
       code: "USD", 
@@ -20,10 +20,28 @@ export const siteConfig = {
       position: "before"
     },
     { 
+      code: "GBP", 
+      symbol: "£", 
+      name: "Livre sterling",
+      position: "before"
+    },
+    { 
       code: "XAF", 
       symbol: "FCFA", 
-      name: "Franc CFA",
+      name: "Franc CFA (BEAC)",
       position: "after"
+    },
+    { 
+      code: "XOF", 
+      symbol: "FCFA", 
+      name: "Franc CFA (BCEAO)",
+      position: "after"
+    },
+    { 
+      code: "NGN", 
+      symbol: "₦", 
+      name: "Naira nigérian",
+      position: "before"
     }
   ],
   
@@ -36,7 +54,6 @@ export const siteConfig = {
     { name: "MTN Mobile Money", balance: 0 },
     { name: "Paypal", balance: 0 },
     { name: "Binance", balance: 0 },
-
   ],
   
   // Types de catégories

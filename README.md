@@ -20,7 +20,7 @@ CashX est une application web open source de gestion de budget et de suivi des d
 - 📱 Interface responsive adaptée à tous les écrans
 - 🔒 Authentification sécurisée avec Supabase
 - 🌐 Application Progressive Web App (PWA) - Installez-la sur votre appareil
-- 📱 Application mobile avec Capacitor (iOS & Android)
+- 📱 Application mobile avec Vite PWA
 - 🎨 Thème sombre/clair
 
 ## 🚀 Démarrage rapide
@@ -61,22 +61,6 @@ CashX est une application web open source de gestion de budget et de suivi des d
    ```bash
    pnpm vite build
    ```
-
-## 📱 Application mobile
-
-CashX peut être compilé en application mobile native avec Capacitor :
-
-```bash
-# Installer Capacitor si ce n'est pas déjà fait
-pnpm install @capacitor/core @capacitor/cli
-
-# Ajouter les plateformes
-npx cap add android
-npx cap add ios
-
-# Construire et lancer sur un appareil
-npx cap open android  # ou ios
-```
 
 ## 🛠 Technologies utilisées
 

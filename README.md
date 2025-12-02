@@ -1,102 +1,107 @@
-# CashX - Gestion de finance personelle
+# CashX — Gestion complète des finances personnelles
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](http://makeapullrequest.com)
 [![Open Source Love](https://badges.frapsoft.com/os/v1/open-source.svg?v=103)](https://github.com/ellerbrock/open-source-badges/)
 
 <p align="center">
-  <img src="public/logo.png" alt="CashX Logo" width="200"/>
+  <img src="public/logo.png" alt="CashX Logo" width="200" />
 </p>
 
-CashX est une application web open source de gestion de budget et de suivi des dépenses personnelles. Suivez vos finances en temps réel, catégorisez vos dépenses et atteignez vos objectifs financiers avec une interface moderne et intuitive.
+CashX est une application open source orientée mobile (PWA) qui permet de suivre ses dépenses, ses revenus, ses comptes et ses objectifs d'épargne avec un tableau de bord moderne et des graphiques dynamiques. L'application supporte plusieurs devises locales (EUR, USD, XAF/XOF, NGN…), propose des notifications intelligentes et s'appuie sur Supabase pour la persistance et l'authentification.
 
 ![cashx](/public/opengraph-image.png)
 
-## ✨ Fonctionnalités
+## ✨ Fonctionnalités principales
 
-- 📊 Tableau de bord complet avec statistiques financières
-- 💰 Suivi des revenus et dépenses par catégorie
-- 🎯 Définition d'objectifs d'épargne
-- 📱 Interface responsive adaptée à tous les écrans
-- 🔒 Authentification sécurisée avec Supabase
-- 🌐 Application Progressive Web App (PWA) - Installez-la sur votre appareil
-- 📱 Application mobile avec Vite PWA
-- 🎨 Thème sombre/clair
+- 📊 **Tableau de bord en temps réel** : KPIs, graphiques et comparatifs mois par mois.
+- � **Suivi des revenus et dépenses** : catégories personnalisables, filtres et rapports détaillés.
+- 💳 **Gestion multi-comptes** : banque, cash, mobile money, crypto, etc., avec alertes de solde.
+- 🎯 **Objectifs d'épargne** : progression visuelle, notifications à 50/75/100 %.
+- � **Calendrier financier & rapports avancés** : vue agenda des transactions et exports.
+- 🌍 **Support multi-devises** : conversions natives (EUR, USD, XAF, XOF, NGN…).
+- 🔔 **Notifications proactives** : grosses dépenses, solde faible, objectif atteint.
+- 🌙 **Thème sombre + PWA** : installation sur mobile, mode hors ligne, responsive.
+- � **Authentification Supabase** et politique de sécurité stricte.
+- 🧩 **Open source** : contributions bienvenues, code hébergé sur GitHub.
+
+## 🛠 Stack technique
+
+- ⚛️ **React 18** + **TypeScript**
+- ⚡ **Vite** pour le bundling / HMR
+- 🎨 **Tailwind CSS** & **shadcn/ui** pour le design system
+- 🌗 **next-themes** pour la gestion dark/light
+- 🔥 **Supabase** (PostgreSQL, Auth, Storage, Edge Functions)
+- 📊 **Recharts** + composants `Chart` shadcn pour les visualisations
+- 🔄 **@tanstack/react-query** / hooks maison pour la data
+- 📱 **PWA + Capacitor** pour l'expérience mobile installable
+- 🧪 **date-fns**, **zod**, etc. pour les utilitaires
 
 ## 🚀 Démarrage rapide
 
 ### Prérequis
 
-- Node.js 16+ et npm 8+
-- Compte Supabase (gratuit)
+- Node.js 18+ et **pnpm**
+- Compte Supabase (projet + clés API)
 
 ### Installation
 
-1. **Cloner le dépôt**
-   ```bash
-   git clone https://github.com/kevinkenfack/cashx.git
-   cd cashx
-   ```
+```bash
+git clone https://github.com/kevinkenfack/cashx.git
+cd cashx
+pnpm install
+```
 
-2. **Installer les dépendances**
-   ```bash
-   pnpm install
-   ```
+### Configuration Supabase
 
-3. **Configurer les variables d'environnement**
-   Créez un fichier `.env` à la racine du projet avec les variables suivantes :
-   ```env
-   VITE_SUPABASE_URL=votre_url_supabase
-   VITE_SUPABASE_ANON_KEY=votre_anon_key_supabase
-   SUPABASE_SERVICE_ROLE_KEY=
-   VITE_SUPABASE_PROJECT_ID=
-   ```
+Créer un fichier `.env.local` (ou `.env`) avec :
 
-4. **Démarrer l'application en mode développement**
-   ```bash
-   pnpm dev
-   ```
+```env
+VITE_SUPABASE_URL=https://xxx.supabase.co
+VITE_SUPABASE_ANON_KEY=xxx
+SUPABASE_SERVICE_ROLE_KEY=xxx # facultatif pour scripts/migrations
+VITE_SUPABASE_PROJECT_ID=xxx
+```
 
-5. **Construire pour la production**
-   ```bash
-   pnpm vite build
-   ```
+Lancez ensuite les migrations et seeds si nécessaire :
 
-## 🛠 Technologies utilisées
+```bash
+npx supabase db push
+```
 
-- ⚡ [Vite](https://vitejs.dev/) - Outil de build ultra-rapide
-- ⚛️ [React 18](https://reactjs.org/) - Bibliothèque JavaScript pour les interfaces utilisateur
-- 🎨 [shadcn/ui](https://ui.shadcn.com/) - Composants UI accessibles et personnalisables
-- 🎨 [Tailwind CSS](https://tailwindcss.com/) - Framework CSS utilitaire
-- 🔥 [Supabase](https://supabase.com/) - Backend as a Service avec base de données temps réel
-- 📦 [TypeScript](https://www.typescriptlang.org/) - JavaScript typé
-- 📱 [Capacitor](https://capacitorjs.com/) - Exécution d'applications web sur mobile
-- 🔄 [React Query](https://tanstack.com/query) - Gestion des données côté client
-- 📅 [date-fns](https://date-fns.org/) - Manipulation des dates
-- 📊 [Recharts](https://recharts.org/) - Bibliothèque de graphiques
+### Scripts utiles
 
-## 📄 Licence
-
-Ce projet est sous licence MIT - voir le fichier [LICENSE](LICENSE) pour plus de détails.
+```bash
+pnpm dev         # mode développement
+pnpm build       # build production
+pnpm preview     # prévisualisation du build
+pnpm test        # (si des tests sont ajoutés)
+```
 
 ## 🤝 Contribuer
 
-Les contributions sont les bienvenues ! Voici comment vous pouvez contribuer :
+Les issues et PRs sont ouvertes ! Avant de proposer une fonctionnalité :
 
-1. Forkez le projet
-2. Créez votre branche de fonctionnalité (`git checkout -b feature/AmazingFeature`)
-3. Committez vos changements (`git commit -m 'Add some AmazingFeature'`)
-4. Poussez vers la branche (`git push origin feature/AmazingFeature`)
-5. Ouvrez une Pull Request
+1. Ouvrez une issue pour discuter de la proposition.
+2. Créez une branche (`git checkout -b feature/ma-feature`).
+3. Respectez l'UI/UX (Tailwind + shadcn + thème sombre).
+4. Ajoutez les migrations Supabase si besoin (`supabase/migrations`).
+5. Créez une Pull Request bien documentée.
 
-## 🙌 Remerciements
+## 📄 Licence
 
-- [shadcn/ui](https://ui.shadcn.com/) pour les incroyables composants
-- [Supabase](https://supabase.com/) pour le backend
-- Tous les contributeurs qui ont aidé à améliorer ce projet
+CashX est distribué sous licence **MIT**. Consultez le fichier [LICENSE](LICENSE) pour plus de détails.
+
+## 🙏 Remerciements
+
+- [React](https://react.dev/) pour l'écosystème et la communauté.
+- [Vercel](https://vercel.com/) pour l'hébergement et les outils DX.
+- [shadcn/ui](https://ui.shadcn.com/) pour la base de composants.
+- [Supabase](https://supabase.com/) pour l'infrastructure backend.
+- La communauté open source qui contribue à améliorer l'app.
 
 ---
 
 <p align="center">
-  Fait avec ❤️ pour une meilleure gestion financière
+  Fait avec ❤️ pour aider chacun à maîtriser ses finances.
 </p>

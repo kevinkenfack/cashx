@@ -1,0 +1,158 @@
+{
+  "source": "Official shadcn default registry (React 18 / Tailwind 3 compatible)",
+  "components": {
+    "accordion": {
+      "registry": "https://ui.shadcn.com/r/styles/default/accordion.json"
+    },
+    "alert-dialog": {
+      "registry": "https://ui.shadcn.com/r/styles/default/alert-dialog.json"
+    },
+    "alert": {
+      "registry": "https://ui.shadcn.com/r/styles/default/alert.json"
+    },
+    "aspect-ratio": {
+      "registry": "https://ui.shadcn.com/r/styles/default/aspect-ratio.json"
+    },
+    "avatar": {
+      "registry": "https://ui.shadcn.com/r/styles/default/avatar.json"
+    },
+    "badge": {
+      "registry": "https://ui.shadcn.com/r/styles/default/badge.json"
+    },
+    "breadcrumb": {
+      "registry": "https://ui.shadcn.com/r/styles/default/breadcrumb.json"
+    },
+    "button": {
+      "registry": "https://ui.shadcn.com/r/styles/default/button.json"
+    },
+    "calendar": {
+      "registry": "https://ui.shadcn.com/r/styles/default/calendar.json"
+    },
+    "card": {
+      "registry": "https://ui.shadcn.com/r/styles/default/card.json"
+    },
+    "carousel": {
+      "registry": "https://ui.shadcn.com/r/styles/default/carousel.json"
+    },
+    "chart": {
+      "registry": "https://ui.shadcn.com/r/styles/default/chart.json"
+    },
+    "checkbox": {
+      "registry": "https://ui.shadcn.com/r/styles/default/checkbox.json"
+    },
+    "collapsible": {
+      "registry": "https://ui.shadcn.com/r/styles/default/collapsible.json"
+    },
+    "command": {
+      "registry": "https://ui.shadcn.com/r/styles/default/command.json"
+    },
+    "context-menu": {
+      "registry": "https://ui.shadcn.com/r/styles/default/context-menu.json"
+    },
+    "dialog": {
+      "registry": "https://ui.shadcn.com/r/styles/default/dialog.json"
+    },
+    "drawer": {
+      "registry": "https://ui.shadcn.com/r/styles/default/drawer.json"
+    },
+    "dropdown-menu": {
+      "registry": "https://ui.shadcn.com/r/styles/default/dropdown-menu.json"
+    },
+    "form": {
+      "registry": "https://ui.shadcn.com/r/styles/default/form.json"
+    },
+    "hover-card": {
+      "registry": "https://ui.shadcn.com/r/styles/default/hover-card.json"
+    },
+    "input-otp": {
+      "registry": "https://ui.shadcn.com/r/styles/default/input-otp.json"
+    },
+    "input": {
+      "registry": "https://ui.shadcn.com/r/styles/default/input.json"
+    },
+    "label": {
+      "registry": "https://ui.shadcn.com/r/styles/default/label.json"
+    },
+    "menubar": {
+      "registry": "https://ui.shadcn.com/r/styles/default/menubar.json"
+    },
+    "navigation-menu": {
+      "registry": "https://ui.shadcn.com/r/styles/default/navigation-menu.json"
+    },
+    "pagination": {
+      "registry": "https://ui.shadcn.com/r/styles/default/pagination.json"
+    },
+    "popover": {
+      "registry": "https://ui.shadcn.com/r/styles/default/popover.json"
+    },
+    "progress": {
+      "registry": "https://ui.shadcn.com/r/styles/default/progress.json"
+    },
+    "radio-group": {
+      "registry": "https://ui.shadcn.com/r/styles/default/radio-group.json"
+    },
+    "resizable": {
+      "registry": "https://ui.shadcn.com/r/styles/default/resizable.json"
+    },
+    "scroll-area": {
+      "registry": "https://ui.shadcn.com/r/styles/default/scroll-area.json"
+    },
+    "select": {
+      "registry": "https://ui.shadcn.com/r/styles/default/select.json"
+    },
+    "separator": {
+      "registry": "https://ui.shadcn.com/r/styles/default/separator.json"
+    },
+    "sheet": {
+      "registry": "https://ui.shadcn.com/r/styles/default/sheet.json"
+    },
+    "sidebar": {
+      "registry": "https://ui.shadcn.com/r/styles/default/sidebar.json"
+    },
+    "skeleton": {
+      "registry": "https://ui.shadcn.com/r/styles/default/skeleton.json"
+    },
+    "slider": {
+      "registry": "https://ui.shadcn.com/r/styles/default/slider.json"
+    },
+    "sonner": {
+      "registry": "https://ui.shadcn.com/r/styles/default/sonner.json"
+    },
+    "switch": {
+      "registry": "https://ui.shadcn.com/r/styles/default/switch.json"
+    },
+    "table": {
+      "registry": "https://ui.shadcn.com/r/styles/default/table.json"
+    },
+    "tabs": {
+      "registry": "https://ui.shadcn.com/r/styles/default/tabs.json"
+    },
+    "textarea": {
+      "registry": "https://ui.shadcn.com/r/styles/default/textarea.json"
+    },
+    "toast": {
+      "registry": "https://ui.shadcn.com/r/styles/default/toast.json"
+    },
+    "toggle-group": {
+      "registry": "https://ui.shadcn.com/r/styles/default/toggle-group.json"
+    },
+    "toggle": {
+      "registry": "https://ui.shadcn.com/r/styles/default/toggle.json"
+    },
+    "tooltip": {
+      "registry": "https://ui.shadcn.com/r/styles/default/tooltip.json"
+    }
+  },
+  "preserved": [
+    "CashX badge variants",
+    "hidden dialog scrollbars",
+    "accessible command and sidebar titles",
+    "custom date-picker and delete confirmation wrappers"
+  ],
+  "compatibilityPins": {
+    "recharts": 2,
+    "react-resizable-panels": 2,
+    "tailwind-merge": 2,
+    "react-day-picker": 9
+  }
+}

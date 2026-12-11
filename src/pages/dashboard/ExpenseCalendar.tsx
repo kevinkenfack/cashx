@@ -286,12 +286,12 @@ export default function ExpenseCalendar() {
                   classNames={{
                     months: "flex flex-col sm:flex-row space-y-4 sm:space-x-4 sm:space-y-0 w-full",
                     month: "space-y-4 w-full",
-                    table: "w-full border-collapse",
-                    head_row: "flex w-full",
-                    head_cell: "text-muted-foreground rounded-md w-full font-normal text-[0.8rem]",
-                    row: "flex w-full mt-2",
-                    cell: "text-center text-sm p-0 relative w-full [&:has([aria-selected])]:bg-accent first:[&:has([aria-selected])]:rounded-l-md last:[&:has([aria-selected])]:rounded-r-md focus-within:relative focus-within:z-20",
-                    day: "h-12 w-full p-0 font-normal aria-selected:opacity-100 rounded-lg hover:bg-accent hover:text-accent-foreground",
+                    month_grid: "w-full border-collapse",
+                    weekdays: "flex w-full",
+                    weekday: "text-muted-foreground rounded-md w-full font-normal text-[0.8rem]",
+                    week: "flex w-full mt-2",
+                    day: "group/day text-center text-sm p-0 relative w-full [&[data-selected=true]]:bg-accent focus-within:relative focus-within:z-20",
+                    day_button: "h-12 w-full p-0 font-normal aria-selected:opacity-100 rounded-lg hover:bg-accent hover:text-accent-foreground",
                   }}
                   defaultMonth={selectedDate}
                   disabled={[{ before: rangeStart }, { after: rangeEnd }]}
